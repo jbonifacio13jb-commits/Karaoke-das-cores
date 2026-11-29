@@ -175,14 +175,39 @@
       filter: brightness(1.15);
     }
 
-    .btn-code   { border-color: var(--green);  color: var(--green); }
-    .btn-cat    { border-color: var(--cyan);   color: var(--cyan); }
-    .btn-start  { border-color: var(--gold);   color: var(--gold); }
-    .btn-skip   { border-color: var(--orange); color: var(--orange); }
-    .btn-stop   { border-color: var(--pink);   color: var(--pink); }
-    .btn-clear  { border-color: var(--purple); color: var(--purple); }
-    .btn-queue  { border-color: var(--blue);   color: var(--blue); flex: 1.45 1 0; }
-    .btn-exit   { border-color: var(--red);    color: var(--red); flex: 0 0 36px; width: 36px; padding: 0; font-size: 16px; }
+    .btn-code   { background: linear-gradient(180deg, #7ef29d 0%, #22c55e 45%, #15803d 100%); color: #04290f; }
+    .btn-cat    { background: linear-gradient(180deg, #a5e8ff 0%, #38bdf8 45%, #0369a1 100%); color: #032b42; }
+    .btn-start  { background: linear-gradient(180deg, #fff3a0 0%, #ffd43b 45%, #d97706 100%); color: #3a2500; }
+    .btn-skip   { background: linear-gradient(180deg, #ffc896 0%, #f97316 45%, #c2410c 100%); color: #3d1502; }
+    .btn-stop   { background: linear-gradient(180deg, #ffb3e2 0%, #ec4899 45%, #be185d 100%); color: #42071f; }
+    .btn-clear  { background: linear-gradient(180deg, #e6c9ff 0%, #a855f7 45%, #7e22ce 100%); color: #2c0a4d; }
+    .btn-queue  { background: linear-gradient(180deg, #b3ccff 0%, #3b82f6 45%, #1d4ed8 100%); color: #ffffff; flex: 1.45 1 0; }
+    .btn-exit   { background: linear-gradient(180deg, #ffb0b0 0%, #ef4444 45%, #b91c1c 100%); color: #ffffff; flex: 0 0 36px; width: 36px; padding: 0; font-size: 16px; }
+
+    .top-bar .btn {
+      border: 2px solid rgba(255, 255, 255, 0.9);
+      border-radius: 10px;
+      text-shadow: 0 2px 3px rgba(0, 0, 0, 0.45);
+      box-shadow:
+        inset 0 2px 1px rgba(255, 255, 255, 0.65),
+        inset 0 -5px 4px rgba(0, 0, 0, 0.38),
+        0 5px 0 rgba(0, 0, 0, 0.6),
+        0 7px 14px rgba(0, 0, 0, 0.65),
+        0 0 12px currentColor;
+      transition: transform 0.06s ease, box-shadow 0.06s ease, filter 0.15s ease;
+    }
+
+    .top-bar .btn:hover, .top-bar .btn:focus {
+      filter: brightness(1.12) saturate(1.15);
+    }
+
+    .top-bar .btn:active {
+      transform: translateY(4px);
+      box-shadow:
+        inset 0 3px 7px rgba(0, 0, 0, 0.55),
+        0 1px 0 rgba(0, 0, 0, 0.6),
+        0 0 10px currentColor;
+    }
 
     #vsk-dots-btn {
       position: fixed;
@@ -941,7 +966,7 @@
       pointer-events: none;
       text-align: center;
       font-family: Impact, Haettenschweiler, "Arial Black", sans-serif;
-      font-size: clamp(48px, 13.5vw, 220px);
+      font-size: clamp(24px, 6.75vw, 110px);
       line-height: 0.92;
       font-weight: 900;
       letter-spacing: clamp(1px, 1.1vw, 14px);
@@ -1130,7 +1155,7 @@
     const ROCKDOIDO_CODE = '1308801393';
 
     const state = {
-      songs: {}, list: [], queue: [], covers: {}, intros: [], txtMeta: {},
+      songs: {}, list: [], queue: [], covers: {}, intros: [], txtMeta: {}, txtArtistas: {},
       bgSlides: [], bgIndex: 0,
       rockSlides: [], rockAudioFile: null, rockAudioUrl: '',
       defaultIntroUrl: 'intro.mp4',
@@ -1415,13 +1440,13 @@
 
     function iniciarRaiosRockdoido() {
       pararRaiosRockdoido();
-      setTimeout(() => dispararRaioRockdoido(), 350);
-      rockRaioInterval = setInterval(() => dispararRaioRockdoido(), 450 + Math.random() * 450);
+      setTimeout(() => dispararRaioRockdoido(), 150);
+      rockRaioInterval = setInterval(() => dispararRaioRockdoido(), 200 + Math.random() * 200);
       rockRaioMultiploInterval = setInterval(() => {
-        setTimeout(() => dispararRaioRockdoido(), 100);
-        setTimeout(() => dispararRaioRockdoido(), 250);
-        setTimeout(() => dispararRaioRockdoido(), 400);
-      }, 3000 + Math.random() * 2500);
+        setTimeout(() => dispararRaioRockdoido(), 80);
+        setTimeout(() => dispararRaioRockdoido(), 180);
+        setTimeout(() => dispararRaioRockdoido(), 280);
+      }, 1200 + Math.random() * 1000);
     }
 
     function pararRaiosRockdoido() {
@@ -1904,6 +1929,24 @@
       return { code, title: title || code, artist };
     }
 
+    /* Formato "Cantor - 0094, 0095": liga cada código ao nome do cantor. */
+    function processarTextoCantores(texto) {
+      const linhas = (texto || '').split(/\r?\n/);
+      for (const l of linhas) {
+        const clean = l.replace(/[\u200B-\u200D\uFEFF]/g, '').trim();
+        if (!clean) continue;
+        const mCantor = clean.match(/^(.+?)\s*[-–—]\s*(\d{1,6}(?:\s*,\s*\d{1,6})+)\s*$/);
+        if (!mCantor) continue;
+        const artist = limparTextoExibicao(mCantor[1]);
+        if (!artist) continue;
+        const codes = mCantor[2].split(',').map(c => c.trim().padStart(4, '0'));
+        for (const code of codes) {
+          state.txtArtistas[code] = artist;
+          if (!state.txtMeta[code]) state.txtMeta[code] = { code, title: '', artist };
+        }
+      }
+    }
+
     function processarTextoLista(texto) {
       const linhas = (texto || '').split(/\r?\n/);
       for (const l of linhas) {
@@ -1933,6 +1976,7 @@
       let novoRockAudioUrl = '';
       let pastaLogoUrl = '';
       state.txtMeta = {};
+      state.txtArtistas = {};
 
       for (const f of files) {
         const name = f.name || '';
@@ -1945,7 +1989,10 @@
             } else if (f.text) {
               txt = await f.text();
             }
-            if (txt) processarTextoLista(txt);
+            if (txt) {
+              processarTextoLista(txt);
+              processarTextoCantores(txt);
+            }
           } catch (_) {}
         }
       }
@@ -2011,7 +2058,7 @@
           if (code) {
             const fromTxt = state.txtMeta[code];
             const title = (fromTxt && fromTxt.title) || (parsedFile && parsedFile.title) || code;
-            const artist = (fromTxt && fromTxt.artist) || (parsedFile && parsedFile.artist) || '';
+            const artist = state.txtArtistas[code] || (fromTxt && fromTxt.artist) || (parsedFile && parsedFile.artist) || '';
             const item = { code, title, artist, file: f, url: srcUrl };
             novosSongs[code] = item;
             novaLista.push(item);
@@ -2131,7 +2178,7 @@
       if (!base && !txtInfo) return null;
       const code = (txtInfo && txtInfo.code) || (base && base.code) || padded;
       const title = (txtInfo && txtInfo.title) || (base && base.title) || code;
-      const artist = (txtInfo && txtInfo.artist) || (base && base.artist) || '';
+      const artist = state.txtArtistas[padded] || state.txtArtistas[clean] || (txtInfo && txtInfo.artist) || (base && base.artist) || '';
 
       return {
         ...(base || {}),
@@ -2374,9 +2421,15 @@
       if (coverUrl && qtdCantor >= 1) {
         coverImg.src = coverUrl;
         coverImg.style.display = 'block';
+        /* Capa do cantor como fundo da tela de contagem. */
+        cd.style.backgroundImage = `linear-gradient(rgba(5, 8, 18, 0.45), rgba(5, 8, 18, 0.45)), url("${coverUrl}")`;
+        cd.style.backgroundSize = 'cover';
+        cd.style.backgroundPosition = 'center center';
+        cd.style.backgroundRepeat = 'no-repeat';
       } else {
         coverImg.removeAttribute('src');
         coverImg.style.display = 'none';
+        cd.style.backgroundImage = '';
       }
 
       document.getElementById('vsk-count-info').textContent = formatarLinhaFila(cur);
