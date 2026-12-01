@@ -1011,6 +1011,78 @@
     }
 
     #vsk-folder-input { display: none; }
+
+    /* Ajustes pontuais solicitados */
+    #vsk-load-status { opacity: .95; color: #ffdf32; background: rgba(5,8,18,.72); }
+    #vsk-load-status:not(.ready) { color: #ffdf32; text-shadow: 0 0 8px rgba(255,212,59,.75); }
+    #vsk-load-status:not(.ready) #vsk-load-spinner { border-color: rgba(255,212,59,.28); border-top-color: #ffdf32; }
+    #vsk-load-status.ready {
+      color: #39ff75;
+      opacity: 1;
+      text-shadow: 0 0 7px rgba(57,255,117,.9), 0 0 16px rgba(57,255,117,.55);
+      animation: vskReadyPulse 1.15s ease-in-out infinite;
+    }
+    @keyframes vskReadyPulse {
+      0%,100% { filter: brightness(.88); transform: scale(1); }
+      50% { filter: brightness(1.35); transform: scale(1.06); }
+    }
+    #vsk-queue-dropdown {
+      background: rgba(10, 16, 34, .58);
+      -webkit-backdrop-filter: blur(18px) saturate(145%);
+      backdrop-filter: blur(18px) saturate(145%);
+      border: 1px solid rgba(255,255,255,.36);
+      box-shadow: 0 12px 32px rgba(0,0,0,.55), inset 0 1px 0 rgba(255,255,255,.18);
+    }
+    .q-item { background: rgba(255,255,255,.10); border-bottom: 1px solid rgba(255,255,255,.08); }
+    .bottom-bar { position: fixed; left: 10px; right: 10px; bottom: 8px; width: auto; z-index: 32; }
+    .marquee-wrap {
+      background: rgba(8, 13, 28, .58);
+      border: 1px solid rgba(255,255,255,.30);
+      border-radius: 10px;
+      -webkit-backdrop-filter: blur(14px) saturate(140%);
+      backdrop-filter: blur(14px) saturate(140%);
+      box-shadow: 0 5px 18px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.16);
+      text-align: left;
+    }
+    #vsk-marquee {
+      white-space: nowrap;
+      min-width: 100%;
+      width: max-content;
+      animation: vskMarquee 18s linear infinite;
+    }
+    @keyframes vskMarquee {
+      0% { transform: translateX(100%); }
+      100% { transform: translateX(-100%); }
+    }
+    #vsk-btn-exit {
+      position: fixed !important;
+      top: 10px !important;
+      right: 12px !important;
+      z-index: 1300 !important;
+      width: 38px !important;
+      height: 38px !important;
+      min-width: 38px !important;
+      flex: 0 0 38px !important;
+      border-radius: 50% !important;
+      font-size: 20px !important;
+      pointer-events: auto !important;
+    }
+    #jorge-voador {
+      -webkit-text-fill-color: transparent;
+      background: linear-gradient(90deg,
+        #7ef29d 0%, #22c55e 14%, #a5e8ff 28%, #38bdf8 42%,
+        #fff3a0 56%, #ffd43b 70%, #ffc896 82%, #e6c9ff 100%);
+      background-size: 300% 100%;
+      -webkit-background-clip: text;
+      background-clip: text;
+      animation: rockTwister 7s linear infinite, twisterMove 12s ease-in-out infinite;
+      filter: drop-shadow(0 0 12px rgba(255,255,255,.8)) drop-shadow(0 0 34px rgba(56,189,248,.8));
+    }
+    @keyframes rockTwister {
+      0% { background-position: 0% 50%; }
+      100% { background-position: 300% 50%; }
+    }
+
   </style>
 </head>
 <body>
@@ -1162,6 +1234,7 @@
       logoUrl: '', qrUrl: null, qrHidden: false,
       buffer: '', numpadBuffer: '', bufTimer: null,
       introRunning: false, introDone: false, folderPicking: false, loadingSongs: false,
+      generatedTxt: '', idleIntroActive: false,
       songActive: false, hudCollapsed: false, rockdoidoActive: false
     };
 
@@ -1651,6 +1724,8 @@
       const badge = document.getElementById('jorge-voador');
       if (badge) badge.remove();
 
+      document.getElementById('vsk-hud').style.opacity = '';
+      restaurarBarraCompleta();
       atualizarFilaVsk();
     }
 
@@ -1788,6 +1863,65 @@
       });
     }
 
+
+    let idleIntroTimer = null;
+    function voltarAoPalcoPrincipal() {
+      if (state.idleIntroActive && state.introRunning) {
+        state.idleIntroActive = false;
+        finalizarIntroQuandoPronto();
+      }
+      document.body.classList.remove('intro-fullscreen');
+      if (!state.rockdoidoActive) {
+        document.getElementById('vsk-hud').style.opacity = '';
+        restaurarBarraCompleta();
+      }
+      agendarIntroInatividade();
+    }
+    function agendarIntroInatividade() {
+      clearTimeout(idleIntroTimer);
+      idleIntroTimer = setTimeout(() => {
+        if (state.songActive || state.queue.length || state.rockdoidoActive ||
+            state.loadingSongs || document.querySelector('.modal.active')) {
+          agendarIntroInatividade();
+          return;
+        }
+        state.idleIntroActive = true;
+        state.introDone = false;
+        iniciarLoopIntroCarregamento();
+      }, 120000);
+    }
+    function registrarInteracaoPalco() {
+      if (state.idleIntroActive && state.introRunning) voltarAoPalcoPrincipal();
+      else agendarIntroInatividade();
+    }
+
+    function gerarListaTXTAtualizada() {
+      state.generatedTxt = state.list
+        .slice()
+        .sort((a,b) => Number(a.code) - Number(b.code))
+        .map(item => `${item.code} - ${item.artist || 'ARTISTA DESCONHECIDO'} - ${item.title}`)
+        .join('\n');
+      window.listaTXTAtualizada = state.generatedTxt;
+      window.baixarListaTXT = function() {
+        const blob = new Blob([state.generatedTxt], {type:'text/plain;charset=utf-8'});
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url; a.download = 'lista_atualizada.txt';
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1500);
+      };
+    }
+
+    function interpretarNomeVideo(nome) {
+      const base = (nome || '').replace(/\.mp4$/i, '').replace(/[_]+/g, ' ').trim();
+      const partes = base.split(/\s*[-–—]\s*/).map(x => x.trim()).filter(Boolean);
+      if (partes.length >= 2) {
+        return { title: limparTextoExibicao(partes.slice(0, -1).join(' - ')),
+                 artist: limparTextoExibicao(partes[partes.length - 1]) };
+      }
+      return { title: limparTextoExibicao(base), artist: '' };
+    }
+
     function abrirPastaVsk() {
       if (state.folderPicking) return;
       state.folderPicking = true;
@@ -1887,7 +2021,7 @@
         }
       }
 
-      return null;
+      return state.covers.__CAPAOFICIAL__ || null;
     }
 
     function limparTextoExibicao(str) {
@@ -1960,6 +2094,10 @@
     }
 
     async function carregarArquivosVsk(files) {
+      files = [...(files || [])].sort((a,b) =>
+        String(a.webkitRelativePath || a.path || a.name || '')
+          .localeCompare(String(b.webkitRelativePath || b.path || b.name || ''), undefined,
+            {numeric:true, sensitivity:'base'}));
       state.loadingSongs = true;
       iniciarLoopIntroCarregamento();
       atualizarIndicadorLoad('load');
@@ -1977,6 +2115,10 @@
       let pastaLogoUrl = '';
       state.txtMeta = {};
       state.txtArtistas = {};
+      let proximoCodigo = Math.max(0, ...files.map(f => {
+        const m = (f.name || '').match(/^(\d{1,6})\.mp4$/i);
+        return m ? Number(m[1]) : 0;
+      })) + 1;
 
       for (const f of files) {
         const name = f.name || '';
@@ -2015,19 +2157,17 @@
           state.qrUrl = srcUrl;
         }
 
-        if (low === 'bgoficial.png' || low === 'bgoficial.jpg') {
-          bgOficiaisMap[1] = srcUrl;
-        } else if (low === 'bgoficial2.png' || low === 'bgoficial2.jpg') {
-          bgOficiaisMap[2] = srcUrl;
-        } else if (low === 'bgoficial3.png' || low === 'bgoficial3.jpg') {
-          bgOficiaisMap[3] = srcUrl;
-        } else if (!bgFallbackUrl && (low === 'bgpadrao.jpg' || low === 'bgpadrao.png' || low === 'bgprincipal.png' || low === 'bgprincipal.jpg')) {
+        const bgMatch = low.match(/^bg(?:oficial|principal)(\d*)\.(png|jpe?g)$/i);
+        if (bgMatch) {
+          const numero = Number(bgMatch[1] || 1);
+          if (numero >= 1 && numero <= 10) bgOficiaisMap[numero] = srcUrl;
+        } else if (!bgFallbackUrl && (low === 'bgpadrao.jpg' || low === 'bgpadrao.png')) {
           bgFallbackUrl = srcUrl;
         }
 
         const ehCapa = /(^|\/)CAPAS?(\/|$)/i.test(relPathUpper) && /\.(jpe?g|png|webp|gif)$/i.test(low);
-        if (ehCapa) {
-          const chaveCapa = normalizarChave(name);
+        if (ehCapa || /^capaoficial\.(jpe?g|png)$/i.test(name)) {
+          const chaveCapa = /^capaoficial\./i.test(name) ? '__CAPAOFICIAL__' : normalizarChave(name);
           if (chaveCapa) novasCapas[chaveCapa] = srcUrl;
         }
 
@@ -2053,12 +2193,18 @@
         if (low.endsWith('.mp4')) {
           const parsedFile = parseLinhaCatalogo(name);
           const mOnlyCode = !parsedFile ? name.match(/^(\d{1,6})\.mp4$/i) : null;
-          const code = parsedFile ? parsedFile.code : (mOnlyCode ? mOnlyCode[1].padStart(4, '0') : null);
-
+          let code = parsedFile ? parsedFile.code : (mOnlyCode ? mOnlyCode[1].padStart(4, '0') : null);
+          let nomeInfo = null;
+          if (!code) {
+            nomeInfo = interpretarNomeVideo(name);
+            while (state.txtMeta[String(proximoCodigo).padStart(4,'0')] || novosSongs[String(proximoCodigo).padStart(4,'0')]) proximoCodigo++;
+            code = String(proximoCodigo++).padStart(4, '0');
+            state.txtMeta[code] = { code, title: nomeInfo.title || code, artist: nomeInfo.artist || '' };
+          }
           if (code) {
             const fromTxt = state.txtMeta[code];
-            const title = (fromTxt && fromTxt.title) || (parsedFile && parsedFile.title) || code;
-            const artist = state.txtArtistas[code] || (fromTxt && fromTxt.artist) || (parsedFile && parsedFile.artist) || '';
+            const title = (fromTxt && fromTxt.title) || (parsedFile && parsedFile.title) || (nomeInfo && nomeInfo.title) || code;
+            const artist = state.txtArtistas[code] || (fromTxt && fromTxt.artist) || (parsedFile && parsedFile.artist) || (nomeInfo && nomeInfo.artist) || '';
             const item = { code, title, artist, file: f, url: srcUrl };
             novosSongs[code] = item;
             novaLista.push(item);
@@ -2066,7 +2212,7 @@
         }
       }
 
-      const listaBgOficiais = [1, 2, 3].map(n => bgOficiaisMap[n]).filter(Boolean);
+      const listaBgOficiais = Array.from({length:10}, (_,i) => bgOficiaisMap[i+1]).filter(Boolean);
       if (listaBgOficiais.length > 0) {
         state.bgSlides = listaBgOficiais;
       } else if (bgFallbackUrl) {
@@ -2081,6 +2227,8 @@
       state.songs = novosSongs;
       state.list = novaLista;
       state.covers = novasCapas;
+      gerarListaTXTAtualizada();
+      if (novasCapas.__CAPAOFICIAL__) state.covers.__CAPAOFICIAL__ = novasCapas.__CAPAOFICIAL__;
       state.rockSlides = novosRockSlides;
       state.rockAudioFile = novoRockAudioFile;
       state.rockAudioUrl = novoRockAudioUrl;
@@ -2548,12 +2696,31 @@
       if (s) adicionarMusicaNaFila(s);
     }
 
-    document.getElementById('vsk-btn-exit').onclick = () => {
-      if (window.AndroidHost && AndroidHost.exitApp) AndroidHost.exitApp();
-      else window.close();
+    // O botão power fica fora do HUD para permanecer na mesma posição nos dois palcos.
+    const powerButton = document.getElementById('vsk-btn-exit');
+    document.body.appendChild(powerButton);
+    powerButton.textContent = '⏻';
+    powerButton.title = 'POWER / SAIR DO MODO';
+    powerButton.setAttribute('aria-label', 'POWER');
+    powerButton.onclick = () => {
+      if (state.rockdoidoActive) {
+        desativarModoRockdoido();
+        voltarAoPalcoPrincipal();
+      } else {
+        abrirTecladoCodigo();
+      }
     };
 
+    ['pointerdown','touchstart','mousemove','keydown'].forEach(tipo => {
+      document.addEventListener(tipo, () => {
+        if (tipo === 'keydown' && (document.getElementById('modal-numpad').classList.contains('active') ||
+            document.getElementById('modal-cat').classList.contains('active'))) return;
+        registrarInteracaoPalco();
+      }, {passive:true});
+    });
+
     window.addEventListener('load', () => {
+      agendarIntroInatividade();
       state.logoUrl = resolverLogoPadrao();
       const splashImg = document.getElementById('vsk-splash-logo');
       if (splashImg && state.logoUrl) {
