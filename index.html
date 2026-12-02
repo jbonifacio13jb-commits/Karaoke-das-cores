@@ -182,7 +182,7 @@
     .btn-stop   { background: linear-gradient(180deg, #ffb3e2 0%, #ec4899 45%, #be185d 100%); color: #42071f; }
     .btn-clear  { background: linear-gradient(180deg, #e6c9ff 0%, #a855f7 45%, #7e22ce 100%); color: #2c0a4d; }
     .btn-queue  { background: linear-gradient(180deg, #b3ccff 0%, #3b82f6 45%, #1d4ed8 100%); color: #ffffff; flex: 1.45 1 0; }
-    .btn-exit   { background: linear-gradient(180deg, #ffb0b0 0%, #ef4444 45%, #b91c1c 100%); color: #ffffff; flex: 0 0 36px; width: 36px; padding: 0; font-size: 16px; }
+    .btn-exit   { background: linear-gradient(180deg, #ffb0b0 0%, #ef4444 45%, #b91c1c 100%); color: #ffffff; flex: 0 0 44px; width: 44px; padding: 0; font-size: 18px; }
 
     .top-bar .btn {
       border: 2px solid rgba(255, 255, 255, 0.9);
@@ -1054,19 +1054,6 @@
       0% { transform: translateX(100%); }
       100% { transform: translateX(-100%); }
     }
-    #vsk-btn-exit {
-      position: fixed !important;
-      top: 10px !important;
-      right: 12px !important;
-      z-index: 1300 !important;
-      width: 38px !important;
-      height: 38px !important;
-      min-width: 38px !important;
-      flex: 0 0 38px !important;
-      border-radius: 50% !important;
-      font-size: 20px !important;
-      pointer-events: auto !important;
-    }
     #jorge-voador {
       -webkit-text-fill-color: transparent;
       background: linear-gradient(90deg,
@@ -1141,7 +1128,12 @@
       <button class="btn btn-stop" onclick="vskStop()">PARAR</button>
       <button class="btn btn-clear" onclick="vskClear()">LIMPAR</button>
       <button id="vsk-btn-queue" class="btn btn-queue" onclick="alternarFilaDropdown()">FILA (<span id="vsk-q-count">0</span>)</button>
-      <button id="vsk-btn-exit" class="btn btn-exit" title="SAIR" aria-label="SAIR">⏻</button>
+      <button id="vsk-btn-exit" class="btn btn-exit" title="SAIR" aria-label="SAIR">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" style="display:block;pointer-events:none;filter:drop-shadow(0 1px 1.5px rgba(0,0,0,.5))">
+          <path d="M12 3v8.5"/>
+          <path d="M7.2 6.3a8 8 0 1 0 9.6 0"/>
+        </svg>
+      </button>
     </div>
 
     <div class="bottom-bar hud-interactive">
@@ -1664,6 +1656,7 @@
 
     function ativarModoRockdoido() {
       state.rockdoidoActive = true;
+      state.rockEnteredAt = Date.now();
       try { if (window.AndroidHost && AndroidHost.setRockDoidoActive) AndroidHost.setRockDoidoActive(true); } catch (_) {}
 
       state.songActive = false;
@@ -2115,10 +2108,9 @@
       let pastaLogoUrl = '';
       state.txtMeta = {};
       state.txtArtistas = {};
-      let proximoCodigo = Math.max(0, ...files.map(f => {
-        const m = (f.name || '').match(/^(\d{1,6})\.mp4$/i);
-        return m ? Number(m[1]) : 0;
-      })) + 1;
+      let proximoCodigo = 1;
+      const usados = new Set();
+      let mapaCodigos = {};
 
       for (const f of files) {
         const name = f.name || '';
@@ -2138,6 +2130,21 @@
           } catch (_) {}
         }
       }
+
+      // Auto-atualização: reúne todos os códigos já usados (lista TXT, nomes dos arquivos e códigos
+      // automáticos de execuções anteriores) para que vídeo novo receba sempre um código livre.
+      try { mapaCodigos = JSON.parse(localStorage.getItem('vsk_codigos_auto') || '{}') || {}; } catch (_) { mapaCodigos = {}; }
+      Object.keys(state.txtMeta).forEach(c => usados.add(c));
+      Object.values(mapaCodigos).forEach(c => usados.add(String(c)));
+      files.forEach(f => {
+        const n = f.name || '';
+        if (!/\.mp4$/i.test(n) || /^intro[1-5]?\.mp4$/i.test(n)) return;
+        const p = parseLinhaCatalogo(n);
+        const m = n.match(/^(\d{1,6})\.mp4$/i);
+        const c = p ? p.code : (m ? m[1].padStart(4, '0') : null);
+        if (c) usados.add(c);
+      });
+      proximoCodigo = Math.max(0, ...Array.from(usados).map(Number).filter(Number.isFinite)) + 1;
 
       for (const f of files) {
         const name = f.name || '';
@@ -2197,8 +2204,15 @@
           let nomeInfo = null;
           if (!code) {
             nomeInfo = interpretarNomeVideo(name);
-            while (state.txtMeta[String(proximoCodigo).padStart(4,'0')] || novosSongs[String(proximoCodigo).padStart(4,'0')]) proximoCodigo++;
-            code = String(proximoCodigo++).padStart(4, '0');
+            let cand = mapaCodigos[relPathUpper];
+            if (!cand || state.txtMeta[cand] || novosSongs[cand]) {
+              do {
+                cand = String(proximoCodigo++).padStart(4, '0');
+              } while (usados.has(cand) || state.txtMeta[cand] || novosSongs[cand]);
+            }
+            code = cand;
+            usados.add(code);
+            mapaCodigos[relPathUpper] = code;
             state.txtMeta[code] = { code, title: nomeInfo.title || code, artist: nomeInfo.artist || '' };
           }
           if (code) {
@@ -2227,7 +2241,14 @@
       state.songs = novosSongs;
       state.list = novaLista;
       state.covers = novasCapas;
+      try { localStorage.setItem('vsk_codigos_auto', JSON.stringify(mapaCodigos)); } catch (_) {}
       gerarListaTXTAtualizada();
+      // Se a ponte Android oferecer saveText, grava a lista atualizada automaticamente.
+      try {
+        if (window.AndroidHost && typeof AndroidHost.saveText === 'function') {
+          AndroidHost.saveText('lista_atualizada.txt', state.generatedTxt);
+        }
+      } catch (_) {}
       if (novasCapas.__CAPAOFICIAL__) state.covers.__CAPAOFICIAL__ = novasCapas.__CAPAOFICIAL__;
       state.rockSlides = novosRockSlides;
       state.rockAudioFile = novoRockAudioFile;
@@ -2357,10 +2378,13 @@
     function confirmarNumpad() {
       const val = state.numpadBuffer.trim();
       if (!val) return;
-      fecharTecladoCodigo();
-      if (processarCodigoEspecial(val)) return;
+      if (processarCodigoEspecial(val)) {
+        fecharTecladoCodigo();
+        return;
+      }
       const s = buscarMusicaPorCodigo(val);
       if (s) {
+        fecharTecladoCodigo();
         adicionarMusicaNaFila(s);
       } else {
         document.getElementById('numpad-preview').textContent = `Código ${val.padStart(4, '0')} não encontrado`;
@@ -2400,6 +2424,14 @@
         if (key === 'Backspace') { e.preventDefault(); state.numpadBuffer = state.numpadBuffer.slice(0, -1); atualizarNumpadDisplay(); return; }
         if (key === 'Enter' || codeKey === 'NumpadEnter') { e.preventDefault(); confirmarNumpad(); return; }
         if (key === 'Escape') { e.preventDefault(); fecharTecladoCodigo(); return; }
+      }
+
+      // Modo Rockdoido: OK do controle (DPAD center) ou Enter do teclado USB/Bluetooth abre o teclado numérico.
+      if (state.rockdoidoActive && !numpadOpen &&
+          (key === 'Enter' || codeKey === 'NumpadEnter' || key === 'Select' || key === 'OK' || e.keyCode === 23)) {
+        e.preventDefault();
+        if (!e.repeat && Date.now() - (state.rockEnteredAt || 0) > 700) abrirTecladoCodigo();
+        return;
       }
 
       if (document.activeElement && document.activeElement.tagName === 'INPUT') {
@@ -2696,20 +2728,30 @@
       if (s) adicionarMusicaNaFila(s);
     }
 
-    // O botão power fica fora do HUD para permanecer na mesma posição nos dois palcos.
+    // Botão power (só ícone) na barra de comandos, ao lado de FILA: fecha o aplicativo.
+    function sairDoApp() {
+      try {
+        if (window.AndroidHost) {
+          const metodos = ['exitApp', 'finishApp', 'closeApp', 'exit'];
+          for (const m of metodos) {
+            if (typeof AndroidHost[m] === 'function') { AndroidHost[m](); return; }
+          }
+        }
+      } catch (_) {}
+      try { window.close(); } catch (_) {}
+    }
     const powerButton = document.getElementById('vsk-btn-exit');
-    document.body.appendChild(powerButton);
-    powerButton.textContent = '⏻';
-    powerButton.title = 'POWER / SAIR DO MODO';
-    powerButton.setAttribute('aria-label', 'POWER');
-    powerButton.onclick = () => {
-      if (state.rockdoidoActive) {
-        desativarModoRockdoido();
-        voltarAoPalcoPrincipal();
-      } else {
-        abrirTecladoCodigo();
-      }
-    };
+    powerButton.title = 'SAIR';
+    powerButton.setAttribute('aria-label', 'SAIR');
+    powerButton.onclick = sairDoApp;
+
+    // Modo Rockdoido: tocar na tela abre o teclado numérico para digitar o código e sair.
+    document.addEventListener('click', (e) => {
+      if (!state.rockdoidoActive) return;
+      if (Date.now() - (state.rockEnteredAt || 0) < 700) return;
+      if (document.getElementById('modal-numpad').classList.contains('active')) return;
+      abrirTecladoCodigo();
+    });
 
     ['pointerdown','touchstart','mousemove','keydown'].forEach(tipo => {
       document.addEventListener(tipo, () => {
@@ -2731,5 +2773,23 @@
       }
     });
   </script>
+
+  <!-- =====================================================================
+       ÁREA DE AJUSTES — cole aqui (ou no fim do arquivo) os remendos novos.
+       Cada remendo é um bloco de estilo ou de código independente; roda depois
+       de todo o app e sobrescreve o que for preciso, sem refazer o index.
+       Funções do app (vskStart, vskSkip, abrirCatalogoVsk...) podem ser
+       trocadas com VSK.fn('nome', function(){...}).
+       ===================================================================== -->
+  <script id="vsk-ajustes-base">
+    window.VSK = {
+      css: function (txt) { const s = document.createElement('style'); s.textContent = txt; document.head.appendChild(s); },
+      html: function (sel, h) { const e = document.querySelector(sel); if (e) e.innerHTML = h; return !!e; },
+      texto: function (sel, t) { const e = document.querySelector(sel); if (e) e.textContent = t; return !!e; },
+      attr: function (sel, n, v) { const e = document.querySelector(sel); if (e) e.setAttribute(n, v); return !!e; },
+      fn: function (nome, f) { window[nome] = f; }
+    };
+  </script>
+  <!-- ↓↓↓ COLE OS REMENDOS ABAIXO DESTA LINHA ↓↓↓ -->
 </body>
 </html>
