@@ -2282,6 +2282,7 @@
       state.txtArtistas = {};
       let proximoCodigo = 1;
       const usados = new Set();
+      const codigosArquivosExplicitos = new Set();
       let mapaCodigos = {};
 
       for (const f of files) {
@@ -2329,7 +2330,7 @@
         const p = parseLinhaCatalogo(n);
         const m = n.match(/^(\d{1,6})\.mp4$/i);
         const c = p ? p.code : (m ? m[1].padStart(4, '0') : null);
-        if (c) usados.add(c);
+        if (c) { usados.add(c); codigosArquivosExplicitos.add(c); }
       });
       proximoCodigo = Math.max(0, ...Array.from(usados).map(Number).filter(Number.isFinite)) + 1;
 
@@ -2395,7 +2396,14 @@
             const artistaPasta = artistaPeloCaminhoVsk(caminhoRelativo);
             if (!nomeInfo.artist && artistaPasta) nomeInfo.artist = artistaPasta;
             let cand = mapaCodigos[relPathUpper] || mapaCodigos[chaveCaminhoVsk(caminhoRelativo)];
-            if (!cand || state.txtMeta[cand] || novosSongs[cand]) {
+            const metaCand = cand && state.txtMeta[cand];
+            const nomeCand = interpretarNomeVideo(name);
+            const artistaCand = artistaPeloCaminhoVsk(caminhoRelativo) || nomeCand.artist;
+            const conflitoMeta = !!(metaCand && (
+              (metaCand.title && normalizarChave(metaCand.title) !== normalizarChave(nomeCand.title)) ||
+              (metaCand.artist && artistaCand && normalizarChave(metaCand.artist) !== normalizarChave(artistaCand))
+            ));
+            if (!cand || codigosArquivosExplicitos.has(cand) || conflitoMeta || novosSongs[cand]) {
               do { cand = String(proximoCodigo++).padStart(4, '0'); }
               while (usados.has(cand) || state.txtMeta[cand] || novosSongs[cand]);
             }
@@ -2987,14 +2995,14 @@
        Funções do app (vskStart, vskSkip, abrirCatalogoVsk...) podem ser
        trocadas com VSK.fn('nome', function(){...}).
        ===================================================================== -->
-  <script id="vsk-ajustes-base">
-    window.VSK = {
+  <script id="vsk-ajustes-base">    window.VSK = {
       css: function (txt) { const s = document.createElement('style'); s.textContent = txt; document.head.appendChild(s); },
       html: function (sel, h) { const e = document.querySelector(sel); if (e) e.innerHTML = h; return !!e; },
       texto: function (sel, t) { const e = document.querySelector(sel); if (e) e.textContent = t; return !!e; },
       attr: function (sel, n, v) { const e = document.querySelector(sel); if (e) e.setAttribute(n, v); return !!e; },
       fn: function (nome, f) { window[nome] = f; }
     };
+
     // QR no palco: alterna com toque/pressão longa no CATÁLOGO.
     (function instalarQrNoPalco() {
       const catalogButtons = [
