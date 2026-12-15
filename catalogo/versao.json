@@ -1,0 +1,7 @@
+{
+  "appVersion": "1.0.0",
+  "catalogSchemaVersion": 1,
+  "updatedAt": "2026-12-15T00:00:00.000Z",
+  "catalogFile": "catalogo/musicas.json",
+  "singersFile": "catalogo/cantores.json"
+}
