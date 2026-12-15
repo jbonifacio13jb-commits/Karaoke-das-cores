@@ -68,6 +68,34 @@
       object-fit: contain;
     }
 
+
+    /* QR de espera: sobre o BG, centralizado e no padrão visual das capas. */
+    #vsk-stage-qr {
+      position: fixed;
+      inset: 0;
+      z-index: 7;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+      padding: 16px;
+    }
+    #vsk-stage-qr.visible { display: flex; }
+    #vsk-stage-qr img {
+      display: block;
+      width: auto;
+      height: auto;
+      max-width: min(76vw, 820px);
+      max-height: min(72vh, 620px);
+      aspect-ratio: 1 / 1;
+      object-fit: contain;
+      background: #fff;
+      border: 3px solid var(--gold);
+      border-radius: 16px;
+      padding: 5px;
+      box-shadow: 0 10px 32px rgba(0,0,0,.85);
+    }
+
     body.intro-fullscreen #vsk-hud,
     body.intro-fullscreen #vsk-dots-btn,
     body.intro-fullscreen #vsk-dots-menu,
@@ -1075,6 +1103,7 @@
 <body>
   <div id="vsk-bg"></div>
   <video id="vsk-video" playsinline preload="auto" poster="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"></video>
+  <div id="vsk-stage-qr" aria-hidden="true"><img id="vsk-stage-qr-img" alt="QR Code para acessar a lista" /></div>
 
   <div id="vsk-load-status" aria-hidden="true">
     <span id="vsk-load-spinner"></span>
@@ -1223,7 +1252,7 @@
       bgSlides: [], bgIndex: 0,
       rockSlides: [], rockAudioFile: null, rockAudioUrl: '',
       defaultIntroUrl: 'intro.mp4',
-      logoUrl: '', qrUrl: null, qrHidden: false,
+      logoUrl: '', qrUrl: null, qrHidden: false, qrStageVisible: false,
       buffer: '', numpadBuffer: '', bufTimer: null,
       introRunning: false, introDone: false, folderPicking: false, loadingSongs: false,
       generatedTxt: '', idleIntroActive: false,
@@ -1987,34 +2016,14 @@
 
       if (state.covers[chave]) return state.covers[chave];
 
-      const keys = Object.keys(state.covers);
-      for (const k of keys) {
-        if (k === chave || k.includes(chave) || chave.includes(k)) {
-          return state.covers[k];
-        }
-      }
-
-      const tokensArtista = chave.split(' ').filter(t => t.length >= 2);
-      if (tokensArtista.length > 0) {
-        let melhorChave = null;
-        let melhorScore = 0;
-        for (const k of keys) {
-          const tokensCapa = k.split(' ').filter(Boolean);
-          let score = 0;
-          for (const tk of tokensArtista) {
-            if (tokensCapa.includes(tk)) score++;
-          }
-          if (score > melhorScore) {
-            melhorScore = score;
-            melhorChave = k;
-          }
-        }
-        if (melhorChave && melhorScore >= Math.min(2, tokensArtista.length)) {
-          return state.covers[melhorChave];
-        }
-      }
-
-      return state.covers.__CAPAOFICIAL__ || null;
+      // Aceita sufixos no nome do arquivo (ex.: "ARTISTA 2026.jpg"),
+      // mas não escolhe capas por coincidência de palavras isoladas.
+      const keys = Object.keys(state.covers).filter(k => k !== '__CAPAOFICIAL__');
+      const correspondencia = keys.find(k =>
+        k === chave || k.startsWith(chave + ' ') ||
+        k.endsWith(' ' + chave) || k.includes(' ' + chave + ' ')
+      );
+      return correspondencia ? state.covers[correspondencia] : null;
     }
 
     function limparTextoExibicao(str) {
@@ -2056,21 +2065,32 @@
       return { code, title: title || code, artist };
     }
 
-    /* Formato "Cantor - 0094, 0095": liga cada código ao nome do cantor. */
+    /* Formato "Cantor - 0094, 0095": aceita também artistas com apenas um código.
+       Códigos repetidos para artistas diferentes são ignorados para evitar capa errada.
+       Quando o catálogo informa o artista da faixa, ele tem prioridade. */
     function processarTextoCantores(texto) {
       const linhas = (texto || '').split(/\r?\n/);
+      const mapa = new Map();
+      const conflitos = new Set();
+
       for (const l of linhas) {
         const clean = l.replace(/[\u200B-\u200D\uFEFF]/g, '').trim();
         if (!clean) continue;
-        const mCantor = clean.match(/^(.+?)\s*[-–—]\s*(\d{1,6}(?:\s*,\s*\d{1,6})+)\s*$/);
+        const mCantor = clean.match(/^(.+?)\s*[-–—]\s*(\d{1,6}(?:\s*,\s*\d{1,6})*)\s*$/);
         if (!mCantor) continue;
         const artist = limparTextoExibicao(mCantor[1]);
         if (!artist) continue;
         const codes = mCantor[2].split(',').map(c => c.trim().padStart(4, '0'));
         for (const code of codes) {
-          state.txtArtistas[code] = artist;
-          if (!state.txtMeta[code]) state.txtMeta[code] = { code, title: '', artist };
+          if (mapa.has(code) && mapa.get(code) !== artist) conflitos.add(code);
+          else mapa.set(code, artist);
         }
+      }
+
+      for (const [code, artist] of mapa) {
+        if (conflitos.has(code)) continue;
+        state.txtArtistas[code] = artist;
+        if (!state.txtMeta[code]) state.txtMeta[code] = { code, title: '', artist };
       }
     }
 
@@ -2160,7 +2180,7 @@
           pastaLogoUrl = srcUrl;
         }
 
-        if (low === 'qrlista.png') {
+        if (low === 'catalogo de musicas.png' || low === 'qrlista.png') {
           state.qrUrl = srcUrl;
         }
 
@@ -2218,7 +2238,7 @@
           if (code) {
             const fromTxt = state.txtMeta[code];
             const title = (fromTxt && fromTxt.title) || (parsedFile && parsedFile.title) || (nomeInfo && nomeInfo.title) || code;
-            const artist = state.txtArtistas[code] || (fromTxt && fromTxt.artist) || (parsedFile && parsedFile.artist) || (nomeInfo && nomeInfo.artist) || '';
+            const artist = (fromTxt && fromTxt.artist) || (parsedFile && parsedFile.artist) || state.txtArtistas[code] || (nomeInfo && nomeInfo.artist) || '';
             const item = { code, title, artist, file: f, url: srcUrl };
             novosSongs[code] = item;
             novaLista.push(item);
@@ -2789,6 +2809,107 @@
       attr: function (sel, n, v) { const e = document.querySelector(sel); if (e) e.setAttribute(n, v); return !!e; },
       fn: function (nome, f) { window[nome] = f; }
     };
+
+    // QR no palco: alterna com toque/pressão longa no CATÁLOGO.
+    (function instalarQrNoPalco() {
+      const catalogButtons = [
+        document.querySelector('.top-bar .btn-cat'),
+        document.querySelector('#vsk-dots-menu .btn-cat')
+      ].filter(Boolean);
+      const palco = document.getElementById('vsk-stage-qr');
+      const imagem = document.getElementById('vsk-stage-qr-img');
+      const HOLD_MS = 650;
+      let holdTimer = null;
+      let holdDisparado = false;
+      let ignorarProximoClick = false;
+      let keyHoldTimer = null;
+      let keyHoldDisparado = false;
+
+      function podeExibirQr() {
+        return !!(state.qrStageVisible && state.qrUrl && !state.songActive &&
+          !state.introRunning && !state.idleIntroActive && !state.rockdoidoActive &&
+          video.style.display !== 'block' &&
+          !document.getElementById('vsk-countdown').classList.contains('active') &&
+          !document.getElementById('vsk-logo-splash').classList.contains('active'));
+      }
+      function atualizarQrPalco() {
+        if (!palco || !imagem) return;
+        if (state.qrUrl && imagem.getAttribute('src') !== state.qrUrl) imagem.src = state.qrUrl;
+        palco.classList.toggle('visible', podeExibirQr());
+      }
+      function alternarQrPalco() {
+        if (!state.qrUrl) {
+          const marquee = document.getElementById('vsk-marquee');
+          if (marquee) marquee.textContent = 'QR NÃO ENCONTRADO: carregue CATALOGO DE MUSICAS.png na raiz da pasta KARAOKÊ';
+          return;
+        }
+        state.qrStageVisible = !state.qrStageVisible;
+        atualizarQrPalco();
+      }
+      function iniciarPressao() {
+        clearTimeout(holdTimer);
+        holdDisparado = false;
+        holdTimer = setTimeout(() => {
+          holdDisparado = true;
+          ignorarProximoClick = true;
+          alternarQrPalco();
+        }, HOLD_MS);
+      }
+      function cancelarPressao() { clearTimeout(holdTimer); holdTimer = null; }
+
+      catalogButtons.forEach(btn => {
+        btn.addEventListener('pointerdown', iniciarPressao);
+        ['pointerup', 'pointercancel', 'pointerleave'].forEach(evt => btn.addEventListener(evt, cancelarPressao));
+        btn.addEventListener('click', e => {
+          if (ignorarProximoClick || holdDisparado) {
+            e.preventDefault(); e.stopImmediatePropagation();
+            ignorarProximoClick = false; holdDisparado = false;
+          }
+        }, true);
+      });
+
+      // Controle remoto/teclado: segurar OK/Enter com CATÁLOGO focado.
+      document.addEventListener('keydown', e => {
+        const alvo = document.activeElement;
+        const ehCatalogo = alvo && alvo.classList && alvo.classList.contains('btn-cat');
+        const teclaOk = e.key === 'Enter' || e.key === ' ' || e.key === 'Select' || e.key === 'OK' || e.keyCode === 23;
+        if (!ehCatalogo || !teclaOk || keyHoldTimer) return;
+        keyHoldDisparado = false;
+        keyHoldTimer = setTimeout(() => {
+          keyHoldDisparado = true;
+          alternarQrPalco();
+        }, HOLD_MS);
+      }, true);
+      document.addEventListener('keyup', e => {
+        if (!keyHoldTimer) return;
+        clearTimeout(keyHoldTimer); keyHoldTimer = null;
+        if (keyHoldDisparado) {
+          e.preventDefault();
+          ignorarProximoClick = true;
+          setTimeout(() => { ignorarProximoClick = false; }, 250);
+        }
+        keyHoldDisparado = false;
+      }, true);
+
+      // Atualiza o estado visual quando a reprodução/intro começa ou termina.
+      const atualizarDepois = () => setTimeout(atualizarQrPalco, 0);
+      ['play', 'playing', 'pause', 'ended', 'loadeddata'].forEach(evt => video.addEventListener(evt, atualizarDepois));
+      const originalStart = window.vskStart;
+      if (typeof originalStart === 'function') window.vskStart = function(...args) {
+        const result = originalStart.apply(this, args); atualizarDepois(); return result;
+      };
+      const originalStop = window.vskStop;
+      if (typeof originalStop === 'function') window.vskStop = function(...args) {
+        const result = originalStop.apply(this, args); atualizarDepois(); return result;
+      };
+      const originalSkip = window.vskSkip;
+      if (typeof originalSkip === 'function') window.vskSkip = function(...args) {
+        const result = originalSkip.apply(this, args); atualizarDepois(); return result;
+      };
+      // Também cobre mudanças de estado da intro e dos overlays de palco.
+      setInterval(atualizarQrPalco, 500);
+      atualizarQrPalco();
+    })();
   </script>
   <!-- ↓↓↓ COLE OS REMENDOS ABAIXO DESTA LINHA ↓↓↓ -->
 </body>
