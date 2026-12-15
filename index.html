@@ -997,8 +997,7 @@
       font-size: clamp(24px, 6.75vw, 110px);
       line-height: 0.92;
       font-weight: 900;
-      letter-spacing: clamp(1px, 1.1vw, 14px);
-      white-space: normal;
+      letter-spacing: clamp(1px, 1.1vw, 14px);      white-space: normal;
       overflow-wrap: anywhere;
       color: #eaf6ff;
       -webkit-text-fill-color: transparent;
@@ -1944,6 +1943,157 @@
       return { title: limparTextoExibicao(base), artist: '' };
     }
 
+    // Estrutura preferencial: KARAOKE/A/ARTISTA/NOME DA MUSICA.mp4.
+    // Se a pasta imediatamente anterior for apenas a letra A-Z, usa a pasta acima.
+    function artistaPeloCaminhoVsk(caminho) {
+      const partes = String(caminho || '').replace(/\\/g, '/').split('/').filter(Boolean);
+      if (partes.length < 2) return '';
+      let pasta = partes[partes.length - 2] || '';
+      if (/^[A-Z]$/i.test(pasta) && partes.length >= 3) pasta = partes[partes.length - 3] || '';
+      if (/^(KARAOKE|KARAOKÊ|VIDEOS?|MUSICAS?|MÚSICAS?)$/i.test(pasta)) return '';
+      return limparTextoExibicao(pasta);
+    }
+
+    // Catálogo público oficial do Videokê no GitHub. A leitura é automática e não exige login.
+    // O envio de alterações só é ativado quando um endpoint HTTPS seguro for configurado.
+    window.VSK_SYNC_CONFIG = Object.assign({
+      enabled: true,
+      catalogUrl: 'https://raw.githubusercontent.com/jbonifacio13jb-commits/Karaoke-das-cores/main/catalogo/musicas.json',
+      singersUrl: 'https://raw.githubusercontent.com/jbonifacio13jb-commits/Karaoke-das-cores/main/catalogo/cantores.json',
+      versionUrl: 'https://raw.githubusercontent.com/jbonifacio13jb-commits/Karaoke-das-cores/main/catalogo/versao.json',
+      apiUrl: '' // Não inserir token do GitHub aqui. Configure um serviço seguro para sincronização de gravação.
+    }, window.VSK_SYNC_CONFIG || {});
+
+    function normalizarCodigoVsk(codigo) {
+      const limpo = String(codigo == null ? '' : codigo).replace(/\D/g, '');
+      return limpo ? limpo.padStart(4, '0') : '';
+    }
+    function chaveCaminhoVsk(caminho) {
+      return String(caminho || '').replace(/\\/g, '/').normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '').replace(/^.*?KARAOKE\//i, '').toUpperCase();
+    }
+    function aplicarCatalogoRemotoVsk(remoto) {
+      if (!remoto || !Array.isArray(remoto.songs)) return;
+      const porCodigo = new Map();
+      const porCaminho = new Map();
+      remoto.songs.forEach(x => {
+        const c = normalizarCodigoVsk(x.code);
+        if (c) porCodigo.set(c, x);
+        if (x.filePath) porCaminho.set(chaveCaminhoVsk(x.filePath), x);
+      });
+      for (const item of state.list) {
+        const caminho = item.file && (item.file.webkitRelativePath || item.file.path || item.file.name);
+        const r = porCodigo.get(normalizarCodigoVsk(item.code)) || porCaminho.get(chaveCaminhoVsk(caminho));
+        if (!r) continue;
+        if ((!item.artist || item.artist === 'ARTISTA DESCONHECIDO') && r.artist)
+          item.artist = limparTextoExibicao(r.artist);
+        if ((!item.title || item.title === item.code) && r.title)
+          item.title = limparTextoExibicao(r.title);
+      }
+      if (Array.isArray(remoto.artists)) {
+        remoto.artists.forEach(a => {
+          if (typeof a === 'string') return;
+          const nome = a && a.name;
+          if (!nome) return;
+          (a.codes || []).forEach(c => { state.txtArtistas[normalizarCodigoVsk(c)] = limparTextoExibicao(nome); });
+        });      }
+    }
+    function criarCantoresLocalVsk() {
+      const mapa = new Map();
+      state.list.forEach(x => {
+        const nome = (x.artist || '').trim();
+        if (!nome) return;
+        if (!mapa.has(nome)) mapa.set(nome, []);
+        mapa.get(nome).push(String(x.code));
+      });
+      return { schemaVersion: 1, updatedAt: new Date().toISOString(), artists: [...mapa]
+        .map(([name, codes]) => ({ name, codes: [...new Set(codes)].sort((a,b) => Number(a)-Number(b)) }))
+        .sort((a,b) => a.name.localeCompare(b.name, 'pt-BR')) };
+    }
+    function criarCatalogoLocalVsk() {
+      return {
+        schemaVersion: 1,
+        updatedAt: new Date().toISOString(),
+        source: 'Videoke Show',
+        songs: state.list.map(x => ({
+          code: String(x.code), title: x.title || '', artist: x.artist || '',
+          filePath: x.file && (x.file.webkitRelativePath || x.file.path || x.file.name) || ''
+        })).sort((a,b) => Number(a.code) - Number(b.code)),
+        artists: criarCantoresLocalVsk().artists
+      };
+    }
+    window.exportarCatalogoPendenteVsk = function() {
+      const dados = localStorage.getItem('vsk_catalogo_pendente') || JSON.stringify(criarCatalogoLocalVsk(), null, 2);
+      const blob = new Blob([dados], { type: 'application/json;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a'); a.href = url; a.download = 'musicas.json';
+      document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 1500);
+    };
+    async function sincronizarCatalogoOnlineVsk() {
+      const cfg = window.VSK_SYNC_CONFIG || {};
+      if (!cfg.enabled) return;
+      let remoto = null;
+      if (cfg.catalogUrl) {
+        try {
+          const resp = await fetch(cfg.catalogUrl, { cache: 'no-store' });
+          if (!resp.ok) throw new Error('HTTP ' + resp.status);
+          remoto = await resp.json();
+          if (remoto && Array.isArray(remoto.songs)) {
+            localStorage.setItem('vsk_catalogo_online_cache', JSON.stringify(remoto));
+            localStorage.setItem('vsk_catalogo_online_atualizado', new Date().toISOString());
+          }
+        } catch (e) {
+          console.warn('[VIDEOKE] Catálogo online indisponível; tentando cópia local:', e);
+          try { remoto = JSON.parse(localStorage.getItem('vsk_catalogo_online_cache') || 'null'); } catch (_) {}
+        }
+      }
+      if (!remoto) {
+        try { remoto = JSON.parse(localStorage.getItem('vsk_catalogo_online_cache') || 'null'); } catch (_) {}
+      }
+      if (remoto) aplicarCatalogoRemotoVsk(remoto);
+      if (cfg.singersUrl) {
+        try {
+          const respCantores = await fetch(cfg.singersUrl, { cache: 'no-store' });
+          if (respCantores.ok) {
+            const cantores = await respCantores.json();
+            (cantores.artists || []).forEach(a => {
+              if (!a || !a.name) return;
+              (a.codes || []).forEach(c => { state.txtArtistas[normalizarCodigoVsk(c)] = limparTextoExibicao(a.name); });
+            });
+            localStorage.setItem('vsk_cantores_online_cache', JSON.stringify(cantores));
+          }
+        } catch (e) {
+          try {
+            const cantores = JSON.parse(localStorage.getItem('vsk_cantores_online_cache') || 'null');
+            (cantores && cantores.artists || []).forEach(a => (a.codes || []).forEach(c => {
+              state.txtArtistas[normalizarCodigoVsk(c)] = limparTextoExibicao(a.name);
+            }));
+          } catch (_) {}
+        }
+      }
+      if (!state.list.length) return; // Na abertura, atualiza/cacheia a nuvem sem enviar catálogo vazio.
+
+      gerarListaTXTAtualizada();
+      const local = criarCatalogoLocalVsk();
+      const pendente = JSON.stringify(local, null, 2);
+      try { localStorage.setItem('vsk_catalogo_pendente', pendente); } catch (_) {}
+      try {
+        if (window.AndroidHost && typeof AndroidHost.saveText === 'function') {
+          AndroidHost.saveText('lista_atualizada.txt', state.generatedTxt);
+          AndroidHost.saveText('catalogo_pendente.json', pendente);
+          AndroidHost.saveText('cantores_pendente.json', JSON.stringify(criarCantoresLocalVsk(), null, 2));
+        }
+      } catch (_) {}
+      // O POST fica desativado até existir endpoint próprio e seguro. GitHub público é somente leitura no app.
+      if (cfg.apiUrl) {
+        try {
+          const resp = await fetch(cfg.apiUrl, { method: 'POST', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ action: 'sync', catalog: local, client: 'Videoke Show' }) });
+          if (!resp.ok) throw new Error('HTTP ' + resp.status);
+        } catch (e) { console.warn('[VIDEOKE] Envio online não concluído:', e); }
+      }
+    }
+
     function abrirPastaVsk() {
       if (state.folderPicking) return;
       state.folderPicking = true;
@@ -2114,6 +2264,8 @@
       state.loadingSongs = true;
       iniciarLoopIntroCarregamento();
       atualizarIndicadorLoad('load');
+      // Dá uma pequena janela para baixar o catálogo público antes de gerar códigos locais.
+      try { await Promise.race([sincronizarCatalogoOnlineVsk(), new Promise(resolve => setTimeout(resolve, 1800))]); } catch (_) {}
 
       try {
       const novosSongs = {};
@@ -2154,6 +2306,21 @@
       // Auto-atualização: reúne todos os códigos já usados (lista TXT, nomes dos arquivos e códigos
       // automáticos de execuções anteriores) para que vídeo novo receba sempre um código livre.
       try { mapaCodigos = JSON.parse(localStorage.getItem('vsk_codigos_auto') || '{}') || {}; } catch (_) { mapaCodigos = {}; }
+      // Reaproveita códigos publicados para o mesmo caminho de arquivo, inclusive em outra TV.
+      try {
+        const remotoCache = JSON.parse(localStorage.getItem('vsk_catalogo_online_cache') || 'null');
+        if (remotoCache && Array.isArray(remotoCache.songs)) {
+          const remotoPorCaminho = new Map(remotoCache.songs.filter(x => x.filePath && x.code)
+            .map(x => [chaveCaminhoVsk(x.filePath), normalizarCodigoVsk(x.code)]));
+          files.forEach(f => {
+            const caminho = f.webkitRelativePath || f.path || f.name;
+            const remotoCode = remotoPorCaminho.get(chaveCaminhoVsk(caminho));
+            const chaveLocal = String(caminho || '').replace(/\\/g, '/').normalize('NFD')
+              .replace(/[\u0300-\u036f]/g, '').toUpperCase();
+            if (remotoCode && !mapaCodigos[chaveLocal]) mapaCodigos[chaveLocal] = remotoCode;
+          });
+        }
+      } catch (_) {}
       Object.keys(state.txtMeta).forEach(c => usados.add(c));
       Object.values(mapaCodigos).forEach(c => usados.add(String(c)));
       files.forEach(f => {
@@ -2222,23 +2389,40 @@
           const mOnlyCode = !parsedFile ? name.match(/^(\d{1,6})\.mp4$/i) : null;
           let code = parsedFile ? parsedFile.code : (mOnlyCode ? mOnlyCode[1].padStart(4, '0') : null);
           let nomeInfo = null;
+          const caminhoRelativo = f.webkitRelativePath || f.path || name;
           if (!code) {
             nomeInfo = interpretarNomeVideo(name);
-            let cand = mapaCodigos[relPathUpper];
+            const artistaPasta = artistaPeloCaminhoVsk(caminhoRelativo);
+            if (!nomeInfo.artist && artistaPasta) nomeInfo.artist = artistaPasta;
+            let cand = mapaCodigos[relPathUpper] || mapaCodigos[chaveCaminhoVsk(caminhoRelativo)];
             if (!cand || state.txtMeta[cand] || novosSongs[cand]) {
-              do {
-                cand = String(proximoCodigo++).padStart(4, '0');
-              } while (usados.has(cand) || state.txtMeta[cand] || novosSongs[cand]);
+              do { cand = String(proximoCodigo++).padStart(4, '0'); }
+              while (usados.has(cand) || state.txtMeta[cand] || novosSongs[cand]);
             }
-            code = cand;
+            code = String(cand);
             usados.add(code);
             mapaCodigos[relPathUpper] = code;
             state.txtMeta[code] = { code, title: nomeInfo.title || code, artist: nomeInfo.artist || '' };
           }
+          // Revisão de códigos: nunca deixa dois vídeos diferentes sobrescreverem a mesma chave.
+          if (code && novosSongs[code]) {
+            const originalPath = novosSongs[code].file && (novosSongs[code].file.webkitRelativePath || novosSongs[code].file.path || novosSongs[code].file.name);
+            if (String(originalPath || '') !== String(caminhoRelativo || '')) {
+              let substituto;
+              do { substituto = String(proximoCodigo++).padStart(4, '0'); }
+              while (usados.has(substituto) || state.txtMeta[substituto] || novosSongs[substituto]);
+              console.warn('[VIDEOKE] Código duplicado ' + code + '; novo código ' + substituto + ' atribuído a ' + name);
+              code = substituto;
+              usados.add(code);
+              mapaCodigos[relPathUpper] = code;
+            }
+          }
           if (code) {
             const fromTxt = state.txtMeta[code];
-            const title = (fromTxt && fromTxt.title) || (parsedFile && parsedFile.title) || (nomeInfo && nomeInfo.title) || code;
-            const artist = (fromTxt && fromTxt.artist) || (parsedFile && parsedFile.artist) || state.txtArtistas[code] || (nomeInfo && nomeInfo.artist) || '';
+            const infoNome = nomeInfo || interpretarNomeVideo(name);
+            const artistaPasta = artistaPeloCaminhoVsk(caminhoRelativo);
+            const title = (fromTxt && fromTxt.title) || (parsedFile && parsedFile.title) || (infoNome && infoNome.title) || code;
+            const artist = (fromTxt && fromTxt.artist) || (parsedFile && parsedFile.artist) || state.txtArtistas[code] || (infoNome && infoNome.artist) || artistaPasta || '';
             const item = { code, title, artist, file: f, url: srcUrl };
             novosSongs[code] = item;
             novaLista.push(item);
@@ -2263,6 +2447,8 @@
       state.covers = novasCapas;
       try { localStorage.setItem('vsk_codigos_auto', JSON.stringify(mapaCodigos)); } catch (_) {}
       gerarListaTXTAtualizada();
+      // Sincronização online em segundo plano; a reprodução local não depende da internet.
+      sincronizarCatalogoOnlineVsk().catch(e => console.warn('[VIDEOKE] Sync online:', e));
       // Se a ponte Android oferecer saveText, grava a lista atualizada automaticamente.
       try {
         if (window.AndroidHost && typeof AndroidHost.saveText === 'function') {
@@ -2809,7 +2995,6 @@
       attr: function (sel, n, v) { const e = document.querySelector(sel); if (e) e.setAttribute(n, v); return !!e; },
       fn: function (nome, f) { window[nome] = f; }
     };
-
     // QR no palco: alterna com toque/pressão longa no CATÁLOGO.
     (function instalarQrNoPalco() {
       const catalogButtons = [
@@ -2910,6 +3095,12 @@
       setInterval(atualizarQrPalco, 500);
       atualizarQrPalco();
     })();
+
+    // Verifica o catálogo remoto ao abrir o app. A leitura não pede login e não bloqueia o palco.
+    window.addEventListener('load', () => {
+      setTimeout(() => sincronizarCatalogoOnlineVsk().catch(e =>
+        console.warn('[VIDEOKE] Verificação inicial do catálogo:', e)), 900);
+    }, { once: true });
   </script>
   <!-- ↓↓↓ COLE OS REMENDOS ABAIXO DESTA LINHA ↓↓↓ -->
 </body>
