@@ -2982,7 +2982,12 @@
       if (splashImg && state.logoUrl) {
         splashImg.src = state.logoUrl;
       }
-      if (!window.AndroidHost) {
+      if (window.AndroidHost) {
+        // Se a ponte nativa guardar a permissão SAF da pasta, solicita uma nova varredura sem abrir seletor.
+        try {
+          if (typeof AndroidHost.scanSavedFolder === 'function') AndroidHost.scanSavedFolder();
+        } catch (e) { console.warn('[VIDEOKE] Não foi possível reexaminar a pasta salva:', e); }
+      } else {
         abrirPastaVsk();
       }
     });
