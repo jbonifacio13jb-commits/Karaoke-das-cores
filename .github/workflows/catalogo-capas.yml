@@ -1,4 +1,3 @@
-
 name: Atualizar índice de capas
 
 on:
@@ -22,15 +21,18 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Indexar imagens
+      - name: Indexar imagens e gerar capas compatíveis com Android
         run: python3 atualizar_capas.py
 
-      - name: Publicar índice quando mudou
+      - name: Publicar índice e capas compatíveis
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add catalogo/capas.json
+          if find catalogo/capas -maxdepth 1 -type f -name 'vsk-*' -print -quit | grep -q .; then
+            git add -f -- 'catalogo/capas/vsk-*'
+          fi
           if ! git diff --cached --quiet; then
-            git commit -m "Atualiza índice público de capas"
+            git commit -m "Atualiza índice público e capas compatíveis com Android"
             git push
           fi
