@@ -1,22 +1,30 @@
+
 name: Atualizar índice de capas
+
 on:
   push:
     branches: [main]
     paths-ignore:
       - 'catalogo/capas.json'
   workflow_dispatch:
+
 permissions:
   contents: write
+
 concurrency:
   group: catalogo-capas
   cancel-in-progress: false
+
 jobs:
   atualizar:
     runs-on: ubuntu-latest
+
     steps:
       - uses: actions/checkout@v4
+
       - name: Indexar imagens
-        run: python3 scripts/atualizar_capas.py
+        run: python3 atualizar_capas.py
+
       - name: Publicar índice quando mudou
         run: |
           git config user.name "github-actions[bot]"
