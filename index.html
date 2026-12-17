@@ -2022,7 +2022,10 @@
         .toUpperCase().replace(/[^A-Z0-9]+/g, ' ').trim();
     }
     function arquivoCapaValidoVsk(name) {
-      return typeof name === 'string' && /^[A-Za-z0-9][A-Za-z0-9_-]{0,100}\.(jpg|jpeg|png|webp)$/i.test(name);
+      // Aceita nomes reais de capas com espaços, acentos, números, parênteses,
+      // hífen, ponto e sublinhado. Não permite caminhos, barras ou traversal.
+      return typeof name === 'string' &&
+        /^[A-Za-zÀ-ÖØ-öø-ÿ0-9][A-Za-zÀ-ÖØ-öø-ÿ0-9 _().,&'+!-]{0,140}\.(jpg|jpeg|png|webp)$/i.test(name);
     }
     function validarCapasVsk(doc) {
       return !!(doc && doc.schemaVersion === 1 && Array.isArray(doc.artists) &&
@@ -2287,7 +2290,10 @@
       if (vskCoverPromises.has(file)) return vskCoverPromises.get(file);
       const native = pedirNativoVsk('cover', file);
       // Imagens nunca são usadas como scripts; o Android devolve somente dados de formatos raster.
-      const p = (native || Promise.resolve(VSK_CATALOG_BASE + 'capas/' + file))
+      // Codifica o nome como segmento de URL: espaços e acentos viram %20/%C3...
+      // sem alterar o nome original usado pelo catálogo e pelo cache Android.
+      const publicUrl = VSK_CATALOG_BASE + 'capas/' + encodeURIComponent(file);
+      const p = (native || Promise.resolve(publicUrl))
          .then(url => {
           if (url) {
             if (vskCoverReady.size >= 8) vskCoverReady.delete(vskCoverReady.keys().next().value);
