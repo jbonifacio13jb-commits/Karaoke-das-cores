@@ -2053,14 +2053,16 @@
     async function carregarPublicoVsk(name, valid, oldKey) {
       const saved = lerCacheVsk(name, oldKey);
       try {
-        const native = pedirNativoVsk('json', name);
-        let raw;
-        if (native) raw = await native;
-        else {
+        // Primeiro tenta o Android. Se a ponte existir mas não responder,
+        // não encerra a busca: usa o GitHub como fallback público.
+        let raw = await pedirNativoVsk('json', name);
+        if (!raw) {
           const ctrl = new AbortController();
-          const timer = setTimeout(() => ctrl.abort(), 7000);
+          const timer = setTimeout(() => ctrl.abort(), 9000);
           try {
-            const resp = await fetch(VSK_CATALOG_BASE + name, { cache:'no-store', signal:ctrl.signal });
+            const resp = await fetch(VSK_CATALOG_BASE + encodeURIComponent(name), {
+              cache:'no-store', signal:ctrl.signal, mode:'cors'
+            });
             if (!resp.ok) throw new Error('HTTP ' + resp.status);
             raw = await resp.text();
           } finally { clearTimeout(timer); }
@@ -2288,19 +2290,30 @@
       if (!arquivoCapaValidoVsk(file)) return null;
       if (vskCoverReady.has(file)) return vskCoverReady.get(file);
       if (vskCoverPromises.has(file)) return vskCoverPromises.get(file);
-      const native = pedirNativoVsk('cover', file);
-      // Imagens nunca são usadas como scripts; o Android devolve somente dados de formatos raster.
-      // Codifica o nome como segmento de URL: espaços e acentos viram %20/%C3...
-      // sem alterar o nome original usado pelo catálogo e pelo cache Android.
+      // A ponte Android pode existir e ainda assim não encontrar a imagem.
+      // Nesse caso, tenta obrigatoriamente o arquivo público no GitHub.
       const publicUrl = VSK_CATALOG_BASE + 'capas/' + encodeURIComponent(file);
-      const p = (native || Promise.resolve(publicUrl))
-         .then(url => {
-          if (url) {
-            if (vskCoverReady.size >= 8) vskCoverReady.delete(vskCoverReady.keys().next().value);
-            vskCoverReady.set(file, url);
-          }
-          return url;
-        }).finally(() => vskCoverPromises.delete(file));
+      const p = (async () => {
+        let url = await pedirNativoVsk('cover', file);
+        if (!url) url = publicUrl;
+
+        // Confirma que a imagem realmente abre antes de guardar no cache.
+        const carregarImagem = candidate => new Promise(resolve => {
+          const img = new Image();
+          img.onload = () => resolve(candidate);
+          img.onerror = () => resolve(null);
+          img.src = candidate;
+        });
+        let validUrl = await carregarImagem(url);
+        if (!validUrl && url !== publicUrl) validUrl = await carregarImagem(publicUrl);
+        if (!validUrl) {
+          console.warn('[VIDEOKE] Capa não encontrada no Android nem no GitHub:', file);
+          return null;
+        }
+        if (vskCoverReady.size >= 12) vskCoverReady.delete(vskCoverReady.keys().next().value);
+        vskCoverReady.set(file, validUrl);
+        return validUrl;
+      })().finally(() => vskCoverPromises.delete(file));
       vskCoverPromises.set(file, p);
       return p;
     }
