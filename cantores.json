@@ -1,0 +1,6790 @@
+{
+  "schemaVersion": 1,
+  "updatedAt": "2026-12-16",
+  "source": "cantores-atualizado.txt",
+  "artists": [
+    {
+      "name": "a-ha",
+      "codes": [
+        "2382"
+      ]
+    },
+    {
+      "name": "ABBA",
+      "codes": [
+        "0094",
+        "0095",
+        "1892",
+        "2351"
+      ]
+    },
+    {
+      "name": "Adele",
+      "codes": [
+        "0102",
+        "0103",
+        "0104",
+        "2226",
+        "2300"
+      ]
+    },
+    {
+      "name": "Adelina Nascimento",
+      "codes": [
+        "1280"
+      ]
+    },
+    {
+      "name": "Adelino Nascimento",
+      "codes": [
+        "0053",
+        "0105",
+        "1278",
+        "1281"
+      ]
+    },
+    {
+      "name": "Adilson Ramos",
+      "codes": [
+        "0023",
+        "1282",
+        "1283",
+        "1284",
+        "1285",
+        "1286"
+      ]
+    },
+    {
+      "name": "Adilson Ribeiro",
+      "codes": [
+        "1287",
+        "1288"
+      ]
+    },
+    {
+      "name": "Adoniran Barbosa",
+      "codes": [
+        "0106"
+      ]
+    },
+    {
+      "name": "Adriana Calcanhotto",
+      "codes": [
+        "0108"
+      ]
+    },
+    {
+      "name": "Agnaldo Timóteo",
+      "codes": [
+        "0112"
+      ]
+    },
+    {
+      "name": "Alanis Morissette",
+      "codes": [
+        "0127"
+      ]
+    },
+    {
+      "name": "Alanzim Coreano",
+      "codes": [
+        "2029"
+      ]
+    },
+    {
+      "name": "Alazin Coreano",
+      "codes": [
+        "0128"
+      ]
+    },
+    {
+      "name": "Alberto Moreno",
+      "codes": [
+        "0024",
+        "0129",
+        "0823",
+        "1291",
+        "1292",
+        "1293",
+        "1294",
+        "1295",
+        "1296",
+        "1297",
+        "1298",
+        "1299",
+        "1300",
+        "1301",
+        "1302",
+        "1303"
+      ]
+    },
+    {
+      "name": "Alceu Valença",
+      "codes": [
+        "0019",
+        "0131",
+        "0132",
+        "0173"
+      ]
+    },
+    {
+      "name": "Alcione",
+      "codes": [
+        "0133",
+        "0134",
+        "0135",
+        "0824",
+        "0825",
+        "0826",
+        "0827",
+        "0828",
+        "0829",
+        "0830",
+        "0831",
+        "0832",
+        "0833",
+        "0834",
+        "0835",
+        "0863",
+        "1592",
+        "1694",
+        "1903"
+      ]
+    },
+    {
+      "name": "Alegrijes y Rebujos",
+      "codes": [
+        "0136",
+        "0137"
+      ]
+    },
+    {
+      "name": "Alexandre Pires",
+      "codes": [
+        "0138",
+        "0139",
+        "0140",
+        "0836"
+      ]
+    },
+    {
+      "name": "Alicia Keys",
+      "codes": [
+        "0018",
+        "0143",
+        "0144",
+        "0715",
+        "1936"
+      ]
+    },
+    {
+      "name": "All Saints",
+      "codes": [
+        "0145"
+      ]
+    },
+    {
+      "name": "Allan Rodrigo",
+      "codes": [
+        "1305"
+      ]
+    },
+    {
+      "name": "Allanzinho",
+      "codes": [
+        "0084"
+      ]
+    },
+    {
+      "name": "Almir",
+      "codes": [
+        "1738"
+      ]
+    },
+    {
+      "name": "Almir Guineto",
+      "codes": [
+        "0837",
+        "2249",
+        "2250"
+      ]
+    },
+    {
+      "name": "Alok",
+      "codes": [
+        "0751",
+        "0757",
+        "2002"
+      ]
+    },
+    {
+      "name": "Altemar Dutra",
+      "codes": [
+        "1306",
+        "1307"
+      ]
+    },
+    {
+      "name": "Amado Batista",
+      "codes": [
+        "0678",
+        "0679",
+        "1272",
+        "1276",
+        "1277",
+        "1591",
+        "1661",
+        "1889",
+        "1981",
+        "1982",
+        "2280"
+      ]
+    },
+    {
+      "name": "Amado Edilson",
+      "codes": [
+        "1308"
+      ]
+    },
+    {
+      "name": "Amelinha",
+      "codes": [
+        "2131"
+      ]
+    },
+    {
+      "name": "Amy Winehouse",
+      "codes": [
+        "0154",
+        "0155",
+        "0156",
+        "1822",
+        "2186",
+        "2485",
+        "2486",
+        "2549"
+      ]
+    },
+    {
+      "name": "Ana Carolina",
+      "codes": [
+        "0157",
+        "2155"
+      ]
+    },
+    {
+      "name": "Ana Castela",
+      "codes": [
+        "0436",
+        "0686",
+        "1874",
+        "1930",
+        "1976",
+        "2009",
+        "2046",
+        "2135",
+        "2181",
+        "2338",
+        "2369",
+        "2370",
+        "2439",
+        "2440"
+      ]
+    },
+    {
+      "name": "Ana Vilela",
+      "codes": [
+        "2455"
+      ]
+    },
+    {
+      "name": "André Viana",
+      "codes": [
+        "1312"
+      ]
+    },
+    {
+      "name": "Anitta",
+      "codes": [
+        "0007",
+        "0162",
+        "0163",
+        "0164",
+        "0174",
+        "0444",
+        "0449",
+        "0456",
+        "0513",
+        "0714",
+        "1778",
+        "1881",
+        "1933",
+        "2339"
+      ]
+    },
+    {
+      "name": "Anjos do Melody",
+      "codes": [
+        "1313"
+      ]
+    },
+    {
+      "name": "Antony Guedes",
+      "codes": [
+        "1314"
+      ]
+    },
+    {
+      "name": "Araketu",
+      "codes": [
+        "0180",
+        "0181",
+        "0182",
+        "0183",
+        "0184",
+        "0347",
+        "1802"
+      ]
+    },
+    {
+      "name": "Aretha Franklin",
+      "codes": [
+        "0186",
+        "0187"
+      ]
+    },
+    {
+      "name": "Ariana Grande",
+      "codes": [
+        "0188",
+        "0189",
+        "0190",
+        "0191"
+      ]
+    },
+    {
+      "name": "Arlindo Cruz",
+      "codes": [
+        "2252"
+      ]
+    },
+    {
+      "name": "Armandinho",
+      "codes": [
+        "0520",
+        "1997",
+        "2292"
+      ]
+    },
+    {
+      "name": "Aroldinho do Recife",
+      "codes": [
+        "1316"
+      ]
+    },
+    {
+      "name": "Art Popular",
+      "codes": [
+        "0842",
+        "0843",
+        "0844",
+        "0845",
+        "0846",
+        "0847",
+        "0848",
+        "0849",
+        "0850",
+        "0851",
+        "0852",
+        "0853",
+        "0854",
+        "0855"
+      ]
+    },
+    {
+      "name": "Asa de Águia",
+      "codes": [
+        "0197",
+        "0198",
+        "0199",
+        "0200",
+        "1067"
+      ]
+    },
+    {
+      "name": "Asas Livres",
+      "codes": [
+        "0142",
+        "0151",
+        "0201",
+        "1261",
+        "1885"
+      ]
+    },
+    {
+      "name": "Ashanti",
+      "codes": [
+        "0202"
+      ]
+    },
+    {
+      "name": "Audioslave",
+      "codes": [
+        "0206"
+      ]
+    },
+    {
+      "name": "Avicii",
+      "codes": [
+        "0209"
+      ]
+    },
+    {
+      "name": "Aviões do Forró",
+      "codes": [
+        "0895",
+        "1317",
+        "1318",
+        "1319",
+        "1320",
+        "1321",
+        "1322",
+        "1323",
+        "1324",
+        "1325",
+        "1326",
+        "1327",
+        "1328",
+        "1329",
+        "1330",
+        "1331",
+        "1332",
+        "1675",
+        "1956",
+        "2446"
+      ]
+    },
+    {
+      "name": "Avril Lavigne",
+      "codes": [
+        "0454"
+      ]
+    },
+    {
+      "name": "Axé Bahia",
+      "codes": [
+        "0211"
+      ]
+    },
+    {
+      "name": "Axé Blond",
+      "codes": [
+        "2011"
+      ]
+    },
+    {
+      "name": "Babado Novo",
+      "codes": [
+        "0213",
+        "0214"
+      ]
+    },
+    {
+      "name": "Backstreet Boys",
+      "codes": [
+        "0195",
+        "0215",
+        "0216",
+        "0217",
+        "0218",
+        "0219",
+        "0220",
+        "0221",
+        "0222",
+        "0223",
+        "0224"
+      ]
+    },
+    {
+      "name": "Banda 007",
+      "codes": [
+        "1333",
+        "1334",
+        "1335",
+        "1336",
+        "1337",
+        "1338",
+        "1655"
+      ]
+    },
+    {
+      "name": "Banda Amazonas",
+      "codes": [
+        "0234",
+        "0235",
+        "0236",
+        "1339"
+      ]
+    },
+    {
+      "name": "Banda Andiroba",
+      "codes": [
+        "1340"
+      ]
+    },
+    {
+      "name": "Banda AR-15",
+      "codes": [
+        "0237",
+        "1341",
+        "1342",
+        "1343"
+      ]
+    },
+    {
+      "name": "Banda ARK",
+      "codes": [
+        "1344"
+      ]
+    },
+    {
+      "name": "Banda Aveloz",
+      "codes": [
+        "1345"
+      ]
+    },
+    {
+      "name": "Banda Badalação",
+      "codes": [
+        "1346"
+      ]
+    },
+    {
+      "name": "Banda Bahia Brasil",
+      "codes": [
+        "1347"
+      ]
+    },
+    {
+      "name": "Banda Batidão",
+      "codes": [
+        "1348",
+        "1349",
+        "1350"
+      ]
+    },
+    {
+      "name": "Banda Batidão do Melody",
+      "codes": [
+        "1351"
+      ]
+    },
+    {
+      "name": "Banda Beijo",
+      "codes": [
+        "0238",
+        "0239"
+      ]
+    },
+    {
+      "name": "Banda Braga Show",
+      "codes": [
+        "0240"
+      ]
+    },
+    {
+      "name": "Banda Brasil",
+      "codes": [
+        "0858"
+      ]
+    },
+    {
+      "name": "Banda Caferana",
+      "codes": [
+        "1352"
+      ]
+    },
+    {
+      "name": "Banda Calypso",
+      "codes": [
+        "0241",
+        "0242",
+        "0243",
+        "0244",
+        "0245",
+        "0246",
+        "0561",
+        "1353",
+        "1972"
+      ]
+    },
+    {
+      "name": "Banda Cheiro de Amor",
+      "codes": [
+        "0247",
+        "0248",
+        "0249",
+        "0348",
+        "0407",
+        "0408",
+        "0409",
+        "0410",
+        "0547"
+      ]
+    },
+    {
+      "name": "Banda Conexão",
+      "codes": [
+        "1354"
+      ]
+    },
+    {
+      "name": "Banda Djavu",
+      "codes": [
+        "1355"
+      ]
+    },
+    {
+      "name": "Banda Eva",
+      "codes": [
+        "0250",
+        "0251",
+        "0252",
+        "2060"
+      ]
+    },
+    {
+      "name": "Banda Fruto da Terra",
+      "codes": [
+        "0253"
+      ]
+    },
+    {
+      "name": "Banda Fruto Sensual",
+      "codes": [
+        "0254",
+        "0609",
+        "1502",
+        "1503",
+        "2136"
+      ]
+    },
+    {
+      "name": "Banda Gênesis",
+      "codes": [
+        "1356"
+      ]
+    },
+    {
+      "name": "Banda Hitcher",
+      "codes": [
+        "0255"
+      ]
+    },
+    {
+      "name": "Banda Karisma",
+      "codes": [
+        "0165",
+        "1357"
+      ]
+    },
+    {
+      "name": "Banda Kpricho",
+      "codes": [
+        "1358"
+      ]
+    },
+    {
+      "name": "Banda Los Bregas",
+      "codes": [
+        "1359"
+      ]
+    },
+    {
+      "name": "Banda Luminar",
+      "codes": [
+        "1360"
+      ]
+    },
+    {
+      "name": "Banda M Trio",
+      "codes": [
+        "1361",
+        "1362"
+      ]
+    },
+    {
+      "name": "Banda M_Synck",
+      "codes": [
+        "0025",
+        "1363"
+      ]
+    },
+    {
+      "name": "Banda Magníficos",
+      "codes": [
+        "0841",
+        "1045",
+        "1364",
+        "1365",
+        "1366",
+        "1367",
+        "1368",
+        "1369",
+        "1548"
+      ]
+    },
+    {
+      "name": "Banda Mais Biss",
+      "codes": [
+        "1370"
+      ]
+    },
+    {
+      "name": "Banda Mega PaiD'egua",
+      "codes": [
+        "1371"
+      ]
+    },
+    {
+      "name": "Banda Mega Pop Show",
+      "codes": [
+        "1372",
+        "1373",
+        "1374",
+        "1375",
+        "1376",
+        "1377",
+        "1378",
+        "1379",
+        "1380"
+      ]
+    },
+    {
+      "name": "Banda Mel",
+      "codes": [
+        "0765"
+      ]
+    },
+    {
+      "name": "Banda o Beijo Dela",
+      "codes": [
+        "0256"
+      ]
+    },
+    {
+      "name": "Banda Origem",
+      "codes": [
+        "0328"
+      ]
+    },
+    {
+      "name": "Banda Os Brothers",
+      "codes": [
+        "1381",
+        "1382",
+        "1383",
+        "1384",
+        "1385"
+      ]
+    },
+    {
+      "name": "Banda Os Canibais",
+      "codes": [
+        "1386",
+        "1387"
+      ]
+    },
+    {
+      "name": "Banda os Karinhas",
+      "codes": [
+        "1388"
+      ]
+    },
+    {
+      "name": "Banda Os Panteras",
+      "codes": [
+        "1266"
+      ]
+    },
+    {
+      "name": "Banda Pintus",
+      "codes": [
+        "1509"
+      ]
+    },
+    {
+      "name": "Banda Quero Mais",
+      "codes": [
+        "0026",
+        "0027",
+        "0257",
+        "1389",
+        "1390",
+        "1391",
+        "1392"
+      ]
+    },
+    {
+      "name": "Banda Ravelly",
+      "codes": [
+        "0258",
+        "1393"
+      ]
+    },
+    {
+      "name": "Banda Raylaide",
+      "codes": [
+        "1394"
+      ]
+    },
+    {
+      "name": "Banda Reflexu's",
+      "codes": [
+        "1395"
+      ]
+    },
+    {
+      "name": "Banda Ritcher",
+      "codes": [
+        "0259"
+      ]
+    },
+    {
+      "name": "Banda Sayonara",
+      "codes": [
+        "0028",
+        "0260",
+        "1396",
+        "1397",
+        "1398",
+        "1399",
+        "1666"
+      ]
+    },
+    {
+      "name": "Banda Toque Dez",
+      "codes": [
+        "0861",
+        "0862"
+      ]
+    },
+    {
+      "name": "Banda Tribus",
+      "codes": [
+        "0693",
+        "0724"
+      ]
+    },
+    {
+      "name": "Banda Vennus",
+      "codes": [
+        "0261"
+      ]
+    },
+    {
+      "name": "Banda Wlad",
+      "codes": [
+        "1400",
+        "1401",
+        "1402"
+      ]
+    },
+    {
+      "name": "Banda Xeiro Verde",
+      "codes": [
+        "1403"
+      ]
+    },
+    {
+      "name": "Barões da Pisadinha",
+      "codes": [
+        "1404"
+      ]
+    },
+    {
+      "name": "Bartô Galeno",
+      "codes": [
+        "0262",
+        "0263"
+      ]
+    },
+    {
+      "name": "Bee Gees",
+      "codes": [
+        "0272"
+      ]
+    },
+    {
+      "name": "Belchior",
+      "codes": [
+        "0275",
+        "1850"
+      ]
+    },
+    {
+      "name": "Bell Marques",
+      "codes": [
+        "0276",
+        "0277",
+        "2054",
+        "2515"
+      ]
+    },
+    {
+      "name": "Belle Pérez",
+      "codes": [
+        "1731"
+      ]
+    },
+    {
+      "name": "Belo",
+      "codes": [
+        "0278",
+        "0859",
+        "1033",
+        "1129",
+        "1194",
+        "1195"
+      ]
+    },
+    {
+      "name": "Benito Di Paula",
+      "codes": [
+        "0280"
+      ]
+    },
+    {
+      "name": "Beth Carvalho",
+      "codes": [
+        "0281",
+        "2251",
+        "2252"
+      ]
+    },
+    {
+      "name": "Beto Barbosa",
+      "codes": [
+        "0282"
+      ]
+    },
+    {
+      "name": "Beto Guilherme",
+      "codes": [
+        "0111"
+      ]
+    },
+    {
+      "name": "Beto Maia",
+      "codes": [
+        "1405"
+      ]
+    },
+    {
+      "name": "Beyoncé",
+      "codes": [
+        "0283",
+        "0284",
+        "0285",
+        "0286",
+        "0287",
+        "0288",
+        "0731"
+      ]
+    },
+    {
+      "name": "Bianca",
+      "codes": [
+        "0124"
+      ]
+    },
+    {
+      "name": "Biel do Furduncinho",
+      "codes": [
+        "0124"
+      ]
+    },
+    {
+      "name": "Biguinho Sensação",
+      "codes": [
+        "2118"
+      ]
+    },
+    {
+      "name": "Bill Withers",
+      "codes": [
+        "0290",
+        "0291"
+      ]
+    },
+    {
+      "name": "blink-182",
+      "codes": [
+        "0293"
+      ]
+    },
+    {
+      "name": "Blondie",
+      "codes": [
+        "0362"
+      ]
+    },
+    {
+      "name": "Bob Marley",
+      "codes": [
+        "0771"
+      ]
+    },
+    {
+      "name": "Bobby de Carlo",
+      "codes": [
+        "2428"
+      ]
+    },
+    {
+      "name": "Bom Gosto",
+      "codes": [
+        "0863"
+      ]
+    },
+    {
+      "name": "Bonde do Forró",
+      "codes": [
+        "0300",
+        "0301",
+        "0302",
+        "0303",
+        "0304",
+        "0305",
+        "0306",
+        "0307",
+        "0308",
+        "0309",
+        "0310",
+        "0311",
+        "0312",
+        "0313",
+        "0314",
+        "0315",
+        "0316",
+        "0317"
+      ]
+    },
+    {
+      "name": "Bonde do Tigrão",
+      "codes": [
+        "0318",
+        "0401",
+        "0864"
+      ]
+    },
+    {
+      "name": "Borba de Paula",
+      "codes": [
+        "0867"
+      ]
+    },
+    {
+      "name": "Boyce Avenue",
+      "codes": [
+        "2227",
+        "2307"
+      ]
+    },
+    {
+      "name": "Boyz II Men",
+      "codes": [
+        "0322",
+        "0323",
+        "0324"
+      ]
+    },
+    {
+      "name": "Bradley Cooper",
+      "codes": [
+        "1737"
+      ]
+    },
+    {
+      "name": "Bragaboys",
+      "codes": [
+        "0325"
+      ]
+    },
+    {
+      "name": "Breno e Caio Cesar",
+      "codes": [
+        "1779"
+      ]
+    },
+    {
+      "name": "Breno Major",
+      "codes": [
+        "2310"
+      ]
+    },
+    {
+      "name": "Brendon Urie",
+      "codes": [
+        "2393"
+      ]
+    },
+    {
+      "name": "Britney Spears",
+      "codes": [
+        "0330",
+        "0331",
+        "0332",
+        "0333",
+        "0334",
+        "0335",
+        "0336",
+        "0337",
+        "0338",
+        "0339",
+        "0340",
+        "0749"
+      ]
+    },
+    {
+      "name": "Bruce Waldo",
+      "codes": [
+        "1411"
+      ]
+    },
+    {
+      "name": "Bruno e Barretto",
+      "codes": [
+        "0655"
+      ]
+    },
+    {
+      "name": "Bruno e Marrone",
+      "codes": [
+        "0289",
+        "0296",
+        "0416",
+        "0476",
+        "0477",
+        "0478",
+        "0555",
+        "0570",
+        "0860",
+        "0881",
+        "1009",
+        "1177",
+        "1256",
+        "1469",
+        "1770",
+        "2101",
+        "2107",
+        "2139",
+        "2504"
+      ]
+    },
+    {
+      "name": "Bruno e Trio",
+      "codes": [
+        "1412",
+        "1413",
+        "1414",
+        "1415",
+        "1416"
+      ]
+    },
+    {
+      "name": "Bruno Mars",
+      "codes": [
+        "0341",
+        "0342",
+        "0343",
+        "1776",
+        "1836",
+        "2477",
+        "2536"
+      ]
+    },
+    {
+      "name": "Caetano Veloso",
+      "codes": [
+        "0352",
+        "0353"
+      ]
+    },
+    {
+      "name": "Caio Lucas",
+      "codes": [
+        "1034"
+      ]
+    },
+    {
+      "name": "Caixa Postal",
+      "codes": [
+        "0856"
+      ]
+    },
+    {
+      "name": "Calcinha Preta",
+      "codes": [
+        "0113",
+        "0356",
+        "0357",
+        "0358",
+        "0359",
+        "0783",
+        "1146",
+        "1234",
+        "1418",
+        "1419",
+        "1420"
+      ]
+    },
+    {
+      "name": "Camila Cabello",
+      "codes": [
+        "0366",
+        "0367"
+      ]
+    },
+    {
+      "name": "Camila Loures",
+      "codes": [
+        "0368"
+      ]
+    },
+    {
+      "name": "Canários do Reino",
+      "codes": [
+        "0384"
+      ]
+    },
+    {
+      "name": "Capital do Sol",
+      "codes": [
+        "1423"
+      ]
+    },
+    {
+      "name": "Capital Inicial",
+      "codes": [
+        "2134"
+      ]
+    },
+    {
+      "name": "Cardi B",
+      "codes": [
+        "0716",
+        "1834",
+        "2383"
+      ]
+    },
+    {
+      "name": "Carla Maues",
+      "codes": [
+        "1424"
+      ]
+    },
+    {
+      "name": "Carlos da Luz",
+      "codes": [
+        "1425"
+      ]
+    },
+    {
+      "name": "Carlos e Christian",
+      "codes": [
+        "0744"
+      ]
+    },
+    {
+      "name": "Carlos Gonzaga",
+      "codes": [
+        "2114"
+      ]
+    },
+    {
+      "name": "Carlos Moura",
+      "codes": [
+        "0376"
+      ]
+    },
+    {
+      "name": "Carol Lyne",
+      "codes": [
+        "0377"
+      ]
+    },
+    {
+      "name": "Cartola",
+      "codes": [
+        "0380",
+        "0381"
+      ]
+    },
+    {
+      "name": "Cássia Eller",
+      "codes": [
+        "0386",
+        "0387"
+      ]
+    },
+    {
+      "name": "Cavaleiros do Forró",
+      "codes": [
+        "1427",
+        "1428"
+      ]
+    },
+    {
+      "name": "Cavalo de Pau",
+      "codes": [
+        "1242",
+        "1429",
+        "1430"
+      ]
+    },
+    {
+      "name": "Cazuza",
+      "codes": [
+        "0391",
+        "0392"
+      ]
+    },
+    {
+      "name": "CeeLo Green",
+      "codes": [
+        "0398"
+      ]
+    },
+    {
+      "name": "Céline Dion",
+      "codes": [
+        "0399",
+        "0400"
+      ]
+    },
+    {
+      "name": "César Menotti e Fabiano",
+      "codes": [
+        "1754"
+      ]
+    },
+    {
+      "name": "César Sampaio",
+      "codes": [
+        "1431"
+      ]
+    },
+    {
+      "name": "Charlie Brown Jr.",
+      "codes": [
+        "1432"
+      ]
+    },
+    {
+      "name": "Cher",
+      "codes": [
+        "0480"
+      ]
+    },
+    {
+      "name": "Chicabana",
+      "codes": [
+        "1265",
+        "1948"
+      ]
+    },
+    {
+      "name": "Chiclete com Banana",
+      "codes": [
+        "0411",
+        "0540"
+      ]
+    },
+    {
+      "name": "Chico Roque",
+      "codes": [
+        "1433"
+      ]
+    },
+    {
+      "name": "Chimarruts",
+      "codes": [
+        "0412"
+      ]
+    },
+    {
+      "name": "Chitãozinho e Xororó",
+      "codes": [
+        "0057",
+        "0413",
+        "0636",
+        "0820",
+        "0838",
+        "0898",
+        "0927",
+        "1153",
+        "2003",
+        "2320",
+        "2322"
+      ]
+    },
+    {
+      "name": "Chris Cornell",
+      "codes": [
+        "0421"
+      ]
+    },
+    {
+      "name": "Chris DeBurgh",
+      "codes": [
+        "2423"
+      ]
+    },
+    {
+      "name": "Chris Brown",
+      "codes": [
+        "0801"
+      ]
+    },
+    {
+      "name": "Christina Aguilera",
+      "codes": [
+        "0269",
+        "0422",
+        "0423",
+        "0424",
+        "0425",
+        "0426",
+        "1835"
+      ]
+    },
+    {
+      "name": "Chrystian e Ralf",
+      "codes": [
+        "1616",
+        "1617",
+        "1668",
+        "1943"
+      ]
+    },
+    {
+      "name": "Chyco Salles",
+      "codes": [
+        "1434",
+        "1602"
+      ]
+    },
+    {
+      "name": "Cícero Rossi",
+      "codes": [
+        "1435",
+        "1436",
+        "1437",
+        "1438",
+        "1439"
+      ]
+    },
+    {
+      "name": "Cidade Negra",
+      "codes": [
+        "1991"
+      ]
+    },
+    {
+      "name": "Cidinho e Doca",
+      "codes": [
+        "1633"
+      ]
+    },
+    {
+      "name": "Claudia Leitte",
+      "codes": [
+        "0429",
+        "0430"
+      ]
+    },
+    {
+      "name": "Claudinho e Buchecha",
+      "codes": [
+        "0431",
+        "0432",
+        "0433",
+        "0434",
+        "0435"
+      ]
+    },
+    {
+      "name": "Clave de Azes",
+      "codes": [
+        "0870"
+      ]
+    },
+    {
+      "name": "Clayton e Romário",
+      "codes": [
+        "1994",
+        "2275"
+      ]
+    },
+    {
+      "name": "Cleber e Cauan",
+      "codes": [
+        "0523",
+        "2341"
+      ]
+    },
+    {
+      "name": "Colbie Caillat",
+      "codes": [
+        "0789"
+      ]
+    },
+    {
+      "name": "Colo de Deus",
+      "codes": [
+        "0445"
+      ]
+    },
+    {
+      "name": "Companhia do Calypso",
+      "codes": [
+        "1440",
+        "1441"
+      ]
+    },
+    {
+      "name": "Conciência Humana",
+      "codes": [
+        "1755",
+        "2380"
+      ]
+    },
+    {
+      "name": "Conde do Forró",
+      "codes": [
+        "1442",
+        "2229"
+      ]
+    },
+    {
+      "name": "Conrado e Aleksandro",
+      "codes": [
+        "0402"
+      ]
+    },
+    {
+      "name": "Corinne Bailey Rae",
+      "codes": [
+        "0462"
+      ]
+    },
+    {
+      "name": "Counting Crows",
+      "codes": [
+        "1887"
+      ]
+    },
+    {
+      "name": "CountryBeat",
+      "codes": [
+        "1930",
+        "2437"
+      ]
+    },
+    {
+      "name": "Crazy Town",
+      "codes": [
+        "0344"
+      ]
+    },
+    {
+      "name": "Criolo",
+      "codes": [
+        "0468"
+      ]
+    },
+    {
+      "name": "Cristiano Araújo",
+      "codes": [
+        "0008",
+        "0193",
+        "0364",
+        "0385",
+        "0394",
+        "0395",
+        "0497",
+        "0498",
+        "0508",
+        "0567",
+        "0568",
+        "0742",
+        "0743",
+        "1840",
+        "1844",
+        "1856",
+        "2482",
+        "2520"
+      ]
+    },
+    {
+      "name": "Cristiano Neves",
+      "codes": [
+        "0167",
+        "0267",
+        "0869",
+        "1255",
+        "1799",
+        "1954",
+        "1962",
+        "2033",
+        "2154"
+      ]
+    },
+    {
+      "name": "Culture Club",
+      "codes": [
+        "0470"
+      ]
+    },
+    {
+      "name": "Cúmplices de Um Resgate",
+      "codes": [
+        "0015",
+        "0130",
+        "1872",
+        "1963"
+      ]
+    },
+    {
+      "name": "D'Black",
+      "codes": [
+        "2285"
+      ]
+    },
+    {
+      "name": "Dadá Boladão",
+      "codes": [
+        "2377"
+      ]
+    },
+    {
+      "name": "Daft Punk",
+      "codes": [
+        "0474",
+        "0475"
+      ]
+    },
+    {
+      "name": "Daniel",
+      "codes": [
+        "0821"
+      ]
+    },
+    {
+      "name": "Daniel Caesar",
+      "codes": [
+        "0482",
+        "0483"
+      ]
+    },
+    {
+      "name": "Danilo e Davi",
+      "codes": [
+        "0175"
+      ]
+    },
+    {
+      "name": "Darren Hayes",
+      "codes": [
+        "0763"
+      ]
+    },
+    {
+      "name": "Davi Kneip",
+      "codes": [
+        "2291"
+      ]
+    },
+    {
+      "name": "Delacruz",
+      "codes": [
+        "1035",
+        "1036"
+      ]
+    },
+    {
+      "name": "Demétrius",
+      "codes": [
+        "1968"
+      ]
+    },
+    {
+      "name": "Demi Lovato",
+      "codes": [
+        "0509",
+        "0510"
+      ]
+    },
+    {
+      "name": "Dennis",
+      "codes": [
+        "0505"
+      ]
+    },
+    {
+      "name": "Depeche Mode",
+      "codes": [
+        "0589"
+      ]
+    },
+    {
+      "name": "Desejo de Menina",
+      "codes": [
+        "0541",
+        "1454",
+        "1455",
+        "1456",
+        "1457",
+        "1458",
+        "1651"
+      ]
+    },
+    {
+      "name": "Deyse Bandeira",
+      "codes": [
+        "1459"
+      ]
+    },
+    {
+      "name": "Diana",
+      "codes": [
+        "0533",
+        "0534",
+        "0535",
+        "0813",
+        "1460",
+        "1863",
+        "2110",
+        "2114"
+      ]
+    },
+    {
+      "name": "Didio",
+      "codes": [
+        "0536"
+      ]
+    },
+    {
+      "name": "Diego e Victor Hugo",
+      "codes": [
+        "0372",
+        "0591",
+        "2461"
+      ]
+    },
+    {
+      "name": "Diego Gimenez",
+      "codes": [
+        "1461"
+      ]
+    },
+    {
+      "name": "Dilsinho",
+      "codes": [
+        "0558",
+        "0878"
+      ]
+    },
+    {
+      "name": "Diogo",
+      "codes": [
+        "0428",
+        "0542",
+        "0694",
+        "1462"
+      ]
+    },
+    {
+      "name": "Dionne Warwick",
+      "codes": [
+        "0543"
+      ]
+    },
+    {
+      "name": "Ditão",
+      "codes": [
+        "1463",
+        "1464",
+        "1465"
+      ]
+    },
+    {
+      "name": "DJ Chris no Beat",
+      "codes": [
+        "0436",
+        "2046"
+      ]
+    },
+    {
+      "name": "DJ Igor",
+      "codes": [
+        "1382"
+      ]
+    },
+    {
+      "name": "DJ Lucas Beat",
+      "codes": [
+        "0544"
+      ]
+    },
+    {
+      "name": "DJ Maluquinho",
+      "codes": [
+        "1466"
+      ]
+    },
+    {
+      "name": "DJ Nene",
+      "codes": [
+        "1467"
+      ]
+    },
+    {
+      "name": "DJ Patri",
+      "codes": [
+        "2453"
+      ]
+    },
+    {
+      "name": "Djavan",
+      "codes": [
+        "0546"
+      ]
+    },
+    {
+      "name": "Dom Vittor e Gustavo",
+      "codes": [
+        "0010",
+        "0360"
+      ]
+    },
+    {
+      "name": "Dominguinhos",
+      "codes": [
+        "0552"
+      ]
+    },
+    {
+      "name": "Dona Onete",
+      "codes": [
+        "1468"
+      ]
+    },
+    {
+      "name": "Dorgival Dantas",
+      "codes": [
+        "0485",
+        "0524",
+        "2438"
+      ]
+    },
+    {
+      "name": "Dori Edson",
+      "codes": [
+        "2039"
+      ]
+    },
+    {
+      "name": "Dread Mar-I",
+      "codes": [
+        "0557"
+      ]
+    },
+    {
+      "name": "Duffy",
+      "codes": [
+        "0562"
+      ]
+    },
+    {
+      "name": "Duran Duran",
+      "codes": [
+        "0564"
+      ]
+    },
+    {
+      "name": "É o Tchan",
+      "codes": [
+        "0571",
+        "0572",
+        "0883",
+        "0884",
+        "0885",
+        "0886",
+        "0887",
+        "0888",
+        "0889",
+        "0890",
+        "0891",
+        "0892"
+      ]
+    },
+    {
+      "name": "Eagles",
+      "codes": [
+        "0576"
+      ]
+    },
+    {
+      "name": "Eagles of Death Metal",
+      "codes": [
+        "0577"
+      ]
+    },
+    {
+      "name": "Ed Sheeran",
+      "codes": [
+        "0578",
+        "0579",
+        "0580",
+        "0581"
+      ]
+    },
+    {
+      "name": "Ed Wilson",
+      "codes": [
+        "1838"
+      ]
+    },
+    {
+      "name": "Eddie Gorme",
+      "codes": [
+        "2244"
+      ]
+    },
+    {
+      "name": "Edi Rock",
+      "codes": [
+        "2416"
+      ]
+    },
+    {
+      "name": "Edigar Mão Branca",
+      "codes": [
+        "0389",
+        "0662",
+        "1916"
+      ]
+    },
+    {
+      "name": "Edilson Moreno",
+      "codes": [
+        "1471",
+        "1472",
+        "1473",
+        "1474",
+        "1475"
+      ]
+    },
+    {
+      "name": "Edson e Hudson",
+      "codes": [
+        "0619",
+        "0674",
+        "0697",
+        "2111",
+        "2158"
+      ]
+    },
+    {
+      "name": "Edu Ribeiro",
+      "codes": [
+        "1847"
+      ]
+    },
+    {
+      "name": "Eduardo Araújo",
+      "codes": [
+        "0207",
+        "1476"
+      ]
+    },
+    {
+      "name": "Eduardo Costa",
+      "codes": [
+        "0582",
+        "0659",
+        "1443",
+        "1483",
+        "2355"
+      ]
+    },
+    {
+      "name": "Edy Reis",
+      "codes": [
+        "1477",
+        "1478"
+      ]
+    },
+    {
+      "name": "El Canto del Loco",
+      "codes": [
+        "0584"
+      ]
+    },
+    {
+      "name": "Eliana de Lima",
+      "codes": [
+        "0894"
+      ]
+    },
+    {
+      "name": "Elias Monkbel",
+      "codes": [
+        "0064",
+        "1950"
+      ]
+    },
+    {
+      "name": "Elino Julião",
+      "codes": [
+        "1480"
+      ]
+    },
+    {
+      "name": "Elis Regina",
+      "codes": [
+        "0452"
+      ]
+    },
+    {
+      "name": "Elói Iglesias",
+      "codes": [
+        "1481"
+      ]
+    },
+    {
+      "name": "Emanuel Teclas",
+      "codes": [
+        "1253"
+      ]
+    },
+    {
+      "name": "Eminem",
+      "codes": [
+        "2364",
+        "2497"
+      ]
+    },
+    {
+      "name": "Engenheiros do Hawaii",
+      "codes": [
+        "0588"
+      ]
+    },
+    {
+      "name": "Enrique Iglesias",
+      "codes": [
+        "0737"
+      ]
+    },
+    {
+      "name": "Enzo Rabelo",
+      "codes": [
+        "2429"
+      ]
+    },
+    {
+      "name": "ERA",
+      "codes": [
+        "0592"
+      ]
+    },
+    {
+      "name": "Erasmo Carlos",
+      "codes": [
+        "0704",
+        "1148"
+      ]
+    },
+    {
+      "name": "Eric Land",
+      "codes": [
+        "2075"
+      ]
+    },
+    {
+      "name": "Erikka",
+      "codes": [
+        "0593"
+      ]
+    },
+    {
+      "name": "Etta James",
+      "codes": [
+        "0611"
+      ]
+    },
+    {
+      "name": "Europe",
+      "codes": [
+        "0378",
+        "2421"
+      ]
+    },
+    {
+      "name": "Evaldo Braga",
+      "codes": [
+        "0075"
+      ]
+    },
+    {
+      "name": "Evaldo Freire",
+      "codes": [
+        "1485"
+      ]
+    },
+    {
+      "name": "Evita",
+      "codes": [
+        "2550"
+      ]
+    },
+    {
+      "name": "Exaltasamba",
+      "codes": [
+        "0638",
+        "0639",
+        "0640",
+        "0899",
+        "0900",
+        "0901",
+        "0902",
+        "0903",
+        "0904",
+        "0905",
+        "0906",
+        "0907",
+        "0908",
+        "0909",
+        "0910",
+        "0911",
+        "0912",
+        "0913",
+        "0914",
+        "0915",
+        "0916",
+        "0917",
+        "0918",
+        "0919",
+        "0920",
+        "0921",
+        "0922"
+      ]
+    },
+    {
+      "name": "Fábio Jr.",
+      "codes": [
+        "0642",
+        "0643",
+        "0644",
+        "0645",
+        "0646"
+      ]
+    },
+    {
+      "name": "Fafá de Belém",
+      "codes": [
+        "1487",
+        "1488",
+        "1489"
+      ]
+    },
+    {
+      "name": "Fagner",
+      "codes": [
+        "0648",
+        "1756",
+        "1757",
+        "2028"
+      ]
+    },
+    {
+      "name": "Falamansa",
+      "codes": [
+        "2545",
+        "2546"
+      ]
+    },
+    {
+      "name": "Fat Family",
+      "codes": [
+        "0656",
+        "0923",
+        "0924"
+      ]
+    },
+    {
+      "name": "Felipe Amorim",
+      "codes": [
+        "0511"
+      ]
+    },
+    {
+      "name": "Felipe Araújo",
+      "codes": [
+        "0205",
+        "2270"
+      ]
+    },
+    {
+      "name": "Felipe Original",
+      "codes": [
+        "0740"
+      ]
+    },
+    {
+      "name": "Fernando e Sorocaba",
+      "codes": [
+        "0083",
+        "0178",
+        "0230",
+        "0297",
+        "0298",
+        "0473",
+        "0490",
+        "0660",
+        "1797",
+        "1823",
+        "1959",
+        "2150",
+        "2415",
+        "2492",
+        "2493"
+      ]
+    },
+    {
+      "name": "Fernando Mendes",
+      "codes": [
+        "0076",
+        "2182"
+      ]
+    },
+    {
+      "name": "Fernando Zor",
+      "codes": [
+        "2565"
+      ]
+    },
+    {
+      "name": "Ferrugem",
+      "codes": [
+        "0205",
+        "0437",
+        "0926"
+      ]
+    },
+    {
+      "name": "Fiduma e Jeca",
+      "codes": [
+        "0166",
+        "0663"
+      ]
+    },
+    {
+      "name": "Five for Fighting",
+      "codes": [
+        "2374"
+      ]
+    },
+    {
+      "name": "Flávio José",
+      "codes": [
+        "0491",
+        "0538",
+        "1490",
+        "1804",
+        "1845"
+      ]
+    },
+    {
+      "name": "Floresta Nativa",
+      "codes": [
+        "1492"
+      ]
+    },
+    {
+      "name": "Forró Anjo Azul",
+      "codes": [
+        "1910"
+      ]
+    },
+    {
+      "name": "Forró Noda de Caju",
+      "codes": [
+        "1493",
+        "1494"
+      ]
+    },
+    {
+      "name": "Forrozão Tropykália",
+      "codes": [
+        "1109",
+        "1495",
+        "1496",
+        "1497",
+        "1902"
+      ]
+    },
+    {
+      "name": "Frankito Lopes",
+      "codes": [
+        "1498",
+        "1499"
+      ]
+    },
+    {
+      "name": "Fred e Fabrício",
+      "codes": [
+        "0126"
+      ]
+    },
+    {
+      "name": "Fred e Gustavo",
+      "codes": [
+        "0683",
+        "1759"
+      ]
+    },
+    {
+      "name": "Fruta Quente",
+      "codes": [
+        "1501"
+      ]
+    },
+    {
+      "name": "Fundo de Quintal",
+      "codes": [
+        "0002",
+        "0688",
+        "0931",
+        "0932",
+        "0942",
+        "1010",
+        "2016"
+      ]
+    },
+    {
+      "name": "GAAB",
+      "codes": [
+        "0766",
+        "0970"
+      ]
+    },
+    {
+      "name": "Gabby Moura",
+      "codes": [
+        "1037"
+      ]
+    },
+    {
+      "name": "Gabb MC",
+      "codes": [
+        "1793"
+      ]
+    },
+    {
+      "name": "Gabi Amarantos",
+      "codes": [
+        "0689"
+      ]
+    },
+    {
+      "name": "Gabriel Diniz",
+      "codes": [
+        "0097",
+        "1504"
+      ]
+    },
+    {
+      "name": "Gabriel Gava",
+      "codes": [
+        "0665"
+      ]
+    },
+    {
+      "name": "Gabriel o Pensador",
+      "codes": [
+        "0349",
+        "0690",
+        "0691",
+        "0933",
+        "0934",
+        "2507"
+      ]
+    },
+    {
+      "name": "Gasparzinho",
+      "codes": [
+        "0702"
+      ]
+    },
+    {
+      "name": "Gatinha Manhosa",
+      "codes": [
+        "0772"
+      ]
+    },
+    {
+      "name": "George Benson",
+      "codes": [
+        "0706"
+      ]
+    },
+    {
+      "name": "George Henrique e Rodrigo",
+      "codes": [
+        "2483"
+      ]
+    },
+    {
+      "name": "George Michael",
+      "codes": [
+        "0021",
+        "0707",
+        "2535"
+      ]
+    },
+    {
+      "name": "Geraldo Azevedo",
+      "codes": [
+        "0553"
+      ]
+    },
+    {
+      "name": "Gerônimo",
+      "codes": [
+        "0709"
+      ]
+    },
+    {
+      "name": "Gerson Thirrê",
+      "codes": [
+        "0666",
+        "1505",
+        "1507"
+      ]
+    },
+    {
+      "name": "Gian e Giovani",
+      "codes": [
+        "0458"
+      ]
+    },
+    {
+      "name": "Gilberto e Gilmar",
+      "codes": [
+        "0710"
+      ]
+    },
+    {
+      "name": "Gilberto Gil",
+      "codes": [
+        "0711",
+        "0712"
+      ]
+    },
+    {
+      "name": "Gilberto Lemos",
+      "codes": [
+        "1869"
+      ]
+    },
+    {
+      "name": "Gildean Marques",
+      "codes": [
+        "0629"
+      ]
+    },
+    {
+      "name": "Gilsons",
+      "codes": [
+        "0713"
+      ]
+    },
+    {
+      "name": "Gloria Groove",
+      "codes": [
+        "1011",
+        "1451",
+        "1941",
+        "2498"
+      ]
+    },
+    {
+      "name": "Gnarls Barkley",
+      "codes": [
+        "0718"
+      ]
+    },
+    {
+      "name": "Goiano e Paranaense",
+      "codes": [
+        "0719"
+      ]
+    },
+    {
+      "name": "Golden Boys",
+      "codes": [
+        "0720",
+        "2085"
+      ]
+    },
+    {
+      "name": "Gorillaz",
+      "codes": [
+        "0438"
+      ]
+    },
+    {
+      "name": "Grelo",
+      "codes": [
+        "1904",
+        "2267"
+      ]
+    },
+    {
+      "name": "Grupo 100",
+      "codes": [
+        "0935"
+      ]
+    },
+    {
+      "name": "Grupo ÉD",
+      "codes": [
+        "0936",
+        "0937",
+        "0938",
+        "0939"
+      ]
+    },
+    {
+      "name": "Grupo Fora de Série",
+      "codes": [
+        "0940",
+        "0941"
+      ]
+    },
+    {
+      "name": "Grupo Malícia",
+      "codes": [
+        "0950",
+        "0951",
+        "0952",
+        "0953",
+        "0954"
+      ]
+    },
+    {
+      "name": "Grupo Menos é Mais",
+      "codes": [
+        "1039",
+        "1506",
+        "1855",
+        "2030"
+      ]
+    },
+    {
+      "name": "Grupo Nascente",
+      "codes": [
+        "0955"
+      ]
+    },
+    {
+      "name": "Grupo Opção 3",
+      "codes": [
+        "0956"
+      ]
+    },
+    {
+      "name": "Grupo Pirraça",
+      "codes": [
+        "0762"
+      ]
+    },
+    {
+      "name": "Grupo Raça",
+      "codes": [
+        "0957",
+        "0958",
+        "0959",
+        "0960"
+      ]
+    },
+    {
+      "name": "Grupo Revelação",
+      "codes": [
+        "0961",
+        "0962",
+        "0963",
+        "0964",
+        "0965",
+        "0966",
+        "0967",
+        "0968",
+        "0969",
+        "0970",
+        "1128",
+        "1130",
+        "1131",
+        "1132",
+        "1133",
+        "1134",
+        "1683",
+        "2084",
+        "2195",
+        "2196"
+      ]
+    },
+    {
+      "name": "Grupo Sensação",
+      "codes": [
+        "0971",
+        "0972",
+        "0973",
+        "0974",
+        "2145",
+        "2288"
+      ]
+    },
+    {
+      "name": "Guegué Medeiros",
+      "codes": [
+        "2052"
+      ]
+    },
+    {
+      "name": "Guilherme Arantes",
+      "codes": [
+        "0726"
+      ]
+    },
+    {
+      "name": "Guilherme e Benuto",
+      "codes": [
+        "0730",
+        "1806"
+      ]
+    },
+    {
+      "name": "Guilherme e Santiago",
+      "codes": [
+        "0212",
+        "0420",
+        "2109"
+      ]
+    },
+    {
+      "name": "Guns N' Roses",
+      "codes": [
+        "0727"
+      ]
+    },
+    {
+      "name": "Gustavo Mioto",
+      "codes": [
+        "0172",
+        "0329",
+        "0365",
+        "0444",
+        "0686",
+        "0755",
+        "1851",
+        "2027",
+        "2042",
+        "2135",
+        "2188"
+      ]
+    },
+    {
+      "name": "Gusttavo Lima",
+      "codes": [
+        "0020",
+        "0044",
+        "0062",
+        "0087",
+        "0099",
+        "0169",
+        "0355",
+        "0460",
+        "0518",
+        "0559",
+        "0587",
+        "0626",
+        "0637",
+        "0661",
+        "0703",
+        "0767",
+        "0768",
+        "0930",
+        "1315",
+        "1907",
+        "2128",
+        "2140",
+        "2146",
+        "2148",
+        "2194",
+        "2231",
+        "2276",
+        "2287",
+        "2294",
+        "2379",
+        "2411",
+        "2462",
+        "2479"
+      ]
+    },
+    {
+      "name": "Guy Sebastian",
+      "codes": [
+        "0728"
+      ]
+    },
+    {
+      "name": "H.E.R.",
+      "codes": [
+        "0482"
+      ]
+    },
+    {
+      "name": "Harmonia do Samba",
+      "codes": [
+        "0733"
+      ]
+    },
+    {
+      "name": "Haroldo Reis",
+      "codes": [
+        "1380",
+        "1507",
+        "1508"
+      ]
+    },
+    {
+      "name": "Harrison Lemos",
+      "codes": [
+        "1509"
+      ]
+    },
+    {
+      "name": "Heitor e Henrique",
+      "codes": [
+        "0735"
+      ]
+    },
+    {
+      "name": "Henrique e Diego",
+      "codes": [
+        "0368",
+        "0661"
+      ]
+    },
+    {
+      "name": "Henrique e Juliano",
+      "codes": [
+        "0085",
+        "0086",
+        "0204",
+        "0382",
+        "0469",
+        "0657",
+        "0671",
+        "0736",
+        "1062",
+        "1279",
+        "1310",
+        "1595",
+        "1880",
+        "1894",
+        "2509"
+      ]
+    },
+    {
+      "name": "Henry Freitas",
+      "codes": [
+        "2065"
+      ]
+    },
+    {
+      "name": "Hugo e Guilherme",
+      "codes": [
+        "0730",
+        "2440"
+      ]
+    },
+    {
+      "name": "Hugo e Tiago",
+      "codes": [
+        "0692"
+      ]
+    },
+    {
+      "name": "Hugo Henrique",
+      "codes": [
+        "0012",
+        "0508",
+        "1803"
+      ]
+    },
+    {
+      "name": "Humberto e Ronaldo",
+      "codes": [
+        "0747",
+        "2228"
+      ]
+    },
+    {
+      "name": "Iguinho e Lulinha",
+      "codes": [
+        "0404"
+      ]
+    },
+    {
+      "name": "Imaginasamba",
+      "codes": [
+        "0978"
+      ]
+    },
+    {
+      "name": "Imagine Dragons",
+      "codes": [
+        "0752",
+        "0753",
+        "0754"
+      ]
+    },
+    {
+      "name": "Ina Wroldsen",
+      "codes": [
+        "0757"
+      ]
+    },
+    {
+      "name": "Israel e Rodolffo",
+      "codes": [
+        "0009",
+        "0266",
+        "0531"
+      ]
+    },
+    {
+      "name": "Israel Novaes",
+      "codes": [
+        "2494"
+      ]
+    },
+    {
+      "name": "Ivaldo Lima",
+      "codes": [
+        "0667",
+        "1512",
+        "1513",
+        "1596"
+      ]
+    },
+    {
+      "name": "Ivan Pater",
+      "codes": [
+        "0030",
+        "1514"
+      ]
+    },
+    {
+      "name": "Ivete Sangalo",
+      "codes": [
+        "0634",
+        "0775",
+        "0776",
+        "0777",
+        "0778",
+        "0779",
+        "0780",
+        "0781",
+        "0782",
+        "0981",
+        "0982",
+        "1098",
+        "1618",
+        "1842",
+        "2062",
+        "2063",
+        "2064",
+        "2144"
+      ]
+    },
+    {
+      "name": "Ivo Mozart",
+      "codes": [
+        "2481"
+      ]
+    },
+    {
+      "name": "IZA",
+      "codes": [
+        "0725",
+        "2040"
+      ]
+    },
+    {
+      "name": "Jads e Jadson",
+      "codes": [
+        "2050"
+      ]
+    },
+    {
+      "name": "James Bay",
+      "codes": [
+        "0784"
+      ]
+    },
+    {
+      "name": "James Blunt",
+      "codes": [
+        "2261"
+      ]
+    },
+    {
+      "name": "Jammil e Uma Noites",
+      "codes": [
+        "0448",
+        "0785",
+        "2082"
+      ]
+    },
+    {
+      "name": "Janaynna Targino",
+      "codes": [
+        "2304"
+      ]
+    },
+    {
+      "name": "Jason Mraz",
+      "codes": [
+        "0022",
+        "0786",
+        "0787",
+        "0788",
+        "0789"
+      ]
+    },
+    {
+      "name": "Jay-Z",
+      "codes": [
+        "2201"
+      ]
+    },
+    {
+      "name": "Jayro Vaqueiro",
+      "codes": [
+        "0273"
+      ]
+    },
+    {
+      "name": "Jean Reis",
+      "codes": [
+        "0790"
+      ]
+    },
+    {
+      "name": "Jeff Costa",
+      "codes": [
+        "2543"
+      ]
+    },
+    {
+      "name": "Jefferson Moraes",
+      "codes": [
+        "2041"
+      ]
+    },
+    {
+      "name": "Jerry Adriani",
+      "codes": [
+        "0565",
+        "0604",
+        "0760",
+        "0791",
+        "0792",
+        "0793",
+        "1980"
+      ]
+    },
+    {
+      "name": "Jessé",
+      "codes": [
+        "0794"
+      ]
+    },
+    {
+      "name": "Jhon Massay",
+      "codes": [
+        "1515"
+      ]
+    },
+    {
+      "name": "Jim Diamond",
+      "codes": [
+        "0796"
+      ]
+    },
+    {
+      "name": "João Bosco",
+      "codes": [
+        "0797"
+      ]
+    },
+    {
+      "name": "João Bosco e Vinícius",
+      "codes": [
+        "0651",
+        "2286"
+      ]
+    },
+    {
+      "name": "João do Morro",
+      "codes": [
+        "1852"
+      ]
+    },
+    {
+      "name": "João Lucas e Marcelo",
+      "codes": [
+        "0622"
+      ]
+    },
+    {
+      "name": "João Mineiro e Marciano",
+      "codes": [
+        "0798"
+      ]
+    },
+    {
+      "name": "João Neto e Frederico",
+      "codes": [
+        "0232"
+      ]
+    },
+    {
+      "name": "João Neto Moreira",
+      "codes": [
+        "1998"
+      ]
+    },
+    {
+      "name": "João Nogueira",
+      "codes": [
+        "2253"
+      ]
+    },
+    {
+      "name": "João Paulo e Daniel",
+      "codes": [
+        "1270",
+        "1271"
+      ]
+    },
+    {
+      "name": "João Viola",
+      "codes": [
+        "1516"
+      ]
+    },
+    {
+      "name": "Joelma",
+      "codes": [
+        "0046",
+        "0047",
+        "1914",
+        "2036",
+        "2514"
+      ]
+    },
+    {
+      "name": "John Legend",
+      "codes": [
+        "0800"
+      ]
+    },
+    {
+      "name": "Jomasan",
+      "codes": [
+        "1517",
+        "1518"
+      ]
+    },
+    {
+      "name": "Jordin Sparks",
+      "codes": [
+        "0801"
+      ]
+    },
+    {
+      "name": "Jorge Aragão",
+      "codes": [
+        "0147",
+        "0983",
+        "2014",
+        "2254",
+        "2255",
+        "2256"
+      ]
+    },
+    {
+      "name": "Jorge Ben Jor",
+      "codes": [
+        "1853",
+        "1961",
+        "2149"
+      ]
+    },
+    {
+      "name": "Jorge e Mateus",
+      "codes": [
+        "0056",
+        "0067",
+        "0068",
+        "0081",
+        "0123",
+        "0126",
+        "0152",
+        "0172",
+        "0419",
+        "0440",
+        "0554",
+        "0560",
+        "0590",
+        "0670",
+        "0673",
+        "0695",
+        "0734",
+        "0802",
+        "1491",
+        "1777",
+        "1781",
+        "1843",
+        "1879",
+        "1937",
+        "1960",
+        "1965",
+        "1966",
+        "1977",
+        "1990",
+        "2005",
+        "2123",
+        "2228",
+        "2273",
+        "2274",
+        "2301",
+        "2329",
+        "2335",
+        "2337",
+        "2352",
+        "2379",
+        "2397",
+        "2405",
+        "2406",
+        "2408",
+        "2414",
+        "2472",
+        "2499",
+        "2526",
+        "2527"
+      ]
+    },
+    {
+      "name": "Jorginho Barros",
+      "codes": [
+        "1519"
+      ]
+    },
+    {
+      "name": "José Augusto",
+      "codes": [
+        "0620",
+        "0803",
+        "0804",
+        "0805",
+        "0806",
+        "0807",
+        "0808",
+        "1520",
+        "2344"
+      ]
+    },
+    {
+      "name": "José Maurício",
+      "codes": [
+        "1521"
+      ]
+    },
+    {
+      "name": "José Ribeiro",
+      "codes": [
+        "1522"
+      ]
+    },
+    {
+      "name": "José Roberto",
+      "codes": [
+        "0515",
+        "0809",
+        "1740",
+        "1859",
+        "2129",
+        "2312",
+        "2313",
+        "2409",
+        "2474"
+      ]
+    },
+    {
+      "name": "Joss Stone",
+      "codes": [
+        "0810"
+      ]
+    },
+    {
+      "name": "Jota Quest",
+      "codes": [
+        "0811",
+        "0812"
+      ]
+    },
+    {
+      "name": "Jottapê",
+      "codes": [
+        "1923"
+      ]
+    },
+    {
+      "name": "Jovem Dionisio",
+      "codes": [
+        "0100"
+      ]
+    },
+    {
+      "name": "Juca Medalha",
+      "codes": [
+        "1523"
+      ]
+    },
+    {
+      "name": "Júlio Nascimento",
+      "codes": [
+        "1745"
+      ]
+    },
+    {
+      "name": "Junior e Neto",
+      "codes": [
+        "1524"
+      ]
+    },
+    {
+      "name": "Junior Lima e Carlier",
+      "codes": [
+        "1525"
+      ]
+    },
+    {
+      "name": "Júnior e Xororó",
+      "codes": [
+        "2321"
+      ]
+    },
+    {
+      "name": "Jurandir",
+      "codes": [
+        "1526",
+        "1527",
+        "1528"
+      ]
+    },
+    {
+      "name": "Justin Bieber",
+      "codes": [
+        "0581",
+        "0815",
+        "0816",
+        "0817"
+      ]
+    },
+    {
+      "name": "Justin Timberlake",
+      "codes": [
+        "0818",
+        "0819"
+      ]
+    },
+    {
+      "name": "Kali Uchis",
+      "codes": [
+        "0483"
+      ]
+    },
+    {
+      "name": "Kaoma",
+      "codes": [
+        "0984"
+      ]
+    },
+    {
+      "name": "Karametade",
+      "codes": [
+        "0985",
+        "0986",
+        "0987",
+        "0988",
+        "0989",
+        "0990",
+        "0991"
+      ]
+    },
+    {
+      "name": "Katinguelê",
+      "codes": [
+        "0943",
+        "0944",
+        "0945",
+        "0946",
+        "0992",
+        "0993",
+        "0994",
+        "0995",
+        "0996",
+        "0997",
+        "0998",
+        "0999",
+        "1000",
+        "1001",
+        "1002"
+      ]
+    },
+    {
+      "name": "Katy Perry",
+      "codes": [
+        "1708",
+        "1709",
+        "1710",
+        "1711",
+        "1712",
+        "1713"
+      ]
+    },
+    {
+      "name": "Kehlani",
+      "codes": [
+        "1714"
+      ]
+    },
+    {
+      "name": "Kelly Clarkson",
+      "codes": [
+        "1715",
+        "1716"
+      ]
+    },
+    {
+      "name": "Kelly Key",
+      "codes": [
+        "1717",
+        "1718"
+      ]
+    },
+    {
+      "name": "Kendrick Lamar",
+      "codes": [
+        "1719"
+      ]
+    },
+    {
+      "name": "Kenny Rogers",
+      "codes": [
+        "1720"
+      ]
+    },
+    {
+      "name": "Kevin O Chris",
+      "codes": [
+        "0740",
+        "2435"
+      ]
+    },
+    {
+      "name": "Keyshia Cole",
+      "codes": [
+        "1721"
+      ]
+    },
+    {
+      "name": "Kid Abelha",
+      "codes": [
+        "1722",
+        "1723"
+      ]
+    },
+    {
+      "name": "Kid e Kenner",
+      "codes": [
+        "1724"
+      ]
+    },
+    {
+      "name": "Kiko Chicabana",
+      "codes": [
+        "1725",
+        "1726",
+        "1727"
+      ]
+    },
+    {
+      "name": "Kiko Zambianchi",
+      "codes": [
+        "2134"
+      ]
+    },
+    {
+      "name": "Kiloucura",
+      "codes": [
+        "0947",
+        "0948",
+        "0949",
+        "1003",
+        "1004",
+        "1005",
+        "1006"
+      ]
+    },
+    {
+      "name": "Kim Marques",
+      "codes": [
+        "0274",
+        "0668",
+        "1529",
+        "1530",
+        "1531",
+        "1730"
+      ]
+    },
+    {
+      "name": "KLB",
+      "codes": [
+        "0051",
+        "0077",
+        "1628"
+      ]
+    },
+    {
+      "name": "L7NNON",
+      "codes": [
+        "0124",
+        "0521"
+      ]
+    },
+    {
+      "name": "La Fúria",
+      "codes": [
+        "1532"
+      ]
+    },
+    {
+      "name": "Labrinth",
+      "codes": [
+        "1734"
+      ]
+    },
+    {
+      "name": "Lady Gaga",
+      "codes": [
+        "0226",
+        "0227",
+        "0321",
+        "0814",
+        "1735",
+        "1736",
+        "1737"
+      ]
+    },
+    {
+      "name": "Lafayette e Seu Conjunto",
+      "codes": [
+        "1739"
+      ]
+    },
+    {
+      "name": "Lagum",
+      "codes": [
+        "2183"
+      ]
+    },
+    {
+      "name": "Lairton e Seus Teclados",
+      "codes": [
+        "0037",
+        "0680",
+        "1533",
+        "1534",
+        "1535",
+        "1536",
+        "1537",
+        "1741"
+      ]
+    },
+    {
+      "name": "Latino",
+      "codes": [
+        "1846",
+        "2284"
+      ]
+    },
+    {
+      "name": "Lauana Prado",
+      "codes": [
+        "0372",
+        "0439",
+        "0502",
+        "0685",
+        "0734",
+        "1290",
+        "1445",
+        "1758",
+        "2375"
+      ]
+    },
+    {
+      "name": "Lauryn Hill",
+      "codes": [
+        "1746"
+      ]
+    },
+    {
+      "name": "Leandro e Leonardo",
+      "codes": [
+        "0516",
+        "0615",
+        "0839",
+        "0868",
+        "0873",
+        "0875",
+        "0877",
+        "0879",
+        "0893",
+        "0896",
+        "0977",
+        "1007",
+        "1065",
+        "1066",
+        "1100",
+        "1178",
+        "1179",
+        "1233",
+        "1252",
+        "1747",
+        "1748",
+        "1749",
+        "2034"
+      ]
+    },
+    {
+      "name": "Legião Urbana",
+      "codes": [
+        "1622",
+        "1751",
+        "1752"
+      ]
+    },
+    {
+      "name": "Leno",
+      "codes": [
+        "0090",
+        "1760"
+      ]
+    },
+    {
+      "name": "Leno e Lilian",
+      "codes": [
+        "1761"
+      ]
+    },
+    {
+      "name": "Léo Foguete",
+      "codes": [
+        "1087",
+        "1250",
+        "2469"
+      ]
+    },
+    {
+      "name": "Léo Magalhães",
+      "codes": [
+        "1421",
+        "1422",
+        "1986",
+        "1987",
+        "1988",
+        "2264",
+        "2265"
+      ]
+    },
+    {
+      "name": "Léo Rodriguez",
+      "codes": [
+        "1762"
+      ]
+    },
+    {
+      "name": "Léo Santana",
+      "codes": [
+        "0117",
+        "0456",
+        "0769",
+        "1008",
+        "1667",
+        "1680",
+        "1684",
+        "1763",
+        "1764",
+        "1765",
+        "2073",
+        "2105",
+        "2113",
+        "2484",
+        "2489",
+        "2563"
+      ]
+    },
+    {
+      "name": "Leo Silva",
+      "codes": [
+        "0503"
+      ]
+    },
+    {
+      "name": "Leonardo",
+      "codes": [
+        "0055",
+        "0653",
+        "1540",
+        "1541",
+        "1957",
+        "1958"
+      ]
+    },
+    {
+      "name": "Leva Noiz",
+      "codes": [
+        "1766"
+      ]
+    },
+    {
+      "name": "Lexa",
+      "codes": [
+        "0449"
+      ]
+    },
+    {
+      "name": "Libianca",
+      "codes": [
+        "1769"
+      ]
+    },
+    {
+      "name": "Lighthouse Family",
+      "codes": [
+        "0739",
+        "1771"
+      ]
+    },
+    {
+      "name": "Lima Neto",
+      "codes": [
+        "1542",
+        "1543"
+      ]
+    },
+    {
+      "name": "Limão com Mel",
+      "codes": [
+        "1246",
+        "1544",
+        "1545",
+        "1546",
+        "1547",
+        "1548"
+      ]
+    },
+    {
+      "name": "Lionel Richie",
+      "codes": [
+        "1773"
+      ]
+    },
+    {
+      "name": "Lipe Lucena",
+      "codes": [
+        "2069"
+      ]
+    },
+    {
+      "name": "Living Colour",
+      "codes": [
+        "1774"
+      ]
+    },
+    {
+      "name": "Los Hermanos",
+      "codes": [
+        "1780"
+      ]
+    },
+    {
+      "name": "Los Panchos",
+      "codes": [
+        "2244"
+      ]
+    },
+    {
+      "name": "Loubet",
+      "codes": [
+        "1795"
+      ]
+    },
+    {
+      "name": "Louro Santos",
+      "codes": [
+        "1549"
+      ]
+    },
+    {
+      "name": "LS Jack",
+      "codes": [
+        "0866"
+      ]
+    },
+    {
+      "name": "Luan Pereira",
+      "codes": [
+        "0099",
+        "0177",
+        "0375",
+        "0418",
+        "0511",
+        "1758",
+        "1904"
+      ]
+    },
+    {
+      "name": "Luan Santana",
+      "codes": [
+        "0004",
+        "0006",
+        "0013",
+        "0014",
+        "0017",
+        "0061",
+        "0065",
+        "0073",
+        "0083",
+        "0098",
+        "0101",
+        "0107",
+        "0120",
+        "0150",
+        "0179",
+        "0194",
+        "0354",
+        "0397",
+        "0402",
+        "0414",
+        "0427",
+        "0457",
+        "0514",
+        "0530",
+        "0532",
+        "0596",
+        "0597",
+        "0598",
+        "0607",
+        "0617",
+        "0630",
+        "0633",
+        "0701",
+        "0758",
+        "0773",
+        "0799",
+        "1669",
+        "1783",
+        "1784",
+        "1858",
+        "1873",
+        "1882",
+        "1905",
+        "1908",
+        "2007",
+        "2141",
+        "2295",
+        "2318",
+        "2335",
+        "2336",
+        "2340",
+        "2373",
+        "2384",
+        "2398",
+        "2399",
+        "2404",
+        "2463",
+        "2471",
+        "2476",
+        "2510",
+        "2511",
+        "2517",
+        "2519",
+        "2528"
+      ]
+    },
+    {
+      "name": "Lucas e Luan",
+      "codes": [
+        "1785"
+      ]
+    },
+    {
+      "name": "Lucas Lucco",
+      "codes": [
+        "0052",
+        "0489",
+        "1113",
+        "1786",
+        "1787",
+        "1886",
+        "1951",
+        "2017",
+        "2124",
+        "2505"
+      ]
+    },
+    {
+      "name": "Luccas e Rodrigo",
+      "codes": [
+        "0375"
+      ]
+    },
+    {
+      "name": "Ludacris",
+      "codes": [
+        "0817"
+      ]
+    },
+    {
+      "name": "Ludmilla",
+      "codes": [
+        "0405",
+        "0505",
+        "0769",
+        "0978",
+        "1008",
+        "1011",
+        "1012",
+        "1013",
+        "1014",
+        "1015",
+        "1016",
+        "1017",
+        "1018",
+        "1019",
+        "1020",
+        "1021",
+        "1022",
+        "1023",
+        "1024",
+        "1025",
+        "1026",
+        "1027",
+        "1028",
+        "1029",
+        "1030",
+        "1031",
+        "1032",
+        "1033",
+        "1034",
+        "1035",
+        "1036",
+        "1037",
+        "1038",
+        "1039",
+        "1040",
+        "1041",
+        "1042",
+        "1043",
+        "1097",
+        "1129",
+        "1193",
+        "1194",
+        "1195",
+        "1196",
+        "2062",
+        "2334"
+      ]
+    },
+    {
+      "name": "Luis Carlos",
+      "codes": [
+        "0894"
+      ]
+    },
+    {
+      "name": "Luis Fonsi",
+      "codes": [
+        "2479"
+      ]
+    },
+    {
+      "name": "Luis Glaydson",
+      "codes": [
+        "1552",
+        "1555"
+      ]
+    },
+    {
+      "name": "Luis Miguel",
+      "codes": [
+        "0585"
+      ]
+    },
+    {
+      "name": "Luis Nascimento",
+      "codes": [
+        "1553",
+        "1554"
+      ]
+    },
+    {
+      "name": "Luísa Sonza",
+      "codes": [
+        "0350",
+        "0449",
+        "1881",
+        "1908",
+        "2291"
+      ]
+    },
+    {
+      "name": "Luiz Gonzaga",
+      "codes": [
+        "2005",
+        "2245"
+      ]
+    },
+    {
+      "name": "Luiz Guilherme",
+      "codes": [
+        "1556",
+        "1557"
+      ]
+    },
+    {
+      "name": "Luka",
+      "codes": [
+        "1788"
+      ]
+    },
+    {
+      "name": "Lukas Graham",
+      "codes": [
+        "1789"
+      ]
+    },
+    {
+      "name": "Lulu Santos",
+      "codes": [
+        "0934",
+        "1558",
+        "1790",
+        "1791",
+        "1792",
+        "2508"
+      ]
+    },
+    {
+      "name": "Madonna",
+      "codes": [
+        "1772",
+        "1796",
+        "2012",
+        "2013"
+      ]
+    },
+    {
+      "name": "Maiara e Maraisa",
+      "codes": [
+        "0069",
+        "0606",
+        "1800",
+        "1801",
+        "1848",
+        "1851",
+        "1915",
+        "2130",
+        "2180",
+        "2441",
+        "2442",
+        "2496"
+      ]
+    },
+    {
+      "name": "Mala 100 Alça",
+      "codes": [
+        "1559"
+      ]
+    },
+    {
+      "name": "Malu",
+      "codes": [
+        "0544"
+      ]
+    },
+    {
+      "name": "Mamonas Assassinas",
+      "codes": [
+        "0001",
+        "1805"
+      ]
+    },
+    {
+      "name": "Maná",
+      "codes": [
+        "1733"
+      ]
+    },
+    {
+      "name": "Maneva",
+      "codes": [
+        "1861",
+        "1952",
+        "2269",
+        "2385"
+      ]
+    },
+    {
+      "name": "Manu Bahtidão",
+      "codes": [
+        "0484"
+      ]
+    },
+    {
+      "name": "Manutti",
+      "codes": [
+        "1724"
+      ]
+    },
+    {
+      "name": "Marcelo Clayton",
+      "codes": [
+        "1562",
+        "1563"
+      ]
+    },
+    {
+      "name": "Marcelo D2",
+      "codes": [
+        "1810"
+      ]
+    },
+    {
+      "name": "Marcelo Falcão",
+      "codes": [
+        "2040"
+      ]
+    },
+    {
+      "name": "Marcelo Wall",
+      "codes": [
+        "0031",
+        "0032",
+        "0721",
+        "1564",
+        "1565",
+        "1566",
+        "1567",
+        "1568",
+        "1569"
+      ]
+    },
+    {
+      "name": "Márcia Fellipe",
+      "codes": [
+        "2157"
+      ]
+    },
+    {
+      "name": "Marcinho Sensação",
+      "codes": [
+        "1061",
+        "2056"
+      ]
+    },
+    {
+      "name": "Márcio Greyck",
+      "codes": [
+        "1811",
+        "1812"
+      ]
+    },
+    {
+      "name": "Márcio José",
+      "codes": [
+        "1794",
+        "1813",
+        "2106",
+        "2395"
+      ]
+    },
+    {
+      "name": "Marco e Mário",
+      "codes": [
+        "2304"
+      ]
+    },
+    {
+      "name": "Marcos e Belutti",
+      "codes": [
+        "0551",
+        "0563",
+        "0614",
+        "2102"
+      ]
+    },
+    {
+      "name": "Marcos Sabino",
+      "codes": [
+        "1570",
+        "1571",
+        "1814"
+      ]
+    },
+    {
+      "name": "Mardônio",
+      "codes": [
+        "1572",
+        "1573"
+      ]
+    },
+    {
+      "name": "Mari Fernandez",
+      "codes": [
+        "0545",
+        "2004",
+        "2109",
+        "2267"
+      ]
+    },
+    {
+      "name": "Maria Bethânia",
+      "codes": [
+        "0141"
+      ]
+    },
+    {
+      "name": "Maria Cecília e Rodolfo",
+      "codes": [
+        "0441",
+        "1759"
+      ]
+    },
+    {
+      "name": "Maria Rita",
+      "codes": [
+        "1815"
+      ]
+    },
+    {
+      "name": "Mariah Carey",
+      "codes": [
+        "1816",
+        "1817"
+      ]
+    },
+    {
+      "name": "Mariana Fagundes",
+      "codes": [
+        "2310"
+      ]
+    },
+    {
+      "name": "Mariene de Castro",
+      "codes": [
+        "1818"
+      ]
+    },
+    {
+      "name": "Marília Mendonça",
+      "codes": [
+        "0003",
+        "0010",
+        "0038",
+        "0042",
+        "0043",
+        "0049",
+        "0069",
+        "0146",
+        "0149",
+        "0279",
+        "0345",
+        "0360",
+        "0382",
+        "0396",
+        "0450",
+        "0494",
+        "0495",
+        "0496",
+        "0497",
+        "0498",
+        "0512",
+        "0606",
+        "0610",
+        "0623",
+        "0624",
+        "0671",
+        "0677",
+        "0723",
+        "0729",
+        "0766",
+        "0874",
+        "0897",
+        "0980",
+        "1038",
+        "1138",
+        "1262",
+        "1263",
+        "1484",
+        "1679",
+        "1750",
+        "1819",
+        "1897",
+        "2036",
+        "2130",
+        "2162",
+        "2282",
+        "2311",
+        "2339",
+        "2372",
+        "2394",
+        "2441",
+        "2442",
+        "2512"
+      ]
+    },
+    {
+      "name": "Marília Tavares",
+      "codes": [
+        "0383",
+        "0519",
+        "2008"
+      ]
+    },
+    {
+      "name": "Marinho",
+      "codes": [
+        "1574"
+      ]
+    },
+    {
+      "name": "Mario",
+      "codes": [
+        "1820"
+      ]
+    },
+    {
+      "name": "Marisa Monte",
+      "codes": [
+        "1821"
+      ]
+    },
+    {
+      "name": "Mark Ronson",
+      "codes": [
+        "1822",
+        "2477",
+        "2485",
+        "2486"
+      ]
+    },
+    {
+      "name": "Marlon e Maicon",
+      "codes": [
+        "0548"
+      ]
+    },
+    {
+      "name": "Maroon 5",
+      "codes": [
+        "0039",
+        "0040",
+        "0716",
+        "1824",
+        "1825",
+        "1826",
+        "1827",
+        "1828",
+        "1829",
+        "1830",
+        "1831",
+        "1832",
+        "1833",
+        "1834",
+        "1835"
+      ]
+    },
+    {
+      "name": "Marquinhos Maraial",
+      "codes": [
+        "2066"
+      ]
+    },
+    {
+      "name": "Martinho da Vila",
+      "codes": [
+        "1837",
+        "2257"
+      ]
+    },
+    {
+      "name": "Maskavo",
+      "codes": [
+        "2470"
+      ]
+    },
+    {
+      "name": "Mastruz com Leite",
+      "codes": [
+        "0228",
+        "0467",
+        "0641",
+        "1575",
+        "1576",
+        "1577",
+        "1978",
+        "1979",
+        "1989",
+        "2006",
+        "2068",
+        "2125",
+        "2161",
+        "2263"
+      ]
+    },
+    {
+      "name": "Matheus e Kauan",
+      "codes": [
+        "0007",
+        "0016",
+        "0071",
+        "0088",
+        "0174",
+        "0695",
+        "2396",
+        "2480"
+      ]
+    },
+    {
+      "name": "Matheus Vargas",
+      "codes": [
+        "0523"
+      ]
+    },
+    {
+      "name": "Matheuzinho",
+      "codes": [
+        "1955"
+      ]
+    },
+    {
+      "name": "Matogrosso e Mathias",
+      "codes": [
+        "2410"
+      ]
+    },
+    {
+      "name": "Maurício e Eduardo",
+      "codes": [
+        "1839"
+      ]
+    },
+    {
+      "name": "Maurício Reis",
+      "codes": [
+        "1578"
+      ]
+    },
+    {
+      "name": "Mauro Cotta",
+      "codes": [
+        "0033",
+        "1579",
+        "1580",
+        "1581",
+        "1582",
+        "1583"
+      ]
+    },
+    {
+      "name": "MC 3L",
+      "codes": [
+        "0096"
+      ]
+    },
+    {
+      "name": "MC Anjim",
+      "codes": [
+        "0231"
+      ]
+    },
+    {
+      "name": "MC Créu",
+      "codes": [
+        "0466"
+      ]
+    },
+    {
+      "name": "MC Daniel",
+      "codes": [
+        "1899"
+      ]
+    },
+    {
+      "name": "MC Danny",
+      "codes": [
+        "0070",
+        "2460",
+        "2543"
+      ]
+    },
+    {
+      "name": "MC Davi",
+      "codes": [
+        "0292",
+        "0751"
+      ]
+    },
+    {
+      "name": "MC Don Juan",
+      "codes": [
+        "0292",
+        "0631"
+      ]
+    },
+    {
+      "name": "MC Frog",
+      "codes": [
+        "2291"
+      ]
+    },
+    {
+      "name": "MC Hariel",
+      "codes": [
+        "0751"
+      ]
+    },
+    {
+      "name": "MC Jacaré",
+      "codes": [
+        "2112"
+      ]
+    },
+    {
+      "name": "MC João",
+      "codes": [
+        "0229"
+      ]
+    },
+    {
+      "name": "MC Kekel",
+      "codes": [
+        "2510"
+      ]
+    },
+    {
+      "name": "MC Kevinho",
+      "codes": [
+        "1898",
+        "2381"
+      ]
+    },
+    {
+      "name": "MC Leozinho",
+      "codes": [
+        "2271",
+        "2272"
+      ]
+    },
+    {
+      "name": "MC Lorenzo",
+      "codes": [
+        "1906"
+      ]
+    },
+    {
+      "name": "MC Marcinho",
+      "codes": [
+        "0717",
+        "1584",
+        "1585",
+        "1586"
+      ]
+    },
+    {
+      "name": "MC Meno K",
+      "codes": [
+        "0371",
+        "0795"
+      ]
+    },
+    {
+      "name": "MC Niack",
+      "codes": [
+        "1974"
+      ]
+    },
+    {
+      "name": "MC Pedrinho",
+      "codes": [
+        "0292",
+        "0479"
+      ]
+    },
+    {
+      "name": "MC Poze do Rodo",
+      "codes": [
+        "2503"
+      ]
+    },
+    {
+      "name": "MC Rebecca",
+      "codes": [
+        "0449"
+      ]
+    },
+    {
+      "name": "MC Roginho",
+      "codes": [
+        "2132"
+      ]
+    },
+    {
+      "name": "MC Ryan SP",
+      "codes": [
+        "1899",
+        "2112"
+      ]
+    },
+    {
+      "name": "MC Sapão",
+      "codes": [
+        "2525"
+      ]
+    },
+    {
+      "name": "MC Serginho",
+      "codes": [
+        "0583",
+        "1044"
+      ]
+    },
+    {
+      "name": "MC Tato",
+      "codes": [
+        "1793"
+      ]
+    },
+    {
+      "name": "MC TH",
+      "codes": [
+        "1684"
+      ]
+    },
+    {
+      "name": "MC Tuto",
+      "codes": [
+        "0088",
+        "0177",
+        "1904"
+      ]
+    },
+    {
+      "name": "MC Ygor",
+      "codes": [
+        "0096"
+      ]
+    },
+    {
+      "name": "MC Zaac",
+      "codes": [
+        "0513"
+      ]
+    },
+    {
+      "name": "Meire Rose",
+      "codes": [
+        "1588"
+      ]
+    },
+    {
+      "name": "Melody",
+      "codes": [
+        "0650",
+        "0744",
+        "0795",
+        "2046"
+      ]
+    },
+    {
+      "name": "Menor Nico",
+      "codes": [
+        "1955"
+      ]
+    },
+    {
+      "name": "Menudo",
+      "codes": [
+        "1857"
+      ]
+    },
+    {
+      "name": "Messias Paraguai",
+      "codes": [
+        "1589",
+        "1590"
+      ]
+    },
+    {
+      "name": "Meu Xodó de Pernambuco",
+      "codes": [
+        "1593"
+      ]
+    },
+    {
+      "name": "Michael Jackson",
+      "codes": [
+        "0268",
+        "1865",
+        "1866",
+        "1867",
+        "2327"
+      ]
+    },
+    {
+      "name": "Michel Teló",
+      "codes": [
+        "0125",
+        "0566",
+        "0822",
+        "2108"
+      ]
+    },
+    {
+      "name": "Miguel",
+      "codes": [
+        "1868"
+      ]
+    },
+    {
+      "name": "Mikky Ekko",
+      "codes": [
+        "2202"
+      ]
+    },
+    {
+      "name": "Mila",
+      "codes": [
+        "1923"
+      ]
+    },
+    {
+      "name": "Miley Cyrus",
+      "codes": [
+        "1870",
+        "1871"
+      ]
+    },
+    {
+      "name": "José Rico e Milionário",
+      "codes": [
+        "0074",
+        "0501"
+      ]
+    },
+    {
+      "name": "MIRA",
+      "codes": [
+        "1878"
+      ]
+    },
+    {
+      "name": "Molejo",
+      "codes": [
+        "1053",
+        "1054",
+        "1055",
+        "1056",
+        "1057",
+        "1058",
+        "1059",
+        "1060"
+      ]
+    },
+    {
+      "name": "Mosaico de Ravena",
+      "codes": [
+        "1594"
+      ]
+    },
+    {
+      "name": "Mr. Vegas",
+      "codes": [
+        "2334"
+      ]
+    },
+    {
+      "name": "Mumuzinho",
+      "codes": [
+        "0140"
+      ]
+    },
+    {
+      "name": "Munhoz e Mariano",
+      "codes": [
+        "0072",
+        "0232",
+        "0363",
+        "0459",
+        "0632",
+        "0663",
+        "2490"
+      ]
+    },
+    {
+      "name": "Murilo Huff",
+      "codes": [
+        "0161",
+        "0506",
+        "2495"
+      ]
+    },
+    {
+      "name": "Naiara Azevedo",
+      "codes": [
+        "0003",
+        "1896",
+        "1897",
+        "1898",
+        "2009",
+        "2180",
+        "2181"
+      ]
+    },
+    {
+      "name": "Natalie Imbruglia",
+      "codes": [
+        "2449",
+        "2450"
+      ]
+    },
+    {
+      "name": "Natanzinho Lima",
+      "codes": [
+        "0087",
+        "1262",
+        "1264",
+        "1447",
+        "1630",
+        "1706",
+        "2053",
+        "2055",
+        "2067",
+        "2075",
+        "2267"
+      ]
+    },
+    {
+      "name": "Nathan Sykes",
+      "codes": [
+        "0191"
+      ]
+    },
+    {
+      "name": "Natiruts",
+      "codes": [
+        "1847",
+        "2160"
+      ]
+    },
+    {
+      "name": "Nattan",
+      "codes": [
+        "0064",
+        "0745",
+        "1250",
+        "1950",
+        "2057",
+        "2074",
+        "2469"
+      ]
+    },
+    {
+      "name": "Ndee Naldinho",
+      "codes": [
+        "1919"
+      ]
+    },
+    {
+      "name": "Nechivile",
+      "codes": [
+        "0613"
+      ]
+    },
+    {
+      "name": "Nego do Borel",
+      "codes": [
+        "0457"
+      ]
+    },
+    {
+      "name": "Nego Loiro",
+      "codes": [
+        "1597"
+      ]
+    },
+    {
+      "name": "Negritude Junior",
+      "codes": [
+        "1068",
+        "1069",
+        "1070",
+        "1071",
+        "1072",
+        "1073",
+        "1074",
+        "1075",
+        "1076",
+        "1077",
+        "1078",
+        "1079",
+        "1080",
+        "1081",
+        "1082"
+      ]
+    },
+    {
+      "name": "Nelsinho Rodrigues",
+      "codes": [
+        "0374",
+        "0708",
+        "1083",
+        "1434",
+        "1598",
+        "1599",
+        "1600",
+        "1601",
+        "1602",
+        "1921"
+      ]
+    },
+    {
+      "name": "Nelson Gonçalves",
+      "codes": [
+        "1603",
+        "1604"
+      ]
+    },
+    {
+      "name": "Nelson Ned",
+      "codes": [
+        "1605"
+      ]
+    },
+    {
+      "name": "Nenéo",
+      "codes": [
+        "1606"
+      ]
+    },
+    {
+      "name": "Nenho",
+      "codes": [
+        "0115"
+      ]
+    },
+    {
+      "name": "Nenhum de Nós",
+      "codes": [
+        "1925"
+      ]
+    },
+    {
+      "name": "Netinho",
+      "codes": [
+        "1052",
+        "1926",
+        "1927",
+        "1928"
+      ]
+    },
+    {
+      "name": "Netinho Brito",
+      "codes": [
+        "1681"
+      ]
+    },
+    {
+      "name": "Netinho de Paula",
+      "codes": [
+        "1084",
+        "1085"
+      ]
+    },
+    {
+      "name": "Netinho e Solimões",
+      "codes": [
+        "1607"
+      ]
+    },
+    {
+      "name": "Nilson Chaves",
+      "codes": [
+        "1608"
+      ]
+    },
+    {
+      "name": "Nilton Cesar",
+      "codes": [
+        "1609",
+        "1610",
+        "1611",
+        "1612"
+      ]
+    },
+    {
+      "name": "Nina Simone",
+      "codes": [
+        "1929"
+      ]
+    },
+    {
+      "name": "Nino Gatto",
+      "codes": [
+        "1613"
+      ]
+    },
+    {
+      "name": "Nivaldo Marques",
+      "codes": [
+        "1235"
+      ]
+    },
+    {
+      "name": "No Doubt",
+      "codes": [
+        "1935"
+      ]
+    },
+    {
+      "name": "Noel Rosa",
+      "codes": [
+        "1938",
+        "1939"
+      ]
+    },
+    {
+      "name": "Nonato",
+      "codes": [
+        "1615"
+      ]
+    },
+    {
+      "name": "NSYNC",
+      "codes": [
+        "1893",
+        "1945",
+        "1946",
+        "1947",
+        "2400"
+      ]
+    },
+    {
+      "name": "Nuwance",
+      "codes": [
+        "1086"
+      ]
+    },
+    {
+      "name": "Odair José",
+      "codes": [
+        "0208",
+        "0499",
+        "1875",
+        "1971",
+        "2051"
+      ]
+    },
+    {
+      "name": "Oh Polêmico",
+      "codes": [
+        "2058"
+      ]
+    },
+    {
+      "name": "OIK",
+      "codes": [
+        "2377"
+      ]
+    },
+    {
+      "name": "Olivia Dean",
+      "codes": [
+        "1983"
+      ]
+    },
+    {
+      "name": "Olodum",
+      "codes": [
+        "0346",
+        "1984",
+        "1985"
+      ]
+    },
+    {
+      "name": "OneRepublic",
+      "codes": [
+        "1992",
+        "1993"
+      ]
+    },
+    {
+      "name": "Ory Wall",
+      "codes": [
+        "1620"
+      ]
+    },
+    {
+      "name": "Os Carbonos",
+      "codes": [
+        "2071"
+      ]
+    },
+    {
+      "name": "Os Hawaianos",
+      "codes": [
+        "0521",
+        "1880"
+      ]
+    },
+    {
+      "name": "Os Morenos",
+      "codes": [
+        "1088",
+        "1089",
+        "1090",
+        "1091",
+        "1092"
+      ]
+    },
+    {
+      "name": "Os Super Quentes",
+      "codes": [
+        "2072"
+      ]
+    },
+    {
+      "name": "Os Travessos",
+      "codes": [
+        "1093",
+        "1094",
+        "1095",
+        "1096",
+        "1097",
+        "1996"
+      ]
+    },
+    {
+      "name": "Os Vingadores do Brega",
+      "codes": [
+        "1621",
+        "1685"
+      ]
+    },
+    {
+      "name": "Os Vips",
+      "codes": [
+        "0109",
+        "2147"
+      ]
+    },
+    {
+      "name": "Ozuna",
+      "codes": [
+        "2383"
+      ]
+    },
+    {
+      "name": "Pink",
+      "codes": [
+        "1999",
+        "2177"
+      ]
+    },
+    {
+      "name": "Pabllo Vittar",
+      "codes": [
+        "0153",
+        "1881",
+        "2000",
+        "2017",
+        "2262",
+        "2552"
+      ]
+    },
+    {
+      "name": "Pablo",
+      "codes": [
+        "0084",
+        "0487",
+        "0756",
+        "0976",
+        "1273",
+        "1274",
+        "2001"
+      ]
+    },
+    {
+      "name": "Panda",
+      "codes": [
+        "0355"
+      ]
+    },
+    {
+      "name": "Paralamas do Sucesso",
+      "codes": [
+        "1623",
+        "2018"
+      ]
+    },
+    {
+      "name": "Paramore",
+      "codes": [
+        "2019",
+        "2020",
+        "2021"
+      ]
+    },
+    {
+      "name": "Parangolé",
+      "codes": [
+        "0093",
+        "2022",
+        "2023",
+        "2073"
+      ]
+    },
+    {
+      "name": "Paula Fernandes",
+      "codes": [
+        "2024",
+        "2126"
+      ]
+    },
+    {
+      "name": "Paula Mattos",
+      "codes": [
+        "2152"
+      ]
+    },
+    {
+      "name": "Paulo Lima",
+      "codes": [
+        "0669"
+      ]
+    },
+    {
+      "name": "Paulo Márcio",
+      "codes": [
+        "1624",
+        "1625"
+      ]
+    },
+    {
+      "name": "Paulo Sérgio",
+      "codes": [
+        "0522",
+        "0627",
+        "0759",
+        "1808",
+        "1924",
+        "2015",
+        "2025",
+        "2346"
+      ]
+    },
+    {
+      "name": "Paulynho Paixão",
+      "codes": [
+        "1268",
+        "1630"
+      ]
+    },
+    {
+      "name": "Pé de Moleque",
+      "codes": [
+        "1099"
+      ]
+    },
+    {
+      "name": "Pedro Henrique e Fernando",
+      "codes": [
+        "2490"
+      ]
+    },
+    {
+      "name": "Pedro Sampaio",
+      "codes": [
+        "0479",
+        "0795",
+        "1933",
+        "2290"
+      ]
+    },
+    {
+      "name": "Peninha",
+      "codes": [
+        "2032"
+      ]
+    },
+    {
+      "name": "Peppino Di Capri",
+      "codes": [
+        "2035",
+        "2206"
+      ]
+    },
+    {
+      "name": "Péricles",
+      "codes": [
+        "1040",
+        "2258"
+      ]
+    },
+    {
+      "name": "Perla",
+      "codes": [
+        "2284"
+      ]
+    },
+    {
+      "name": "Perlla",
+      "codes": [
+        "1101",
+        "2037",
+        "2456"
+      ]
+    },
+    {
+      "name": "Pharrell Williams",
+      "codes": [
+        "0475",
+        "0732",
+        "2043",
+        "2044",
+        "2045"
+      ]
+    },
+    {
+      "name": "Phil Collins",
+      "codes": [
+        "0110"
+      ]
+    },
+    {
+      "name": "Pinduca",
+      "codes": [
+        "1626"
+      ]
+    },
+    {
+      "name": "Pinta Cuia",
+      "codes": [
+        "0600",
+        "1627"
+      ]
+    },
+    {
+      "name": "Pique Novo",
+      "codes": [
+        "1102",
+        "1103",
+        "1104",
+        "1105"
+      ]
+    },
+    {
+      "name": "Pitty",
+      "codes": [
+        "1063"
+      ]
+    },
+    {
+      "name": "Pixote",
+      "codes": [
+        "0764",
+        "1106",
+        "1107",
+        "1108",
+        "1511",
+        "1682",
+        "1807",
+        "1922",
+        "2048",
+        "2049"
+      ]
+    },
+    {
+      "name": "Pollo",
+      "codes": [
+        "2481"
+      ]
+    },
+    {
+      "name": "Powerman 5000",
+      "codes": [
+        "2119"
+      ]
+    },
+    {
+      "name": "Prateado",
+      "codes": [
+        "1041"
+      ]
+    },
+    {
+      "name": "Psirico",
+      "codes": [
+        "2143"
+      ]
+    },
+    {
+      "name": "Queen",
+      "codes": [
+        "2153"
+      ]
+    },
+    {
+      "name": "Raça Negra",
+      "codes": [
+        "0406",
+        "1114",
+        "1115",
+        "1116",
+        "1117",
+        "1118",
+        "1119",
+        "1120",
+        "1121",
+        "1122",
+        "1123",
+        "1124",
+        "1125",
+        "1126",
+        "1127",
+        "1632"
+      ]
+    },
+    {
+      "name": "Racionais MC's",
+      "codes": [
+        "2164",
+        "2165",
+        "2166",
+        "2167",
+        "2168",
+        "2169",
+        "2170",
+        "2171",
+        "2172",
+        "2173"
+      ]
+    },
+    {
+      "name": "Radio Taxi",
+      "codes": [
+        "0635"
+      ]
+    },
+    {
+      "name": "Rafael Reis",
+      "codes": [
+        "2174"
+      ]
+    },
+    {
+      "name": "Rafael Reis e Guilherme",
+      "codes": [
+        "2175"
+      ]
+    },
+    {
+      "name": "Raí Saia Rodada",
+      "codes": [
+        "2386"
+      ]
+    },
+    {
+      "name": "Raimundos",
+      "codes": [
+        "1890"
+      ]
+    },
+    {
+      "name": "Raphaela Santos",
+      "codes": [
+        "2156"
+      ]
+    },
+    {
+      "name": "Rastapé",
+      "codes": [
+        "0446"
+      ]
+    },
+    {
+      "name": "Raul Seixas",
+      "codes": [
+        "1849",
+        "2178",
+        "2454"
+      ]
+    },
+    {
+      "name": "Ray Douglas",
+      "codes": [
+        "1309",
+        "1453"
+      ]
+    },
+    {
+      "name": "RAYE",
+      "codes": [
+        "2179"
+      ]
+    },
+    {
+      "name": "Reginaldo Rossi",
+      "codes": [
+        "0091",
+        "0121",
+        "0122",
+        "0525",
+        "0618",
+        "0698",
+        "0699",
+        "0774",
+        "1110",
+        "1538",
+        "1539",
+        "1660",
+        "1768",
+        "1883",
+        "1949",
+        "2184",
+        "2185",
+        "2436"
+      ]
+    },
+    {
+      "name": "Reginaldo Sodré",
+      "codes": [
+        "1634"
+      ]
+    },
+    {
+      "name": "Renato e Seus Blue Caps",
+      "codes": [
+        "0616",
+        "1953",
+        "2078",
+        "2087",
+        "2088",
+        "2089",
+        "2090",
+        "2091",
+        "2092",
+        "2093",
+        "2094",
+        "2095",
+        "2096",
+        "2115",
+        "2127",
+        "2189",
+        "2190",
+        "2191",
+        "2328"
+      ]
+    },
+    {
+      "name": "Renato Russo",
+      "codes": [
+        "2192"
+      ]
+    },
+    {
+      "name": "Ribamar José",
+      "codes": [
+        "1635",
+        "1636",
+        "1637"
+      ]
+    },
+    {
+      "name": "Rick e Renner",
+      "codes": [
+        "0054",
+        "0586",
+        "0664",
+        "0675",
+        "1798",
+        "2197"
+      ]
+    },
+    {
+      "name": "Righteous Brothers",
+      "codes": [
+        "2475"
+      ]
+    },
+    {
+      "name": "Rihanna",
+      "codes": [
+        "0361",
+        "2198",
+        "2199",
+        "2200",
+        "2201",
+        "2202"
+      ]
+    },
+    {
+      "name": "Ritchie",
+      "codes": [
+        "1854",
+        "2204"
+      ]
+    },
+    {
+      "name": "Roberto Carlos",
+      "codes": [
+        "0080",
+        "0089",
+        "0148",
+        "0369",
+        "0493",
+        "0569",
+        "0573",
+        "0574",
+        "0605",
+        "0628",
+        "1775",
+        "1862",
+        "1900",
+        "1920",
+        "1931",
+        "1940",
+        "1995",
+        "2079",
+        "2159",
+        "2207",
+        "2208",
+        "2209",
+        "2210",
+        "2211",
+        "2212",
+        "2213",
+        "2214",
+        "2215",
+        "2216",
+        "2217",
+        "2218",
+        "2219",
+        "2220",
+        "2221",
+        "2222"
+      ]
+    },
+    {
+      "name": "Roberto Gama",
+      "codes": [
+        "0034",
+        "1638"
+      ]
+    },
+    {
+      "name": "Roberto Makassa",
+      "codes": [
+        "1639"
+      ]
+    },
+    {
+      "name": "Roberto Villar",
+      "codes": [
+        "0114",
+        "1135",
+        "1640",
+        "1641"
+      ]
+    },
+    {
+      "name": "Robi Rosa",
+      "codes": [
+        "2223"
+      ]
+    },
+    {
+      "name": "Robinson Monteiro",
+      "codes": [
+        "2224"
+      ]
+    },
+    {
+      "name": "Rod Stewart",
+      "codes": [
+        "0748"
+      ]
+    },
+    {
+      "name": "Rodrigo Marim",
+      "codes": [
+        "2225"
+      ]
+    },
+    {
+      "name": "Rodrigo Otarola",
+      "codes": [
+        "1642"
+      ]
+    },
+    {
+      "name": "Rodriguinho",
+      "codes": [
+        "1136",
+        "1137"
+      ]
+    },
+    {
+      "name": "Ronaldo Adriano",
+      "codes": [
+        "1643"
+      ]
+    },
+    {
+      "name": "Ronnie Von",
+      "codes": [
+        "2230"
+      ]
+    },
+    {
+      "name": "Rouge",
+      "codes": [
+        "2176"
+      ]
+    },
+    {
+      "name": "Roupa Nova",
+      "codes": [
+        "0078",
+        "2232",
+        "2233",
+        "2234"
+      ]
+    },
+    {
+      "name": "Roxette",
+      "codes": [
+        "2235",
+        "2236",
+        "2237",
+        "2238",
+        "2239",
+        "2240",
+        "2424"
+      ]
+    },
+    {
+      "name": "Royce do Cavaco",
+      "codes": [
+        "1139"
+      ]
+    },
+    {
+      "name": "RPM",
+      "codes": [
+        "1644",
+        "1782",
+        "2241",
+        "2242"
+      ]
+    },
+    {
+      "name": "Ruth B.",
+      "codes": [
+        "2243"
+      ]
+    },
+    {
+      "name": "Ruth Etty",
+      "codes": [
+        "1645",
+        "1646"
+      ]
+    },
+    {
+      "name": "RZO",
+      "codes": [
+        "2047"
+      ]
+    },
+    {
+      "name": "Salgadinho",
+      "codes": [
+        "1140"
+      ]
+    },
+    {
+      "name": "Sam Smith",
+      "codes": [
+        "2246",
+        "2247"
+      ]
+    },
+    {
+      "name": "Sandra de Sá",
+      "codes": [
+        "1647"
+      ]
+    },
+    {
+      "name": "Sandra Porto",
+      "codes": [
+        "0696"
+      ]
+    },
+    {
+      "name": "Sandro Aragão",
+      "codes": [
+        "1648",
+        "1649",
+        "1650"
+      ]
+    },
+    {
+      "name": "Sandy e Júnior",
+      "codes": [
+        "0005",
+        "0082",
+        "0196",
+        "1901"
+      ]
+    },
+    {
+      "name": "Saulo",
+      "codes": [
+        "1141"
+      ]
+    },
+    {
+      "name": "Seal",
+      "codes": [
+        "0041",
+        "2278",
+        "2279"
+      ]
+    },
+    {
+      "name": "Seether",
+      "codes": [
+        "2281"
+      ]
+    },
+    {
+      "name": "Selena",
+      "codes": [
+        "2283"
+      ]
+    },
+    {
+      "name": "Selena Gomez",
+      "codes": [
+        "2383"
+      ]
+    },
+    {
+      "name": "Sem Compromisso",
+      "codes": [
+        "1142",
+        "1143",
+        "1144",
+        "1145"
+      ]
+    },
+    {
+      "name": "Sérgio Murilo",
+      "codes": [
+        "2080"
+      ]
+    },
+    {
+      "name": "Sérgio Reis",
+      "codes": [
+        "0461"
+      ]
+    },
+    {
+      "name": "Seu Jorge",
+      "codes": [
+        "0157",
+        "2416"
+      ]
+    },
+    {
+      "name": "Shakira",
+      "codes": [
+        "2305",
+        "2538"
+      ]
+    },
+    {
+      "name": "Shawn Mendes",
+      "codes": [
+        "2306"
+      ]
+    },
+    {
+      "name": "Sienna Spiro",
+      "codes": [
+        "0537",
+        "2308",
+        "2309"
+      ]
+    },
+    {
+      "name": "Silvanno Salles",
+      "codes": [
+        "1232",
+        "1448"
+      ]
+    },
+    {
+      "name": "Simone e Simaria",
+      "codes": [
+        "0299",
+        "0379",
+        "0676",
+        "1470",
+        "1778",
+        "2002",
+        "2381",
+        "2473",
+        "2523"
+      ]
+    },
+    {
+      "name": "Simone Mendes",
+      "codes": [
+        "0011",
+        "0484",
+        "0549",
+        "0550",
+        "0594",
+        "0595",
+        "1482",
+        "1806",
+        "1855",
+        "2268",
+        "2270"
+      ]
+    },
+    {
+      "name": "Simply Red",
+      "codes": [
+        "2314",
+        "2315",
+        "2316",
+        "2317"
+      ]
+    },
+    {
+      "name": "Skank",
+      "codes": [
+        "2324",
+        "2325"
+      ]
+    },
+    {
+      "name": "Só Pra Contrariar",
+      "codes": [
+        "1154",
+        "1155",
+        "1156",
+        "1157",
+        "1158",
+        "1159",
+        "1160",
+        "1161",
+        "1162",
+        "1163",
+        "1164",
+        "1165",
+        "1166",
+        "1167",
+        "1168",
+        "1169",
+        "1170",
+        "1171",
+        "1172",
+        "1173",
+        "1174",
+        "1175",
+        "1176",
+        "2330",
+        "2331"
+      ]
+    },
+    {
+      "name": "Sombrinha",
+      "codes": [
+        "2252"
+      ]
+    },
+    {
+      "name": "Sorriso Maroto",
+      "codes": [
+        "0203",
+        "0878",
+        "1180",
+        "1181",
+        "1182",
+        "1183",
+        "1184",
+        "1185",
+        "1186",
+        "1187",
+        "1188",
+        "1189",
+        "1190",
+        "1191",
+        "1192",
+        "1193",
+        "1194",
+        "1195",
+        "1196",
+        "1911",
+        "2347",
+        "2348",
+        "2349",
+        "2350"
+      ]
+    },
+    {
+      "name": "Soweto",
+      "codes": [
+        "1197",
+        "1198",
+        "1199",
+        "1200",
+        "1201",
+        "1202",
+        "1203",
+        "1204",
+        "1205",
+        "1206",
+        "1207",
+        "1208",
+        "1209",
+        "1210",
+        "1211",
+        "1212",
+        "1213",
+        "1214",
+        "1215",
+        "1216",
+        "1217",
+        "1218",
+        "1219",
+        "1220",
+        "1221",
+        "1222",
+        "1223",
+        "1224",
+        "1225",
+        "1226",
+        "1227",
+        "1228",
+        "1229",
+        "1230",
+        "1231",
+        "2357",
+        "2358",
+        "2359",
+        "2360"
+      ]
+    },
+    {
+      "name": "Spice Girls",
+      "codes": [
+        "2361",
+        "2362",
+        "2368",
+        "2447",
+        "2530"
+      ]
+    },
+    {
+      "name": "Stacey Ryan",
+      "codes": [
+        "2363"
+      ]
+    },
+    {
+      "name": "Steve Lacy",
+      "codes": [
+        "0225"
+      ]
+    },
+    {
+      "name": "Stevie Wonder",
+      "codes": [
+        "2366",
+        "2367"
+      ]
+    },
+    {
+      "name": "Suel",
+      "codes": [
+        "1128"
+      ]
+    },
+    {
+      "name": "SZA",
+      "codes": [
+        "1719",
+        "1728",
+        "2378"
+      ]
+    },
+    {
+      "name": "Tá Na Mente",
+      "codes": [
+        "1042"
+      ]
+    },
+    {
+      "name": "Tarcísio do Acordeon",
+      "codes": [
+        "2061"
+      ]
+    },
+    {
+      "name": "Tati Zaqui",
+      "codes": [
+        "2225",
+        "2377"
+      ]
+    },
+    {
+      "name": "Taylor Swift",
+      "codes": [
+        "2388",
+        "2389",
+        "2390",
+        "2391",
+        "2392",
+        "2393"
+      ]
+    },
+    {
+      "name": "Tayrone",
+      "codes": [
+        "0396",
+        "2356"
+      ]
+    },
+    {
+      "name": "Tchakabum",
+      "codes": [
+        "1975"
+      ]
+    },
+    {
+      "name": "Tecno Show",
+      "codes": [
+        "2401"
+      ]
+    },
+    {
+      "name": "Teddy Max",
+      "codes": [
+        "1671",
+        "1672",
+        "2402"
+      ]
+    },
+    {
+      "name": "Teddy Swims",
+      "codes": [
+        "2403"
+      ]
+    },
+    {
+      "name": "Terra Samba",
+      "codes": [
+        "0045",
+        "0529",
+        "2412",
+        "2413"
+      ]
+    },
+    {
+      "name": "Tetê Espíndola",
+      "codes": [
+        "0599"
+      ]
+    },
+    {
+      "name": "Thaeme",
+      "codes": [
+        "0490"
+      ]
+    },
+    {
+      "name": "Thauane",
+      "codes": [
+        "2310"
+      ]
+    },
+    {
+      "name": "The Band Perry",
+      "codes": [
+        "0750"
+      ]
+    },
+    {
+      "name": "The Calling",
+      "codes": [
+        "2417"
+      ]
+    },
+    {
+      "name": "The Cardigans",
+      "codes": [
+        "2418"
+      ]
+    },
+    {
+      "name": "The Fevers",
+      "codes": [
+        "0092",
+        "0171",
+        "0294",
+        "0528",
+        "0612",
+        "0705",
+        "0738",
+        "1809",
+        "1860",
+        "1912",
+        "1932",
+        "1969",
+        "2116",
+        "2120",
+        "2121",
+        "2277",
+        "2323",
+        "2353",
+        "2354",
+        "2371",
+        "2419",
+        "2420",
+        "2521"
+      ]
+    },
+    {
+      "name": "The Jackson 5",
+      "codes": [
+        "2422"
+      ]
+    },
+    {
+      "name": "The Outfield",
+      "codes": [
+        "2551"
+      ]
+    },
+    {
+      "name": "The Police",
+      "codes": [
+        "2425"
+      ]
+    },
+    {
+      "name": "The Wanted",
+      "codes": [
+        "2426"
+      ]
+    },
+    {
+      "name": "The Zutons",
+      "codes": [
+        "2486"
+      ]
+    },
+    {
+      "name": "Thiago Alex e Mara",
+      "codes": [
+        "0351"
+      ]
+    },
+    {
+      "name": "Thiago Brava",
+      "codes": [
+        "0056",
+        "0554",
+        "1753"
+      ]
+    },
+    {
+      "name": "Thiago Martins",
+      "codes": [
+        "1236"
+      ]
+    },
+    {
+      "name": "Thiaguinho",
+      "codes": [
+        "1237",
+        "1238",
+        "1239",
+        "1240",
+        "1241"
+      ]
+    },
+    {
+      "name": "Tierry",
+      "codes": [
+        "0372",
+        "0865",
+        "2203"
+      ]
+    },
+    {
+      "name": "Tiffany Alvord",
+      "codes": [
+        "2307"
+      ]
+    },
+    {
+      "name": "Tim Maia",
+      "codes": [
+        "1909",
+        "2133",
+        "2430",
+        "2431"
+      ]
+    },
+    {
+      "name": "Tim Moore",
+      "codes": [
+        "2432"
+      ]
+    },
+    {
+      "name": "Timbalada",
+      "codes": [
+        "2433",
+        "2434"
+      ]
+    },
+    {
+      "name": "Titãs",
+      "codes": [
+        "1674"
+      ]
+    },
+    {
+      "name": "Toke Divinal",
+      "codes": [
+        "1243",
+        "1244",
+        "1245"
+      ]
+    },
+    {
+      "name": "Tom Cleber",
+      "codes": [
+        "1508",
+        "2443"
+      ]
+    },
+    {
+      "name": "Tom Jobim",
+      "codes": [
+        "0700",
+        "2444"
+      ]
+    },
+    {
+      "name": "Toni Braxton",
+      "codes": [
+        "2445"
+      ]
+    },
+    {
+      "name": "Toninho Ferreira",
+      "codes": [
+        "1745"
+      ]
+    },
+    {
+      "name": "Toninho Geraes",
+      "codes": [
+        "2259",
+        "2260"
+      ]
+    },
+    {
+      "name": "Tonny Brasil",
+      "codes": [
+        "1676",
+        "1677",
+        "1678"
+      ]
+    },
+    {
+      "name": "Tony Salles",
+      "codes": [
+        "0093"
+      ]
+    },
+    {
+      "name": "Toquinho e Vinicius",
+      "codes": [
+        "2448"
+      ]
+    },
+    {
+      "name": "Tracy Chapman",
+      "codes": [
+        "2451",
+        "2452"
+      ]
+    },
+    {
+      "name": "Tribalistas",
+      "codes": [
+        "2491"
+      ]
+    },
+    {
+      "name": "Tribo da Periferia",
+      "codes": [
+        "2457"
+      ]
+    },
+    {
+      "name": "Trini Lopez",
+      "codes": [
+        "2098"
+      ]
+    },
+    {
+      "name": "Trio Parada Dura",
+      "codes": [
+        "2458",
+        "2513"
+      ]
+    },
+    {
+      "name": "Turma do Pagode",
+      "codes": [
+        "2464"
+      ]
+    },
+    {
+      "name": "Tyga",
+      "codes": [
+        "0513"
+      ]
+    },
+    {
+      "name": "Tyla",
+      "codes": [
+        "2467"
+      ]
+    },
+    {
+      "name": "U2",
+      "codes": [
+        "2468"
+      ]
+    },
+    {
+      "name": "Unha Pintada",
+      "codes": [
+        "1261"
+      ]
+    },
+    {
+      "name": "Usher",
+      "codes": [
+        "2478"
+      ]
+    },
+    {
+      "name": "Vanessa da Mata",
+      "codes": [
+        "2487",
+        "2488"
+      ]
+    },
+    {
+      "name": "Vanessa Rangel",
+      "codes": [
+        "2010"
+      ]
+    },
+    {
+      "name": "Vavá",
+      "codes": [
+        "1254"
+      ]
+    },
+    {
+      "name": "Vicente Nery",
+      "codes": [
+        "2500"
+      ]
+    },
+    {
+      "name": "Victor e Leo",
+      "codes": [
+        "0319",
+        "0320",
+        "0647",
+        "0681",
+        "0682",
+        "1876",
+        "1877",
+        "2407",
+        "2501"
+      ]
+    },
+    {
+      "name": "Victor Gandin",
+      "codes": [
+        "2502"
+      ]
+    },
+    {
+      "name": "Victor Santos",
+      "codes": [
+        "1549"
+      ]
+    },
+    {
+      "name": "Villa Baggage",
+      "codes": [
+        "0417"
+      ]
+    },
+    {
+      "name": "Village People",
+      "codes": [
+        "2548"
+      ]
+    },
+    {
+      "name": "Viny T",
+      "codes": [
+        "1251"
+      ]
+    },
+    {
+      "name": "Vitinho",
+      "codes": [
+        "1043"
+      ]
+    },
+    {
+      "name": "Viviane Batidão",
+      "codes": [
+        "1686",
+        "1687",
+        "1688",
+        "1689",
+        "1690",
+        "1691",
+        "1692",
+        "1693"
+      ]
+    },
+    {
+      "name": "Vou pro Sereno",
+      "codes": [
+        "1260"
+      ]
+    },
+    {
+      "name": "Walter Bassos",
+      "codes": [
+        "1696"
+      ]
+    },
+    {
+      "name": "Wanderléa",
+      "codes": [
+        "2142"
+      ]
+    },
+    {
+      "name": "Wanderley Andrade",
+      "codes": [
+        "0035",
+        "0036",
+        "1697",
+        "1698",
+        "1699",
+        "1700",
+        "1701",
+        "1702",
+        "1703",
+        "1704"
+      ]
+    },
+    {
+      "name": "Wanderley Cardoso",
+      "codes": [
+        "2529"
+      ]
+    },
+    {
+      "name": "Wesley Safadão",
+      "codes": [
+        "0070",
+        "0097",
+        "0185",
+        "0981",
+        "1669",
+        "2053",
+        "2077",
+        "2460"
+      ]
+    },
+    {
+      "name": "Westlife",
+      "codes": [
+        "2531",
+        "2532",
+        "2533",
+        "2534",
+        "2537"
+      ]
+    },
+    {
+      "name": "Wham!",
+      "codes": [
+        "2535"
+      ]
+    },
+    {
+      "name": "Whitney Houston",
+      "codes": [
+        "0048",
+        "2539",
+        "2540",
+        "2541",
+        "2542"
+      ]
+    },
+    {
+      "name": "Wilson Simonal",
+      "codes": [
+        "2099"
+      ]
+    },
+    {
+      "name": "Xamã",
+      "codes": [
+        "0505"
+      ]
+    },
+    {
+      "name": "Xand Avião",
+      "codes": [
+        "0684",
+        "2375"
+      ]
+    },
+    {
+      "name": "Xanddy Harmonia",
+      "codes": [
+        "1560"
+      ]
+    },
+    {
+      "name": "Zé do Brega",
+      "codes": [
+        "1267",
+        "1269",
+        "1275"
+      ]
+    },
+    {
+      "name": "Zé Felipe",
+      "codes": [
+        "0055",
+        "0060",
+        "0177",
+        "0745",
+        "1895",
+        "1957",
+        "1958",
+        "2275",
+        "2369",
+        "2370",
+        "2429"
+      ]
+    },
+    {
+      "name": "Zé Neto e Cristiano",
+      "codes": [
+        "0058",
+        "0059",
+        "0063",
+        "0264",
+        "0265",
+        "0271",
+        "0722",
+        "1152",
+        "1744",
+        "1891",
+        "1942",
+        "2303",
+        "2365",
+        "2495",
+        "2513",
+        "2516"
+      ]
+    },
+    {
+      "name": "Zé Ramalho",
+      "codes": [
+        "0403",
+        "0684",
+        "2322",
+        "2554",
+        "2555",
+        "2556"
+      ]
+    },
+    {
+      "name": "Zé Ricardo e Thiago",
+      "codes": [
+        "2319"
+      ]
+    },
+    {
+      "name": "Zé Trovão e Marruá",
+      "codes": [
+        "0463"
+      ]
+    },
+    {
+      "name": "Zé Vaqueiro",
+      "codes": [
+        "0071",
+        "0443",
+        "0453",
+        "1051",
+        "2480",
+        "2557"
+      ]
+    },
+    {
+      "name": "Zeca Pagodinho",
+      "codes": [
+        "0504",
+        "0649",
+        "2506",
+        "2558",
+        "2559",
+        "2560"
+      ]
+    },
+    {
+      "name": "Zélia Duncan",
+      "codes": [
+        "0388"
+      ]
+    },
+    {
+      "name": "Zezé Di Camargo e Luciano",
+      "codes": [
+        "0050",
+        "0066",
+        "0170",
+        "0472",
+        "0556",
+        "0770",
+        "0840",
+        "0872",
+        "0880",
+        "0882",
+        "0925",
+        "0928",
+        "0929",
+        "0979",
+        "1111",
+        "1112",
+        "1147",
+        "1151",
+        "1247",
+        "1257",
+        "1258",
+        "1311",
+        "1417",
+        "1444",
+        "1614",
+        "1705",
+        "1934",
+        "2387",
+        "2459",
+        "2561",
+        "2562"
+      ]
+    },
+    {
+      "name": "Zezo Potiguar",
+      "codes": [
+        "0295",
+        "0296",
+        "1410",
+        "1864"
+      ]
+    }
+  ]
+}

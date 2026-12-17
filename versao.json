@@ -1,0 +1,10 @@
+{
+  "appVersion": "2.0",
+  "catalogSchemaVersion": 1,
+  "updatedAt": "2026-12-16",
+  "catalogFile": "catalogo/musicas.json",
+  "singersFile": "catalogo/cantores.json",
+  "listFile": "catalogo/lista.txt",
+  "singersTextFile": "catalogo/cantores-atualizado.txt",
+  "coversFile": "catalogo/capas.json"
+}
