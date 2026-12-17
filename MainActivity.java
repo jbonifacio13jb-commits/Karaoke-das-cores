@@ -1,326 +1,463 @@
 package br.com.ursoplayer.karaoke;
 
 import android.app.Activity;
-import android.content.ActivityNotFoundException;
+import android.app.UiModeManager;
+import android.content.Context;
 import android.content.Intent;
+import android.content.SharedPreferences;
+import android.content.pm.ActivityInfo;
 import android.content.res.Configuration;
-import android.database.Cursor;
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
 import android.net.Uri;
 import android.os.Bundle;
-import android.provider.DocumentsContract;
-import android.provider.DocumentsContract.Document;
 import android.util.Base64;
 import android.view.KeyEvent;
 import android.view.View;
-import android.view.ViewGroup;
 import android.view.WindowManager;
-import android.widget.FrameLayout;
-import android.widget.Toast;
-import android.webkit.ConsoleMessage;
-import android.webkit.ValueCallback;
-import android.webkit.WebChromeClient;
 import android.webkit.JavascriptInterface;
+import android.webkit.WebChromeClient;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.webkit.WebResourceRequest;
-import android.webkit.WebChromeClient.FileChooserParams;
-import java.io.ByteArrayOutputStream;
+import android.util.AtomicFile;
+import android.widget.Toast;
 import java.io.File;
 import java.io.FileOutputStream;
-import java.io.InputStream;
-import java.nio.charset.StandardCharsets;
+import java.net.URL;
+import javax.net.ssl.HttpsURLConnection;
+import java.util.Arrays;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.atomic.AtomicBoolean;
+import androidx.documentfile.provider.DocumentFile;
 import org.json.JSONArray;
 import org.json.JSONObject;
+import java.io.BufferedReader;
+import java.io.ByteArrayOutputStream;
+import java.io.InputStream;
+import java.io.InputStreamReader;
+import java.io.OutputStream;
+import java.nio.charset.StandardCharsets;
 
 public class MainActivity extends Activity {
-    private static final int PICK_FILES = 4102;
-    private static final int PICK_FOLDER = 4103;
+    private static final int REQ_FOLDER = 1001;
     private WebView webView;
-    private volatile boolean rockDoidoActive;
-    private ValueCallback<Uri[]> fileCallback;
-    private View fullscreenView;
-    private WebChromeClient.CustomViewCallback fullscreenCallback;
+    private volatile Uri rootTreeUri;
+    private final ExecutorService remotePool = Executors.newFixedThreadPool(4);
+    private final AtomicBoolean scanning = new AtomicBoolean(false);
+    private static final String PUBLIC_BASE = "https://raw.githubusercontent.com/jbonifacio13jb-commits/Karaoke-das-cores/main/catalogo/";
+    private static final int JSON_LIMIT = 8 * 1024 * 1024;
+    private static final int COVER_LIMIT = 2 * 1024 * 1024;
+    private boolean rockDoidoActive = false;
+    private boolean initialLoaded = false;
 
-    @Override public void onCreate(Bundle state) {
-        super.onCreate(state);
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
-        getWindow().setStatusBarColor(0xff050508);
-        getWindow().setNavigationBarColor(0xff050508);
+        hideSystemUI();
+
         webView = new WebView(this);
-        webView.setBackgroundColor(0xff050508);
-        webView.setLayerType(View.LAYER_TYPE_HARDWARE, null);
-        WebSettings s = webView.getSettings();
-        s.setJavaScriptEnabled(true);
-        s.setDomStorageEnabled(true);
-        s.setDatabaseEnabled(true);
-        s.setMediaPlaybackRequiresUserGesture(false);
-        s.setAllowFileAccess(true);
-        s.setAllowContentAccess(true);
-        s.setSupportZoom(false);
-        s.setBuiltInZoomControls(false);
-        s.setDisplayZoomControls(false);
-        s.setJavaScriptCanOpenWindowsAutomatically(false);
-        s.setLoadsImagesAutomatically(true);
-        s.setMixedContentMode(WebSettings.MIXED_CONTENT_COMPATIBILITY_MODE);
-        webView.setWebViewClient(new WebViewClient() {
-            @Override public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest req) {
-                Uri u = req.getUrl();
-                String scheme = u.getScheme();
-                if ("file".equals(scheme) || "https".equals(scheme) || "http".equals(scheme) || "content".equals(scheme)) return false;
-                try { startActivity(new Intent(Intent.ACTION_VIEW, u)); } catch (Exception ignored) {}
-                return true;
-            }
-        });
-        webView.addJavascriptInterface(new AndroidHost(), "AndroidHost");
-        webView.setWebChromeClient(new WebChromeClient() {
-            @Override public void onShowCustomView(View view, CustomViewCallback callback) {
-                if (fullscreenView != null) { callback.onCustomViewHidden(); return; }
-                fullscreenView = view;
-                fullscreenCallback = callback;
-                View decor = getWindow().getDecorView();
-                if (decor instanceof ViewGroup) {
-                    ((ViewGroup) decor).addView(view, new FrameLayout.LayoutParams(
-                        ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
-                }
-                enterImmersive();
-            }
-            @Override public void onHideCustomView() { hideFullscreenView(); }
-            @Override public boolean onShowFileChooser(WebView v, ValueCallback<Uri[]> cb, FileChooserParams params) {
-                if (fileCallback != null) fileCallback.onReceiveValue(null);
-                fileCallback = cb;
-                Intent pick = new Intent(Intent.ACTION_OPEN_DOCUMENT);
-                pick.addCategory(Intent.CATEGORY_OPENABLE);
-                pick.setType("*/*");
-                pick.putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true);
-                pick.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION);
-                try { startActivityForResult(pick, PICK_FILES); }
-                catch (ActivityNotFoundException e) {
-                    fileCallback = null; cb.onReceiveValue(null);
-                    Toast.makeText(MainActivity.this, "Não foi possível abrir o seletor de arquivos.", Toast.LENGTH_LONG).show();
-                }
-                return true;
-            }
-            @Override public boolean onConsoleMessage(ConsoleMessage m) { return true; }
-        });
         setContentView(webView);
-        enterImmersive();
-        if (state == null) webView.loadUrl("file:///android_asset/index.html");
-        else webView.restoreState(state);
+
+        WebSettings ws = webView.getSettings();
+        ws.setJavaScriptEnabled(true);
+        ws.setDomStorageEnabled(true);
+        ws.setAllowFileAccess(true);
+        ws.setAllowContentAccess(true);
+        ws.setMediaPlaybackRequiresUserGesture(false);
+        ws.setCacheMode(WebSettings.LOAD_DEFAULT);
+
+        webView.setWebChromeClient(new WebChromeClient() {
+            @Override
+            public Bitmap getDefaultVideoPoster() {
+                return Bitmap.createBitmap(1, 1, Bitmap.Config.ARGB_8888);
+            }
+        });
+
+        webView.setWebViewClient(new WebViewClient() {
+            @Override
+            public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
+                // Não permite abrir páginas externas dentro do WebView com a ponte Android.
+                return !request.getUrl().toString().equals("file:///android_asset/index.html");
+            }
+            @Override
+            public boolean shouldOverrideUrlLoading(WebView view, String url) {
+                return !"file:///android_asset/index.html".equals(url);
+            }
+            @Override
+            public void onPageFinished(WebView view, String url) {
+                if (initialLoaded) return;
+                initialLoaded = true;
+                SharedPreferences prefs = getSharedPreferences("karaoke_prefs", MODE_PRIVATE);
+                String savedUri = prefs.getString("tree_uri", null);
+                if (savedUri != null) {
+                    Uri candidate = Uri.parse(savedUri);
+                    try {
+                        DocumentFile doc = DocumentFile.fromTreeUri(MainActivity.this, candidate);
+                        if (doc != null && doc.exists() && doc.canRead()) {
+                            rootTreeUri = candidate;
+                            scanFolderAsync(false);
+                            return;
+                        }
+                    } catch (Exception ignored) {}
+                }
+                openFolderPicker();
+            }
+        });
+        webView.addJavascriptInterface(new HostBridge(), "AndroidHost");
+        webView.loadUrl("file:///android_asset/index.html");
     }
 
-    public final class AndroidHost {
-        @JavascriptInterface public boolean isTelevision() {
-            int mode = getResources().getConfiguration().uiMode & Configuration.UI_MODE_TYPE_MASK;
-            return mode == Configuration.UI_MODE_TYPE_TELEVISION || getPackageManager().hasSystemFeature("android.software.leanback");
-        }
-        @JavascriptInterface public String getDeviceKind() {
-            if (isTelevision()) return "tv";
-            return getResources().getConfiguration().smallestScreenWidthDp >= 600 ? "tablet" : "phone";
-        }
-        @JavascriptInterface public int getAndroidApiLevel() { return android.os.Build.VERSION.SDK_INT; }
-        @JavascriptInterface public void setRockDoidoActive(boolean active) { rockDoidoActive = active; }
-        @JavascriptInterface public void setOrientation(int orientation) {
-            final int requested = orientation;
-            runOnUiThread(new Runnable() {
-                @Override public void run() { if (requested == 0 || requested == 1) setRequestedOrientation(requested); }
-            });
-        }
-        @JavascriptInterface public void chooseFolder() {
-            runOnUiThread(new Runnable() {
-                @Override public void run() {
-                    Intent pick = new Intent(Intent.ACTION_OPEN_DOCUMENT_TREE);
-                    pick.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION | Intent.FLAG_GRANT_PREFIX_URI_PERMISSION);
-                    try { startActivityForResult(pick, PICK_FOLDER); }
-                    catch (ActivityNotFoundException e) { Toast.makeText(MainActivity.this, "O seletor de pastas não está disponível neste aparelho.", Toast.LENGTH_LONG).show(); }
-                }
-            });
-        }
-        @JavascriptInterface public void exitApp() {
-            runOnUiThread(new Runnable() {
-                @Override public void run() {
-                    try { finishAffinity(); } catch (Exception e) { finish(); }
-                }
-            });
-        }
-        @JavascriptInterface public String readText(String value) {
-            try {
-                ByteArrayOutputStream out = readUri(Uri.parse(value), 2 * 1024 * 1024);
-                return new String(out.toByteArray(), StandardCharsets.UTF_8);
-            } catch (Exception e) { return ""; }
-        }
-        @JavascriptInterface public String readDataUrl(String value) {
-            try {
-                Uri uri = Uri.parse(value);
-                ByteArrayOutputStream out = readUri(uri, 32 * 1024 * 1024);
-                String type = getContentResolver().getType(uri);
-                if (type == null) type = "application/octet-stream";
-                return "data:" + type + ";base64," + Base64.encodeToString(out.toByteArray(), Base64.NO_WRAP);
-            } catch (Exception e) { return ""; }
-        }
-        @JavascriptInterface public String cacheIntroVideo(String value) {
-            File target = new File(getCacheDir(), "karaoke-intro.mp4");
-            try (InputStream in = getContentResolver().openInputStream(Uri.parse(value));
-                 FileOutputStream out = new FileOutputStream(target, false)) {
-                if (in == null) return "";
-                byte[] buffer = new byte[65536];
-                int read;
-                long total = 0;
-                while ((read = in.read(buffer)) != -1) {
-                    total += read;
-                    if (total > 1024L * 1024L * 1024L) return "";
-                    out.write(buffer, 0, read);
-                }
-                out.flush();
-                return Uri.fromFile(target).toString();
-            } catch (Exception e) { return ""; }
-        }
+    @Override
+    protected void onDestroy() {
+        remotePool.shutdownNow();
+        if (webView != null) { webView.destroy(); webView = null; }
+        super.onDestroy();
     }
 
-    private void hideFullscreenView() {
-        if (fullscreenView == null) return;
-        if (fullscreenView.getParent() instanceof ViewGroup) {
-            ((ViewGroup) fullscreenView.getParent()).removeView(fullscreenView);
-        }
-        fullscreenView = null;
-        if (fullscreenCallback != null) fullscreenCallback.onCustomViewHidden();
-        fullscreenCallback = null;
-        enterImmersive();
+    private void openFolderPicker() {
+        runOnUiThread(() -> {
+            Intent intent = new Intent(Intent.ACTION_OPEN_DOCUMENT_TREE);
+            intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_GRANT_WRITE_URI_PERMISSION | Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION);
+            try { startActivityForResult(intent, REQ_FOLDER); }
+            catch (Exception e) {
+                Toast.makeText(this, "Seletor de pastas indisponível.", Toast.LENGTH_LONG).show();
+            }
+        });
     }
 
-    private void enterImmersive() {
+    private void hideSystemUI() {
         getWindow().getDecorView().setSystemUiVisibility(
-            View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY | View.SYSTEM_UI_FLAG_FULLSCREEN |
-            View.SYSTEM_UI_FLAG_HIDE_NAVIGATION | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN |
-            View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION | View.SYSTEM_UI_FLAG_LAYOUT_STABLE);
+            View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY
+            | View.SYSTEM_UI_FLAG_FULLSCREEN
+            | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION
+            | View.SYSTEM_UI_FLAG_LAYOUT_STABLE
+            | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION
+            | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN
+        );
     }
 
-    @Override protected void onActivityResult(int requestCode, int resultCode, Intent data) {
-        super.onActivityResult(requestCode, resultCode, data);
-        if (requestCode == PICK_FOLDER) {
-            if (resultCode == RESULT_OK && data != null && data.getData() != null) loadDocumentTree(data.getData(), data.getFlags());
-            return;
-        }
-        if (requestCode != PICK_FILES || fileCallback == null) return;
-        Uri[] results = null;
-        if (resultCode == RESULT_OK && data != null) {
-            if (data.getClipData() != null) {
-                int count = data.getClipData().getItemCount();
-                results = new Uri[count];
-                for (int i = 0; i < count; i++) results[i] = data.getClipData().getItemAt(i).getUri();
-            } else if (data.getData() != null) results = new Uri[]{data.getData()};
-        }
-        fileCallback.onReceiveValue(results);
-        fileCallback = null;
+    @Override
+    public void onWindowFocusChanged(boolean hasFocus) {
+        super.onWindowFocusChanged(hasFocus);
+        if (hasFocus) hideSystemUI();
     }
 
-    private ByteArrayOutputStream readUri(Uri uri, int limit) throws Exception {
-        ByteArrayOutputStream out = new ByteArrayOutputStream();
-        try (InputStream in = getContentResolver().openInputStream(uri)) {
-            if (in == null) return out;
-            byte[] buffer = new byte[32768]; int read; int total = 0;
-            while ((read = in.read(buffer)) != -1) {
-                total += read; if (total > limit) throw new IllegalArgumentException("Arquivo grande demais para leitura em memória");
-                out.write(buffer, 0, read);
+    @Override
+    public boolean dispatchKeyEvent(KeyEvent event) {
+        if (event.getAction() == KeyEvent.ACTION_DOWN) {
+            int kc = event.getKeyCode();
+            if (kc == KeyEvent.KEYCODE_MEDIA_NEXT) {
+                webView.evaluateJavascript("if(typeof vskSkip==='function') vskSkip();", null);
+                return true;
             }
-        }
-        return out;
-    }
-
-    private void loadDocumentTree(Uri treeUri, int flags) {
-        int grants = flags & (Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_GRANT_WRITE_URI_PERMISSION);
-        try { getContentResolver().takePersistableUriPermission(treeUri, grants & Intent.FLAG_GRANT_READ_URI_PERMISSION); }
-        catch (Exception ignored) {}
-        new Thread(new Runnable() {
-            @Override public void run() {
-                final JSONArray files = new JSONArray();
-                try {
-                    String rootId = DocumentsContract.getTreeDocumentId(treeUri);
-                    String rootName = getDocumentName(treeUri, rootId);
-                    notifyRootIntro(treeUri, rootId);
-                    collectDocuments(treeUri, rootId, rootName, files);
-                    final String json = files.toString();
-                    runOnUiThread(new Runnable() {
-                        @Override public void run() {
-                            if (webView != null) webView.evaluateJavascript("window.onNativeFolderLoaded && window.onNativeFolderLoaded(" + json + ")", null);
-                        }
-                    });
-                } catch (Exception e) {
-                    runOnUiThread(new Runnable() {
-                        @Override public void run() {
-                            if (webView != null) webView.evaluateJavascript("window.onNativeFolderLoadFailed && window.onNativeFolderLoadFailed()", null);
-                            Toast.makeText(MainActivity.this, "Não foi possível ler esta pasta. Tente outra unidade.", Toast.LENGTH_LONG).show();
-                        }
-                    });
-                }
+            if (kc == KeyEvent.KEYCODE_MEDIA_STOP) {
+                webView.evaluateJavascript("if(typeof vskStop==='function') vskStop();", null);
+                return true;
             }
-        }, "karaoke-folder-scan").start();
-    }
-
-    private void notifyRootIntro(Uri treeUri, String rootId) {
-        Uri children = DocumentsContract.buildChildDocumentsUriUsingTree(treeUri, rootId);
-        try (Cursor cursor = getContentResolver().query(children,
-                new String[]{Document.COLUMN_DOCUMENT_ID, Document.COLUMN_DISPLAY_NAME, Document.COLUMN_MIME_TYPE}, null, null, null)) {
-            if (cursor == null) return;
-            while (cursor.moveToNext()) {
-                String id = cursor.getString(0);
-                String name = cursor.getString(1);
-                String mime = cursor.getString(2);
-                if (name == null || !"intro.mp4".equalsIgnoreCase(name) || Document.MIME_TYPE_DIR.equals(mime)) continue;
-                final String introUri = DocumentsContract.buildDocumentUriUsingTree(treeUri, id).toString();
-                runOnUiThread(new Runnable() {
-                    @Override public void run() {
-                        if (webView != null) webView.evaluateJavascript(
-                            "window.onIntroFoundDuringScan && window.onIntroFoundDuringScan(" + JSONObject.quote(introUri) + ")", null);
-                    }
-                });
-                return;
+            if (kc == KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE) {
+                webView.evaluateJavascript(
+                    "if(typeof state!=='undefined' && state.songActive && typeof video!=='undefined' && video.style.display==='block'){ if(video.paused) video.play(); else video.pause(); } else if(typeof vskStart==='function'){ vskStart(); }",
+                    null
+                );
+                return true;
             }
-        } catch (Exception ignored) {}
-    }
-
-    private String getDocumentName(Uri treeUri, String documentId) {
-        Uri document = DocumentsContract.buildDocumentUriUsingTree(treeUri, documentId);
-        try (Cursor cursor = getContentResolver().query(document, new String[]{Document.COLUMN_DISPLAY_NAME}, null, null, null)) {
-            if (cursor != null && cursor.moveToFirst()) return cursor.getString(0);
-        } catch (Exception ignored) {}
-        return "KARAOKE";
-    }
-
-    private void collectDocuments(Uri treeUri, String parentId, String parentPath, JSONArray files) throws Exception {
-        Uri children = DocumentsContract.buildChildDocumentsUriUsingTree(treeUri, parentId);
-        try (Cursor cursor = getContentResolver().query(children,
-                new String[]{Document.COLUMN_DOCUMENT_ID, Document.COLUMN_DISPLAY_NAME, Document.COLUMN_MIME_TYPE}, null, null, null)) {
-            if (cursor == null) return;
-            while (cursor.moveToNext()) {
-                String id = cursor.getString(0);
-                String name = cursor.getString(1);
-                String mime = cursor.getString(2);
-                if (name == null || name.startsWith(".")) continue;
-                String path = parentPath.isEmpty() ? name : parentPath + "/" + name;
-                if (Document.MIME_TYPE_DIR.equals(mime)) {
-                    collectDocuments(treeUri, id, path, files);
-                } else {
-                    JSONObject item = new JSONObject();
-                    item.put("name", name);
-                    item.put("path", path);
-                    item.put("uri", DocumentsContract.buildDocumentUriUsingTree(treeUri, id).toString());
-                    files.put(item);
-                }
-            }
-        }
-    }
-
-    @Override public boolean dispatchKeyEvent(KeyEvent event) {
-        if (event.getKeyCode() == KeyEvent.KEYCODE_BACK && rockDoidoActive) return true;
-        if (event.getKeyCode() == KeyEvent.KEYCODE_BACK && event.getAction() == KeyEvent.ACTION_UP) {
-            if (webView != null && webView.canGoBack()) webView.goBack(); else finish();
-            return true;
         }
         return super.dispatchKeyEvent(event);
     }
-    @Override public void onBackPressed() { if (rockDoidoActive) return; super.onBackPressed(); }
-    @Override public void onWindowFocusChanged(boolean hasFocus) { super.onWindowFocusChanged(hasFocus); if (hasFocus) enterImmersive(); }
-    @Override protected void onSaveInstanceState(Bundle out) { if (webView != null) webView.saveState(out); super.onSaveInstanceState(out); }
-    @Override protected void onDestroy() { if (fileCallback != null) fileCallback.onReceiveValue(null); if (fullscreenView != null) hideFullscreenView(); if (webView != null) { webView.destroy(); webView = null; } super.onDestroy(); }
+
+    @Override
+    protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+        super.onActivityResult(requestCode, resultCode, data);
+        if (requestCode == REQ_FOLDER && resultCode == RESULT_OK && data != null && data.getData() != null) {
+            rootTreeUri = data.getData();
+            final int takeFlags = data.getFlags() & (Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_GRANT_WRITE_URI_PERMISSION);
+            try { getContentResolver().takePersistableUriPermission(rootTreeUri, takeFlags); } catch (Exception ignored) {}
+            getSharedPreferences("karaoke_prefs", MODE_PRIVATE).edit().putString("tree_uri", rootTreeUri.toString()).apply();
+            scanFolderAsync(false);
+        }
+    }
+
+    private void scanFolderAsync(final boolean silent) {
+        final Uri selected = rootTreeUri;
+        if (selected == null) { if (!silent) openFolderPicker(); return; }
+        if (!scanning.compareAndSet(false, true)) return;
+        if (!silent) {
+            runOnUiThread(() -> { if (webView != null) webView.evaluateJavascript("if(window.onFolderScanStarted) window.onFolderScanStarted();", null); });
+        }
+        new Thread(() -> {
+            try {
+                DocumentFile root = DocumentFile.fromTreeUri(this, selected);
+                if (root == null || !root.exists() || !root.canRead()) throw new IllegalStateException("Unidade indisponível");
+                JSONArray arr = new JSONArray();
+                traverse(root, root.getName() != null ? root.getName() : "KARAOKE", arr, silent);
+                final String json = arr.toString();
+                runOnUiThread(() -> {
+                    if (webView != null) webView.evaluateJavascript("window.onNativeFolderLoaded(" + json + ", " + silent + ");", null);
+                });
+            } catch (Exception e) {
+                runOnUiThread(() -> {
+                    if (webView != null) webView.evaluateJavascript("if(window.onNativeFolderLoadFailed) window.onNativeFolderLoadFailed();", null);
+                    Toast.makeText(this, "Pasta indisponível. Conecte a unidade e escolha a pasta novamente.", Toast.LENGTH_LONG).show();
+                    if (!silent) openFolderPicker();
+                });
+            } finally { scanning.set(false); }
+        }, "vsk-folder-scan").start();
+    }
+
+    private void traverse(DocumentFile dir, String path, JSONArray out, boolean silent) throws Exception {
+        for (DocumentFile f : dir.listFiles()) {
+            String name = f.getName();
+            if (name == null) continue;
+            String curPath = path + "/" + name;
+            if (f.isDirectory()) {
+                traverse(f, curPath, out, silent);
+            } else {
+                JSONObject o = new JSONObject();
+                o.put("name", name);
+                o.put("path", curPath);
+                o.put("uri", f.getUri().toString());
+                out.put(o);
+                if (!silent && (name.equalsIgnoreCase("intro.mp4") || name.toLowerCase().matches("^intro[1-5]\\.mp4$"))) {
+                    final String introUri = f.getUri().toString();
+                    runOnUiThread(() -> { if (webView != null) webView.evaluateJavascript("if(window.onIntroFoundDuringScan) window.onIntroFoundDuringScan(" + JSONObject.quote(introUri) + ");", null); });
                 }
+            }
+        }
+    }
+
+    @Override
+    public void onBackPressed() {
+        if (rockDoidoActive) return;
+        webView.evaluateJavascript("if(typeof retornarAoCicloInicial==='function') retornarAoCicloInicial();", null);
+    }
+
+    private static boolean jsonName(String name) {
+        return "musicas.json".equals(name) || "cantores.json".equals(name) ||
+               "capas.json".equals(name) || "versao.json".equals(name);
+    }
+    private static boolean coverName(String name) {
+        return name != null && name.matches("(?i)[A-Za-z0-9][A-Za-z0-9_-]{0,100}\\.(jpg|jpeg|png|webp)");
+    }
+    private File cacheFile(String kind, String name) {
+        File base = new File("cover".equals(kind) ? getCacheDir() : getFilesDir(), "vsk-public");
+        base.mkdirs();
+        return new File(base, name);
+    }
+    private byte[] readLimited(InputStream input, int limit) throws Exception {
+        if (input == null) throw new IllegalArgumentException("Arquivo indisponível");
+        try (InputStream in = input; ByteArrayOutputStream out = new ByteArrayOutputStream()) {
+            byte[] buf = new byte[16384]; int n;
+            while ((n = in.read(buf)) != -1) {
+                if (out.size() + n > limit) throw new IllegalArgumentException("Arquivo excede limite");
+                out.write(buf, 0, n);
+            }
+            return out.toByteArray();
+        }
+    }
+    private byte[] getHttpsAsset(String name, boolean cover) throws Exception {
+        HttpsURLConnection conn = (HttpsURLConnection) new URL(PUBLIC_BASE +
+            (cover ? "capas/" : "") + name).openConnection();
+        conn.setConnectTimeout(3000);
+        conn.setReadTimeout(3000);
+        conn.setUseCaches(false);
+        conn.setInstanceFollowRedirects(false);
+        conn.setRequestProperty("Cache-Control", "no-cache");
+        conn.setRequestProperty("Accept", cover ? "image/*" : "application/json");
+        try {
+            if (conn.getResponseCode() != 200) throw new IllegalStateException("HTTP " + conn.getResponseCode());
+            return readLimited(conn.getInputStream(), cover ? COVER_LIMIT : JSON_LIMIT);
+        } finally { conn.disconnect(); }
+    }
+    private void saveAtomic(File target, byte[] bytes) throws Exception {
+        AtomicFile atomic = new AtomicFile(target);
+        FileOutputStream out = null;
+        try { out = atomic.startWrite(); out.write(bytes); atomic.finishWrite(out); }
+        catch (Exception e) { if (out != null) atomic.failWrite(out); throw e; }
+    }
+    private byte[] readCache(File target, int limit) throws Exception {
+        return readLimited(new AtomicFile(target).openRead(), limit);
+    }
+    private String imageData(String name, byte[] bytes) throws Exception {
+        BitmapFactory.Options bounds = new BitmapFactory.Options();
+        bounds.inJustDecodeBounds = true;
+        BitmapFactory.decodeByteArray(bytes, 0, bytes.length, bounds);
+        if (bounds.outWidth <= 0 || bounds.outHeight <= 0 ||
+            bounds.outWidth > 4096 || bounds.outHeight > 4096) throw new IllegalArgumentException("Imagem inválida");
+        String mime = bounds.outMimeType;
+        if (!"image/jpeg".equals(mime) && !"image/png".equals(mime) && !"image/webp".equals(mime))
+            throw new IllegalArgumentException("Formato de capa inválido");
+        return "data:" + mime + ";base64," + Base64.encodeToString(bytes, Base64.NO_WRAP);
+    }
+    private void trimCovers(File dir) {
+        File[] items = dir.listFiles(File::isFile);
+        if (items == null || items.length <= 80) return;
+        Arrays.sort(items, (a, b) -> Long.compare(a.lastModified(), b.lastModified()));
+        for (int i = 0; i < items.length - 80; i++) items[i].delete();
+    }
+    private void deliverPublic(String id, String value) {
+        runOnUiThread(() -> {
+            if (webView != null) webView.evaluateJavascript(
+                "if(window.onVskRemoteResult) window.onVskRemoteResult(" +
+                JSONObject.quote(id) + "," + JSONObject.quote(value == null ? "" : value) + ");", null);
+        });
+    }
+
+    public class HostBridge {
+        @JavascriptInterface
+        public void fetchPublicAsset(String kind, String name, String id) {
+            if (id == null || !id.matches("[0-9]{1,12}")) return;
+            final boolean cover = "cover".equals(kind);
+            if (!(cover ? coverName(name) : ("json".equals(kind) && jsonName(name)))) {
+                deliverPublic(id, ""); return;
+            }
+            remotePool.execute(() -> {
+                String result = "";
+                try {
+                    byte[] data = getHttpsAsset(name, cover);
+                    if (cover) {
+                        result = imageData(name, data);
+                        File target = cacheFile("cover", name);
+                        try { saveAtomic(target, data); trimCovers(target.getParentFile()); } catch (Exception ignored) {}
+                    } else result = new String(data, StandardCharsets.UTF_8);
+                } catch (Exception e) {
+                    if (cover) try {
+                        result = imageData(name, readCache(cacheFile("cover", name), COVER_LIMIT));
+                    } catch (Exception ignored) {}
+                }
+                deliverPublic(id, result);
+            });
+        }
+        @JavascriptInterface
+        public String readCatalogCache(String name) {
+            if (!jsonName(name)) return "";
+            try { return new String(readCache(cacheFile("json", name), JSON_LIMIT), StandardCharsets.UTF_8); }
+            catch (Exception e) { return ""; }
+        }
+        @JavascriptInterface
+        public boolean saveCatalogCache(String name, String raw) {
+            if (!jsonName(name) || raw == null) return false;
+            try {
+                byte[] bytes = raw.getBytes(StandardCharsets.UTF_8);
+                if (bytes.length > JSON_LIMIT) return false;
+                new JSONObject(raw);
+                saveAtomic(cacheFile("json", name), bytes);
+                return true;
+            } catch (Exception e) { return false; }
+        }
+        @JavascriptInterface
+        public String readCachedCover(String name) {
+            if (!coverName(name)) return "";
+            try {
+                File target = cacheFile("cover", name);
+                return imageData(name, readCache(target, COVER_LIMIT));
+            } catch (Exception e) { return ""; }
+        }
+        @JavascriptInterface
+        public boolean saveText(String filename, String content) {
+            if (content == null || rootTreeUri == null ||
+                !("lista_atualizada.txt".equals(filename) || "catalogo_pendente.json".equals(filename) ||
+                  "cantores_pendente.json".equals(filename))) return false;
+            try {
+                DocumentFile root = DocumentFile.fromTreeUri(MainActivity.this, rootTreeUri);
+                if (root == null || !root.canWrite()) return false;
+                byte[] bytes = content.getBytes(StandardCharsets.UTF_8);
+                if (bytes.length > JSON_LIMIT) return false;
+                DocumentFile target = root.findFile(filename);
+                if (target == null) target = root.createFile(filename.endsWith(".json") ?
+                    "application/json" : "text/plain", filename);
+                if (target == null || target.isDirectory()) return false;
+                try (OutputStream os = getContentResolver().openOutputStream(target.getUri(), "wt")) {
+                    if (os == null) return false;
+                    os.write(bytes); os.flush(); return true;
+                }
+            } catch (Exception e) { return false; }
+        }
+
+        @JavascriptInterface
+        public String getDeviceKind() {
+            UiModeManager uiModeManager = (UiModeManager) getSystemService(Context.UI_MODE_SERVICE);
+            if (uiModeManager != null && uiModeManager.getCurrentModeType() == Configuration.UI_MODE_TYPE_TELEVISION) {
+                return "tv";
+            }
+            return "phone";
+        }
+
+        @JavascriptInterface
+        public void chooseFolder() { openFolderPicker(); }
+
+        @JavascriptInterface
+        public void pickNewFolder() { openFolderPicker(); }
+
+        @JavascriptInterface
+        public void refreshFolder() {
+            if (rootTreeUri == null) openFolderPicker();
+            else scanFolderAsync(false);
+        }
+
+        @JavascriptInterface
+        public void setOrientation(int mode) {
+            runOnUiThread(() -> setRequestedOrientation(mode == 1 ? ActivityInfo.SCREEN_ORIENTATION_PORTRAIT : ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE));
+        }
+
+        @JavascriptInterface
+        public void setRockDoidoActive(boolean active) { rockDoidoActive = active; }
+
+        @JavascriptInterface
+        public String readText(String uriStr) {
+            try (InputStream is = getContentResolver().openInputStream(Uri.parse(uriStr));
+                 BufferedReader br = new BufferedReader(new InputStreamReader(is, StandardCharsets.UTF_8))) {
+                StringBuilder sb = new StringBuilder();
+                String line;
+                while ((line = br.readLine()) != null) sb.append(line).append("\n");
+                return sb.toString();
+            } catch (Exception e) { return ""; }
+        }
+
+        @JavascriptInterface
+        public String readDataUrl(String uriStr) {
+            try (InputStream is = getContentResolver().openInputStream(Uri.parse(uriStr));
+                 ByteArrayOutputStream bos = new ByteArrayOutputStream()) {
+                byte[] buf = new byte[8192];
+                int n;
+                while ((n = is.read(buf)) != -1) bos.write(buf, 0, n);
+                String mime = getContentResolver().getType(Uri.parse(uriStr));
+                if (mime == null) mime = "application/octet-stream";
+                return "data:" + mime + ";base64," + Base64.encodeToString(bos.toByteArray(), Base64.NO_WRAP);
+            } catch (Exception e) { return ""; }
+        }
+
+        @JavascriptInterface
+        public boolean writeListaTxt(String content) {
+            if (rootTreeUri == null) return false;
+            try {
+                DocumentFile root = DocumentFile.fromTreeUri(MainActivity.this, rootTreeUri);
+                if (root == null) return false;
+                DocumentFile target = root.findFile("lista.txt");
+                if (target == null) target = root.createFile("text/plain", "lista.txt");
+                if (target == null) return false;
+                try (OutputStream os = getContentResolver().openOutputStream(target.getUri(), "wt")) {
+                    os.write(content.getBytes(StandardCharsets.UTF_8));
+                    os.flush();
+                    return true;
+                }
+            } catch (Exception e) { return false; }
+        }
+
+        @JavascriptInterface
+        public boolean deleteFile(String uriStr) {
+            try {
+                DocumentFile df = DocumentFile.fromSingleUri(MainActivity.this, Uri.parse(uriStr));
+                return df != null && df.delete();
+            } catch (Exception e) { return false; }
+        }
+
+        @JavascriptInterface
+        public void exitApp() {
+            runOnUiThread(() -> finishAndRemoveTask());
+        }
+    }
+}
