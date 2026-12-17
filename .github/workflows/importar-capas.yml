@@ -1,0 +1,128 @@
+
+name: Importar capas da Release
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Tag da Release"
+        required: true
+        default: "capas-iniciais"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: importar-capas
+  cancel-in-progress: false
+
+jobs:
+  importar:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Baixar repositório
+        uses: actions/checkout@v4
+
+      - name: Baixar ZIP da Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ github.event.release.tag_name || inputs.tag }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/capas-import"
+          gh release download "$TAG" \
+            --repo "$GITHUB_REPOSITORY" \
+            --pattern "Videoke_Show_GitHub_com_capas.zip" \
+            --dir "$RUNNER_TEMP/capas-import"
+
+      - name: Extrair somente as capas
+        env:
+          ZIP_FILE: ${{ runner.temp }}/capas-import/Videoke_Show_GitHub_com_capas.zip
+        run: |
+          python3 - <<'PY'
+          import os
+          import zipfile
+          from pathlib import PurePosixPath, Path
+
+          zip_path = Path(os.environ["ZIP_FILE"])
+          destino = Path("catalogo/capas")
+          destino.mkdir(parents=True, exist_ok=True)
+
+          extensoes = {".jpg", ".jpeg", ".png", ".webp", ".gif"}
+          pastas = {"capas", "covers"}
+          total = 0
+          bytes_total = 0
+
+          with zipfile.ZipFile(zip_path) as z:
+              for info in z.infolist():
+                  if info.is_dir():
+                      continue
+
+                  partes = PurePosixPath(info.filename).parts
+
+                  if ".." in partes or not partes:
+                      raise SystemExit("Caminho inseguro no ZIP.")
+
+                  indices = [
+                      i for i, p in enumerate(partes[:-1])
+                      if p.lower() in pastas
+                  ]
+
+                  if not indices:
+                      continue
+
+                  nome = PurePosixPath(partes[-1])
+                  if nome.suffix.lower() not in extensoes:
+                      continue
+
+                  if info.file_size > 20 * 1024 * 1024:
+                      raise SystemExit("Imagem acima de 20 MB.")
+
+                  bytes_total += info.file_size
+                  if bytes_total > 1024 * 1024 * 1024:
+                      raise SystemExit("Limite de 1 GB excedido.")
+
+                  relativo = Path(*partes[indices[-1] + 1:])
+                  if not relativo.parts:
+                      continue
+
+                  arquivo = destino / relativo
+                  arquivo.parent.mkdir(parents=True, exist_ok=True)
+                  conteudo = z.read(info)
+
+                  if arquivo.exists():
+                      if arquivo.read_bytes() == conteudo:
+                          continue
+                      raise SystemExit(
+                          f"Conflito de nomes: {arquivo}"
+                      )
+
+                  arquivo.write_bytes(conteudo)
+                  total += 1
+
+          if total == 0:
+              raise SystemExit(
+                  "Nenhuma imagem encontrada em pastas Capas/Covers."
+              )
+
+          print(f"SUCESSO: {total} capas importadas.")
+          PY
+
+      - name: Gerar índice de capas
+        run: python3 atualizar_capas.py
+
+      - name: Publicar imagens e índice
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          git add catalogo/capas catalogo/capas.json
+
+          if ! git diff --cached --quiet; then
+            git commit -m "Importa capas iniciais do Videoke Show"
+            git push
+          else
+            echo "Nenhuma alteração para publicar."
+          fi
