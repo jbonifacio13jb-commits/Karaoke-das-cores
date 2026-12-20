@@ -1,0 +1,5 @@
+Envie aqui o JSON fixo catalogo_pendente.json exportado pelo APK.
+O GitHub Actions importa novas músicas mantendo os códigos e o catálogo anterior,
+gera lista.txt e cantores, e remove este JSON pendente após concluir.
+Em caso de conflito, a execução falha sem alterar os códigos.
+As imagens vão em catalogo/capas/ (JPG/PNG/WebP, fora de ZIP).
