@@ -1,6 +1,17 @@
 package br.com.ursoplayer.karaoke;
 
 import android.app.Activity;
+import android.app.AlertDialog;
+import android.os.Build;
+import android.text.InputType;
+import android.widget.EditText;
+import android.security.keystore.KeyGenParameterSpec;
+import android.security.keystore.KeyProperties;
+import java.security.KeyStore;
+import javax.crypto.Cipher;
+import javax.crypto.KeyGenerator;
+import javax.crypto.SecretKey;
+import javax.crypto.spec.GCMParameterSpec;
 import android.app.UiModeManager;
 import android.content.Context;
 import android.content.Intent;
@@ -52,6 +63,14 @@ public class MainActivity extends Activity {
     private static final int COVER_LIMIT = 2 * 1024 * 1024;
     private boolean rockDoidoActive = false;
     private boolean initialLoaded = false;
+    private volatile boolean foreground = false;
+    private static final String TOKEN_KEY = "vsk-github-catalog-token";
+    private static final String GITHUB_API = "https://api.github.com/repos/jbonifacio13jb-commits/Karaoke-das-cores";
+    private static final String CATALOG_ENDPOINT = "/contents/catalogo/musicas.json";
+    private final ExecutorService publishPool = Executors.newSingleThreadExecutor();
+
+    @Override protected void onResume() { super.onResume(); foreground = true; }
+    @Override protected void onPause() { foreground = false; super.onPause(); }
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -114,6 +133,7 @@ public class MainActivity extends Activity {
     @Override
     protected void onDestroy() {
         remotePool.shutdownNow();
+        publishPool.shutdownNow();
         if (webView != null) { webView.destroy(); webView = null; }
         super.onDestroy();
     }
@@ -194,15 +214,18 @@ public class MainActivity extends Activity {
                 if (root == null || !root.exists() || !root.canRead()) throw new IllegalStateException("Unidade indisponível");
                 JSONArray arr = new JSONArray();
                 traverse(root, root.getName() != null ? root.getName() : "KARAOKE", arr, silent);
+                if (!selected.equals(rootTreeUri)) return;
                 final String json = arr.toString();
                 runOnUiThread(() -> {
                     if (webView != null) webView.evaluateJavascript("window.onNativeFolderLoaded(" + json + ", " + silent + ");", null);
                 });
             } catch (Exception e) {
                 runOnUiThread(() -> {
-                    if (webView != null) webView.evaluateJavascript("if(window.onNativeFolderLoadFailed) window.onNativeFolderLoadFailed();", null);
-                    Toast.makeText(this, "Pasta indisponível. Conecte a unidade e escolha a pasta novamente.", Toast.LENGTH_LONG).show();
-                    if (!silent) openFolderPicker();
+                    if (!silent && webView != null) webView.evaluateJavascript("if(window.onNativeFolderLoadFailed) window.onNativeFolderLoadFailed();", null);
+                    if (!silent) {
+                        Toast.makeText(this, "Pasta indisponível. Conecte a unidade e escolha a pasta novamente.", Toast.LENGTH_LONG).show();
+                        openFolderPicker();
+                    }
                 });
             } finally { scanning.set(false); }
         }, "vsk-folder-scan").start();
@@ -231,8 +254,7 @@ public class MainActivity extends Activity {
 
     @Override
     public void onBackPressed() {
-        if (rockDoidoActive) return;
-        webView.evaluateJavascript("if(typeof retornarAoCicloInicial==='function') retornarAoCicloInicial();", null);
+        if (webView != null) webView.evaluateJavascript("if(window.vskNativeBack) window.vskNativeBack();", null);
     }
 
     private static boolean jsonName(String name) {
@@ -306,10 +328,142 @@ public class MainActivity extends Activity {
         });
     }
 
+    // A credencial é opcional, guardada cifrada no Android Keystore e nunca entregue ao JavaScript.
+    private SharedPreferences tokenPrefs() { return getSharedPreferences("vsk_online_private", MODE_PRIVATE); }
+    private SecretKey tokenKey(boolean create) throws Exception {
+        if (Build.VERSION.SDK_INT < 23) throw new IllegalStateException("Android 6+ necessário");
+        KeyStore ks = KeyStore.getInstance("AndroidKeyStore"); ks.load(null);
+        if (ks.containsAlias(TOKEN_KEY)) return (SecretKey) ks.getKey(TOKEN_KEY, null);
+        if (!create) return null;
+        KeyGenerator g = KeyGenerator.getInstance(KeyProperties.KEY_ALGORITHM_AES, "AndroidKeyStore");
+        g.init(new KeyGenParameterSpec.Builder(TOKEN_KEY, KeyProperties.PURPOSE_ENCRYPT | KeyProperties.PURPOSE_DECRYPT)
+            .setBlockModes(KeyProperties.BLOCK_MODE_GCM).setEncryptionPaddings(KeyProperties.ENCRYPTION_PADDING_NONE).build());
+        return g.generateKey();
+    }
+    private void storeGitHubToken(String token) throws Exception {
+        Cipher cipher = Cipher.getInstance("AES/GCM/NoPadding");
+        cipher.init(Cipher.ENCRYPT_MODE, tokenKey(true));
+        byte[] encrypted = cipher.doFinal(token.getBytes(StandardCharsets.UTF_8));
+        tokenPrefs().edit().putString("iv", Base64.encodeToString(cipher.getIV(), Base64.NO_WRAP))
+            .putString("cipher", Base64.encodeToString(encrypted, Base64.NO_WRAP)).commit();
+    }
+    private String githubToken() {
+        try {
+            String iv = tokenPrefs().getString("iv", ""), data = tokenPrefs().getString("cipher", "");
+            SecretKey key = tokenKey(false);
+            if (iv.isEmpty() || data.isEmpty() || key == null) return "";
+            Cipher c = Cipher.getInstance("AES/GCM/NoPadding");
+            c.init(Cipher.DECRYPT_MODE, key, new GCMParameterSpec(128, Base64.decode(iv, Base64.DEFAULT)));
+            return new String(c.doFinal(Base64.decode(data, Base64.DEFAULT)), StandardCharsets.UTF_8);
+        } catch (Exception e) { return ""; }
+    }
+    private void notifyGitHubConfig() {
+        if (webView != null) webView.evaluateJavascript("if(window.onGitHubConfiguredVsk)window.onGitHubConfiguredVsk();", null);
+    }
+    private void showGitHubSettings() {
+        runOnUiThread(() -> {
+            if (Build.VERSION.SDK_INT < 23) {
+                Toast.makeText(this,"Publicação automática requer Android 6 ou superior.",Toast.LENGTH_LONG).show(); return;
+            }
+            EditText field = new EditText(this);
+            field.setSingleLine(true);
+            field.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD);
+            field.setHint("Token fine-grained do GitHub");
+            new AlertDialog.Builder(this).setTitle("Sincronização GitHub")
+                .setMessage("Opcional: somente nomes de músicas, artistas, códigos e caminhos relativos serão públicos. Nenhum vídeo será enviado. Use um token limitado a Karaoke-das-cores, Contents: Read and write. O token será guardado apenas neste aparelho.")
+                .setView(field).setNegativeButton("Cancelar", null)
+                .setNeutralButton("Desativar", (d,w) -> {
+                    tokenPrefs().edit().clear().apply(); notifyGitHubConfig();
+                })
+                .setPositiveButton("Salvar e sincronizar", (d,w) -> {
+                    String token = field.getText().toString().trim(); field.setText("");
+                    if (!token.startsWith("github_pat_")) {
+                        Toast.makeText(this,"Use um token fine-grained (github_pat_...).",Toast.LENGTH_LONG).show(); return;
+                    }
+                    try { storeGitHubToken(token); notifyGitHubConfig(); }
+                    catch (Exception e) { Toast.makeText(this,"Não foi possível guardar a credencial.",Toast.LENGTH_LONG).show(); }
+                }).show();
+        });
+    }
+    private JSONObject githubRequest(String path, String method, JSONObject body, String token) throws Exception {
+        HttpsURLConnection conn = (HttpsURLConnection) new URL(GITHUB_API + path).openConnection();
+        conn.setConnectTimeout(8000); conn.setReadTimeout(10000);
+        conn.setInstanceFollowRedirects(false); conn.setUseCaches(false);
+        conn.setRequestMethod(method);
+        conn.setRequestProperty("Authorization", "Bearer " + token);
+        conn.setRequestProperty("Accept", "application/vnd.github+json");
+        conn.setRequestProperty("X-GitHub-Api-Version", "2022-11-28");
+        conn.setRequestProperty("User-Agent", "Karaoke-das-Cores");
+        try {
+            if (body != null) {
+                byte[] data = body.toString().getBytes(StandardCharsets.UTF_8);
+                conn.setDoOutput(true);
+                conn.setRequestProperty("Content-Type", "application/json; charset=utf-8");
+                conn.setFixedLengthStreamingMode(data.length);
+                try(OutputStream os = conn.getOutputStream()) { os.write(data); }
+            }
+            int status = conn.getResponseCode();
+            if (status != 200 && status != 201) throw new IllegalStateException("HTTP " + status);
+            return new JSONObject(new String(readLimited(conn.getInputStream(), JSON_LIMIT * 2), StandardCharsets.UTF_8));
+        } finally { conn.disconnect(); }
+    }
+    private JSONObject githubSnapshot(String token) throws Exception {
+        JSONObject meta = githubRequest(CATALOG_ENDPOINT + "?ref=main","GET",null,token);
+        String sha = meta.getString("sha");
+        if (!sha.matches("[a-f0-9]{40}")) throw new IllegalArgumentException("SHA inválido");
+        if (!"base64".equals(meta.optString("encoding"))) {
+            meta = githubRequest("/git/blobs/" + sha,"GET",null,token);
+        }
+        byte[] decoded = Base64.decode(meta.getString("content"), Base64.DEFAULT);
+        if (decoded.length > JSON_LIMIT) throw new IllegalArgumentException("Catálogo grande");
+        JSONObject doc = new JSONObject(new String(decoded, StandardCharsets.UTF_8));
+        if (doc.optInt("schemaVersion") != 1 || doc.optJSONArray("songs") == null) throw new IllegalArgumentException("Catálogo inválido");
+        return new JSONObject().put("sha",sha).put("doc",doc);
+    }
+
     public class HostBridge {
+        @JavascriptInterface public void configureGitHub() { showGitHubSettings(); }
+        @JavascriptInterface public boolean hasGitHubToken() { return !githubToken().isEmpty(); }
+        @JavascriptInterface public String readBundledCatalog(String name) {
+            if (!"musicas.json".equals(name)) return "";
+            try { return new String(readLimited(getAssets().open("catalogo/" + name), JSON_LIMIT), StandardCharsets.UTF_8); }
+            catch (Exception e) { return ""; }
+        }
+        @JavascriptInterface public void refreshFolderSilent() {
+            if (foreground && rootTreeUri != null) scanFolderAsync(true);
+        }
+        @JavascriptInterface public void commitCatalog(String raw, String sha, String id) {
+            if (id == null || !id.matches("[0-9]{1,12}")) return;
+            if (sha == null || !sha.matches("[a-f0-9]{40}") || raw == null) { deliverPublic(id,""); return; }
+            publishPool.execute(() -> {
+                try {
+                    String token = githubToken();
+                    if (token.isEmpty()) throw new IllegalStateException("Sem autorização");
+                    byte[] data = raw.getBytes(StandardCharsets.UTF_8);
+                    if (data.length > JSON_LIMIT) throw new IllegalArgumentException("Catálogo grande");
+                    JSONObject doc = new JSONObject(raw);
+                    if (doc.optInt("schemaVersion") != 1 || doc.optJSONArray("songs") == null || doc.optJSONArray("artists") == null)
+                        throw new IllegalArgumentException("Catálogo inválido");
+                    JSONObject body = new JSONObject().put("message","Atualiza catálogo pelo Karaokê das Cores")
+                        .put("branch","main").put("sha",sha).put("content",Base64.encodeToString(data,Base64.NO_WRAP));
+                    githubRequest(CATALOG_ENDPOINT,"PUT",body,token);
+                    deliverPublic(id,"OK");
+                } catch (Exception e) { deliverPublic(id,""); }
+            });
+        }
         @JavascriptInterface
         public void fetchPublicAsset(String kind, String name, String id) {
             if (id == null || !id.matches("[0-9]{1,12}")) return;
+            if ("snapshot".equals(kind) && "musicas.json".equals(name)) {
+                publishPool.execute(() -> {
+                    try {
+                        String token = githubToken();
+                        if (token.isEmpty()) throw new IllegalStateException("Sem autorização");
+                        deliverPublic(id, githubSnapshot(token).toString());
+                    } catch(Exception e) { deliverPublic(id,""); }
+                });
+                return;
+            }
             final boolean cover = "cover".equals(kind);
             if (!(cover ? coverName(name) : ("json".equals(kind) && jsonName(name)))) {
                 deliverPublic(id, ""); return;

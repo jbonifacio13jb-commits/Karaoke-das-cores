@@ -40,10 +40,11 @@ for arquivo in sorted(root.rglob('*')):
     capas.append({'path': relativo.as_posix(), 'version': digest[:16]})
     if arquivo.parent != pasta_capas or arquivo.suffix.lower() not in formatos_android:
         continue
-    m = re.fullmatch(r'\d{1,6}\s*[-–—]\s*(.+)', arquivo.stem)
-    if not m:
+    # Aceita artista.jpg e prefixos com um ou mais códigos: 0012, 0013 - Artista.jpg.
+    m = re.fullmatch(r'(?:\d{1,6}(?:\s*[,;_+]\s*\d{1,6})*)\s*[-–—]\s*(.+)', arquivo.stem)
+    nome = (m.group(1) if m else arquivo.stem).strip()
+    if especial or nome.isdigit():
         continue
-    nome = m.group(1).strip()
     chave = chave_artista(nome)
     if not chave or chave in artistas:
         continue
