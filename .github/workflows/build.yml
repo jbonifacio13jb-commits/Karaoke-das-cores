@@ -3,6 +3,16 @@ name: Build APK Videoke Show
 on:
   push:
     branches: [ main, master ]
+    paths:
+      - 'index.html'
+      - 'MainActivity.java'
+      - 'AndroidManifest.xml'
+      - 'qrlista.png'
+      - 'intro.mp4'
+      - 'logo.png'
+      - 'ic_launcher.png'
+      - 'fontes/**'
+      - '.github/workflows/build.yml' 
   workflow_dispatch:
 
 jobs:
@@ -41,6 +51,9 @@ jobs:
           mkdir -p app/src/main/assets
 
           cp index.html app/src/main/assets/index.html
+          mkdir -p app/src/main/assets/catalogo
+          cp catalogo/musicas.json app/src/main/assets/catalogo/musicas.json
+          cp qrlista.png app/src/main/assets/qrlista.png
           [ -d fontes ] && cp -r fontes app/src/main/assets/ || true
           [ -f bgpadrao.jpg ] && cp bgpadrao.jpg app/src/main/assets/ || true
           [ -f logo.png ] && cp logo.png app/src/main/assets/ || true
@@ -82,8 +95,8 @@ jobs:
                   applicationId "br.com.ursoplayer.karaoke"
                   minSdk 21
                   targetSdk 34
-                  versionCode 10
-                  versionName "5.1"
+                  versionCode 11
+                  versionName "5.2"
               }
               buildTypes {
                   debug {
@@ -107,7 +120,7 @@ jobs:
               <uses-feature android:name="android.hardware.touchscreen" android:required="false" />
               <uses-feature android:name="android.software.leanback" android:required="false" />
               <application
-                  android:allowBackup="true"
+                  android:allowBackup="false"
                   android:hardwareAccelerated="true"
                   android:label="VIDEOKE SHOW"
                   android:icon="@mipmap/ic_launcher"

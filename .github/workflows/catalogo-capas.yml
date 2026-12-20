@@ -3,8 +3,10 @@ name: Atualizar índice de capas
 on:
   push:
     branches: [main]
-    paths-ignore:
-      - 'catalogo/capas.json'
+    paths:
+      - 'catalogo/capas/**'
+      - 'atualizar_capas.py'
+      - '.github/workflows/catalogo-capas.yml'
   workflow_dispatch:
 
 permissions:
