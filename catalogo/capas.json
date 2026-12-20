@@ -8052,6 +8052,10 @@
     {
       "path": "logo.png",
       "version": "34228591c511b5cc"
+    },
+    {
+      "path": "qrlista.png",
+      "version": "1b32a57f0604e347"
     }
   ],
   "artists": [
@@ -8066,6 +8070,10 @@
     {
       "name": "a-ha",
       "file": "vsk-28a6cf21ca39fd51a5ea8170f0b8d109eade2f9b0b89ddb806fde2824eba7e47.jpg"
+    },
+    {
+      "name": "ABBA",
+      "file": "vsk-78d518c4bce229a45ac0af83a1ace76b7cc4bf77cc2aebe0fa65eb9205788795.jpg"
     },
     {
       "name": "Adele",
@@ -8096,8 +8104,24 @@
       "file": "vsk-e6ef520dfe881a2e4825f3398be2e15d94f63131d94975c37feeb6ce2fc4a239.jpg"
     },
     {
+      "name": "Adriana Calcanhotto",
+      "file": "vsk-2740e217a36a07cc18c713c47bc092f64c20d0f49914ea5f44dd16bf7a947f1b.jpg"
+    },
+    {
+      "name": "Agnaldo Timóteo",
+      "file": "vsk-9fc29c83db4d540c5fc340f6385782f1eabcb8b4151babb01856dfd92b94a9d0.jpg"
+    },
+    {
+      "name": "Alanis Morissette",
+      "file": "vsk-384b4b0c99c5ab16ba9e9ca25a3014f13aa2908eddbbdacf426c3b646962794b.jpg"
+    },
+    {
       "name": "Alanzim Coreano",
       "file": "vsk-7b5acc0f2791f4ba4e74a8acc08d781eebd53870bc7e748342c085fe36e7a309.jpg"
+    },
+    {
+      "name": "Alazin Coreano",
+      "file": "vsk-188be728fe8e376d709275b3eedd3c5305d7d1dc3a89aa519e3422b54c0f80b4.jpg"
     },
     {
       "name": "Alberto Moreno",
@@ -8112,12 +8136,28 @@
       "file": "vsk-20fa64b20bad4c0cc404380d47421374f372cfc22a5777d693cd178181f7e1f6.jpg"
     },
     {
+      "name": "Alegrijes y Rebujos",
+      "file": "vsk-0872b842b26c0dbc1e970be61a1c8e9c3afc3c13853af05ad920f17b68c53db8.jpg"
+    },
+    {
       "name": "Alemão do Forró",
       "file": "vsk-f108e4e85c2b862cb020879f6562e6f388d13b95cbcfdd48eeb724c2d6ba8878.jpg"
     },
     {
       "name": "Alexandre Pires",
       "file": "vsk-b9cc2a816f0a5de8e13f5e596162cbeb375188c8a0bbd4d6177bd86b91112350.jpg"
+    },
+    {
+      "name": "Alicia Keys",
+      "file": "vsk-adf367263fa2c20223441494c3964e91084a1081d097a9056b514fca4953e34d.jpg"
+    },
+    {
+      "name": "All Saints",
+      "file": "vsk-455fe44213f1f1e878c8fb48d0e916b5129d916a39513465463198b6b4979caa.jpg"
+    },
+    {
+      "name": "Allan Rodrigo",
+      "file": "vsk-af55b5910da0129cf0620f3b106240cb58a42edc5b689d0cfc91b5390b326241.jpg"
     },
     {
       "name": "Allanzinho",
@@ -8132,6 +8172,10 @@
       "file": "vsk-85d0c47d1666dc861162b1ecb4ab327d1360d7be26b8e26285ea7d43063f7647.jpg"
     },
     {
+      "name": "Alok",
+      "file": "vsk-5b6775b66ce549e976c4ee3b73b117d36549cb4894d674620abccc175e614581.jpg"
+    },
+    {
       "name": "Altemar Dutra",
       "file": "vsk-712e740e35de2d6a4537fabed06a8f12e0606154e6141d4d2abb8f9558652846.jpg"
     },
@@ -8142,6 +8186,22 @@
     {
       "name": "Amado Edilson",
       "file": "vsk-e50d6e557ba37cc65fd5c6b801ae32665e6d53c39045eb298837688ebe5c5544.jpg"
+    },
+    {
+      "name": "Amelinha",
+      "file": "vsk-3c728dfa7d4184632bf999a5839e5d17bbc0ae5be70fffb1514d61d42436ef62.jpg"
+    },
+    {
+      "name": "Amy Winehouse",
+      "file": "vsk-51bcabe952f92236f01418e6cad61ff0f673cbba829952db866de1d23122a761.jpg"
+    },
+    {
+      "name": "Ana Carolina",
+      "file": "vsk-51b339cde79055ad32f162a57501685595cb9561882c79fc045ce8829e6c3990.jpg"
+    },
+    {
+      "name": "Ana Castela",
+      "file": "vsk-39959e2c4f750abc16643b3c5aecfdf8eee282d32d6e55160259a736e3d079f4.jpg"
     },
     {
       "name": "Ana Vilela",
@@ -8160,6 +8220,10 @@
       "file": "vsk-b91ac2141f3742b0a9727b3865db3de0a5ce1fc711c0104b4d106eb71363a03e.jpg"
     },
     {
+      "name": "Antony Guedes",
+      "file": "vsk-04625a2267fe1bf94ee3dbde10845ebfc66384b560c22a791bad35a7f313ebda.jpg"
+    },
+    {
       "name": "AraKetu",
       "file": "vsk-e71d071003bbca71f75f8c5c6a4f34b0a6ac1d7b6f4bfc71484c331e6a0a1f61.jpg"
     },
@@ -8168,8 +8232,24 @@
       "file": "vsk-eb759d79fc48e608b3a122c03fb6ef4d22ce3fda7c285b22d37374506e4f9c7b.jpg"
     },
     {
+      "name": "Aretha Franklin",
+      "file": "vsk-3faf6c12e6d11657789b3fc9a103ad9044f38fd0590f3758748aa76a03a1b1ee.jpg"
+    },
+    {
+      "name": "Ariana Grande",
+      "file": "vsk-d5c659d300c93bc280bedc00f76effebad02fb9dc9af600dd66286ff7d8937af.jpg"
+    },
+    {
+      "name": "Arlindo Cruz",
+      "file": "vsk-3b03ceb4f1d13af1090cecb4e3290f910edc6636385a43e6178567dc873a67c8.jpg"
+    },
+    {
       "name": "Armandinho",
       "file": "vsk-87b97f21d7cd52f7aee9d92797ab01b88da3a8b919a4b5c32cf05047d3c3d674.jpg"
+    },
+    {
+      "name": "Aroldinho do Recife",
+      "file": "vsk-01072e37e6a875865e8721b93b0ac2af1392b81350391ae75a8bbad20c5f86f3.jpg"
     },
     {
       "name": "Arrocha Natanzinho Maríl",
@@ -8188,8 +8268,20 @@
       "file": "vsk-8e3d54b5ea25f69b435acd87f56cc336b72e484cf731db8af586418c3f30b45f.jpg"
     },
     {
+      "name": "Asas Livres",
+      "file": "vsk-4721490d8a3eac6c230e7928296056d783fa16e5bd773919f37bbaa2045ce0d8.jpg"
+    },
+    {
+      "name": "Ashanti",
+      "file": "vsk-2379f2d659152644a98d56a57591ab40b8e4ee5f0f339fd629f6b439fb2c1d2b.jpg"
+    },
+    {
       "name": "Audioslave",
       "file": "vsk-357bc6206ff3500c6e08872e4c03039c899c0f85aa858d155f684d3298fc1932.jpg"
+    },
+    {
+      "name": "Avicii",
+      "file": "vsk-458422ed9e816a9caacdfe46222fa1a57bcb54b9e80a7428677d865e07927622.jpg"
     },
     {
       "name": "Aviões do Forró",
@@ -8198,6 +8290,22 @@
     {
       "name": "Avril Lavigne",
       "file": "vsk-4f80b8c1cf49eb2ff8808b4ae790cdc837f505c36d7a14a80ce5627bb2286b68.jpg"
+    },
+    {
+      "name": "Axé Bahia",
+      "file": "vsk-cfd84d90436e07ad60ca592d576748b0e1e22084dc65a925687cad016e9a3bb0.jpg"
+    },
+    {
+      "name": "Axé Blond",
+      "file": "vsk-3bf67e09f68bc614e7ad7c22772468738437598701591fa42aa98b8308b4f043.jpg"
+    },
+    {
+      "name": "Babado Novo",
+      "file": "vsk-797d1c312b7941dfd9385db94596651f88391ea1b6c6cc494530dffb17d2708c.jpg"
+    },
+    {
+      "name": "Backstreet Boys",
+      "file": "vsk-a311af5ebf3c19c80ae2ad8f67a1899d413bf8236d0446dce730e59b2d0d5d95.jpg"
     },
     {
       "name": "Banda 007",
@@ -8214,6 +8322,10 @@
     {
       "name": "Banda Ar 15",
       "file": "vsk-c1a6565964cacbdc828bc574d829fee5b60d45fe7c8920394fd3c464fb022f62.jpg"
+    },
+    {
+      "name": "Banda ARK",
+      "file": "vsk-662dcc2c776de6c4795fcc6cdd8fd57fd69467504a61f340dda2bcbf7b4c7bac.jpg"
     },
     {
       "name": "Banda Aveloz",
@@ -8240,8 +8352,20 @@
       "file": "vsk-35147d9b9b0092a0699f0b45b68a9408ad88af25aedf598c3c1e5e233b43c84e.jpg"
     },
     {
+      "name": "Banda Beijo",
+      "file": "vsk-d193b9ac81e73f0172e3c6e78739b8c7be24d467dc04c9fb464890f51f8db08c.jpg"
+    },
+    {
+      "name": "Banda Braga Show",
+      "file": "vsk-9965b68036582500b36605b4a1b688dd8d83492edf08f8127296836250c0ad9a.jpg"
+    },
+    {
       "name": "Banda Brasil",
       "file": "vsk-13e8e9d9406feaaef1fdf2eca5b50d124c5348b1dae6fe0fed97f60ac68f5ecb.jpg"
+    },
+    {
+      "name": "Banda Caferana",
+      "file": "vsk-d3b4217c82a8f70c4fcd8b77d5f1c27233d6427f471fbc795fee62ef328450cd.jpg"
     },
     {
       "name": "Banda Calypso",
@@ -8250,6 +8374,14 @@
     {
       "name": "Banda Cheiro",
       "file": "vsk-9c2043338475de98c5efec96550c248fbb6de40f0769984fbad11b153249b427.jpg"
+    },
+    {
+      "name": "Banda Cheiro de Amor",
+      "file": "vsk-63db14c28ed40da956a157e1797710b3961dd441b41c99d2225166395135ecf1.jpg"
+    },
+    {
+      "name": "Banda Conexão",
+      "file": "vsk-5fd8d43ffbc23aa8d8ba8ebabe594bf3ea2ad477a555f3221474e1339e53ddcd.jpg"
     },
     {
       "name": "Banda Conexãocom",
@@ -8264,6 +8396,10 @@
       "file": "vsk-4361231c8283b025af2f60036360a5dd507c735ac4888428c513a750aa69e553.jpg"
     },
     {
+      "name": "Banda Fruto da Terra",
+      "file": "vsk-f05f1439a45f48709adfa836b2cf12c3876d2517a2e981cbaf64b7c528b554e0.jpg"
+    },
+    {
       "name": "Banda Fruto Sensual",
       "file": "vsk-5d452c611cae7e51a59f90e28f6176088f420d1b84af0272c51398a0c67c8ef0.jpg"
     },
@@ -8272,8 +8408,16 @@
       "file": "vsk-1ef8d144b0bd7807f0353477a6ae951a1a49af1d17c2d25200bf75308e102703.jpg"
     },
     {
+      "name": "Banda Hitcher",
+      "file": "vsk-b8029ba9cc7b8218ae18e33152ac085c49325a2ba4d8075a6c7f1540def3fe57.jpg"
+    },
+    {
       "name": "Banda Karisma",
       "file": "vsk-1a74c39db48f3b0612eea0fde9e09522c00e4449923c745240f626e0033a6e52.jpg"
+    },
+    {
+      "name": "Banda Kpricho",
+      "file": "vsk-69454fac98c412098c1ed6785847d82ae35faf12a6fd8a48728455b75ce849ad.jpg"
     },
     {
       "name": "Banda Los Bregas",
@@ -8284,6 +8428,18 @@
       "file": "vsk-743ab2840612eca8fa48b47828a25bb0a4ba0671a8d0146c0cf7e6bdcf798e34.jpg"
     },
     {
+      "name": "Banda M_Synck",
+      "file": "vsk-0b13e7b74193e104bb98c2d4db4c99bc68656a0437a733e9ba22675395b9a8d4.jpg"
+    },
+    {
+      "name": "Banda M Trio",
+      "file": "vsk-26510014e644842e826eea1252d6e14ba73aef4157136427ea4fe94e6a8d3ac6.jpg"
+    },
+    {
+      "name": "Banda Magníficos",
+      "file": "vsk-143f860d0c7fa73d7f10eec97da4b5177d4aa215ae2e072873c202b8b77bd2c1.jpg"
+    },
+    {
       "name": "Banda Mais Biss",
       "file": "vsk-699425440a057baf4f7e4c749a16198793823b8cd8ad2785f2e64849fd69e7e3.jpg"
     },
@@ -8292,8 +8448,24 @@
       "file": "vsk-d5481bda44ba94d6f218475340eec69221c09b6d4ff83cd1e9031d054b6354a1.jpg"
     },
     {
+      "name": "Banda Mega PaiD'egua",
+      "file": "vsk-2e21115d8ab87d18a6fae3cdf7033152d3a22934b3d27138dc5e7fbe8584776b.jpg"
+    },
+    {
       "name": "Banda Mega Pop Show",
       "file": "vsk-f3510da6f94ff73cf3bb51af8ac2aa8845e744bc2268f70fb19a5376a7ec1c32.jpg"
+    },
+    {
+      "name": "Banda Mel",
+      "file": "vsk-9de2e53cf421d4f5226bb5e4515cd47b27e7d8b65214fc940a5eddefc283e996.jpg"
+    },
+    {
+      "name": "Banda o Beijo Dela",
+      "file": "vsk-ec41f08231998d56dfedd0f49e98ca5c96460ec25da253639e69ea3b7ddd953c.jpg"
+    },
+    {
+      "name": "Banda Origem",
+      "file": "vsk-fb9fcff928e7c2269a287711a4762843b1e23c0a951523614a451ab60d419082.jpg"
     },
     {
       "name": "Banda os Brothers",
@@ -8312,6 +8484,10 @@
       "file": "vsk-ba9bdb4c6eaaa5a9813c49b4bc41f6c51cb4d20851969f6b27a50257c38589b6.jpg"
     },
     {
+      "name": "Banda Pintus",
+      "file": "vsk-2566466713ce5f2ad584e498b264495d57454b6b312e6bf2fbfa2a6e72ec6103.jpg"
+    },
+    {
       "name": "Banda Quero Mais",
       "file": "vsk-2f596711e7093271e0f8dac608596c9b5f6313a4db94d376bd3ed44e81b3af96.jpg"
     },
@@ -8328,8 +8504,16 @@
       "file": "vsk-8fdd96ddec067ebc3a7c46f435e55600f4768c6ff2ac2423042eb729ae347e95.jpg"
     },
     {
+      "name": "Banda Reflexu's",
+      "file": "vsk-c1f7e7a75f716ffaafe515553d1fd3dfe9dc5eaaeac419800e2e751c34eadfce.jpg"
+    },
+    {
       "name": "Banda Ritche",
       "file": "vsk-56854ae0bf1e3099281f5ed3eb78148ea43dfe81afd9d9e8dff766f91c15909d.jpg"
+    },
+    {
+      "name": "Banda Ritcher",
+      "file": "vsk-b8029ba9cc7b8218ae18e33152ac085c49325a2ba4d8075a6c7f1540def3fe57.jpg"
     },
     {
       "name": "Banda Sayonara",
@@ -8344,12 +8528,20 @@
       "file": "vsk-c34aa5fdc2fba873796936634970a6b3cc15429c8ce501038e9f9b7d8dafdcb0.jpg"
     },
     {
+      "name": "Banda Vennus",
+      "file": "vsk-e1f5f604caef2e452cdcc92f510aed5aeebd49ed3a9b4dc2d9cf5a5912672b06.jpg"
+    },
+    {
       "name": "Banda Wlad",
       "file": "vsk-02c5ac28c421166b5f636dbd094c6c381071905dc1542c9e60914fc32eea0fd9.jpg"
     },
     {
       "name": "Banda Xeiro Verde",
       "file": "vsk-36eb9c8220ce8b56fdfc871fc1afbfa4e4a9609abc2d6e8d3c5c31815f814088.jpg"
+    },
+    {
+      "name": "Barões da Pisadinha",
+      "file": "vsk-2701ecdb2ccb9663b2b532c2d29ff04823c30160ea6e881f4dbe5f11044e5365.jpg"
     },
     {
       "name": "Bartô Galeno",
@@ -8372,16 +8564,52 @@
       "file": "vsk-c350404d23bb23d752fe0bf9085ca8388c35daa5a369611c1faa0f521367dcf0.jpg"
     },
     {
+      "name": "Belo",
+      "file": "vsk-6cb0c4ec4187b54f9933cee9d2ba254763835a0ab7b19b4ca4258cab4ce9deb4.jpg"
+    },
+    {
+      "name": "Benito Di Paula",
+      "file": "vsk-3ffa029b4d89f112e4d58b209e7ee85df821c9fe29d82b40bea1248ab99c7128.jpg"
+    },
+    {
       "name": "Beth Carvalho",
       "file": "vsk-dccbcd3c9f9cc7c44a5e20e0788cc88622764b5f6c0444db4df0055e34ebffc0.jpg"
+    },
+    {
+      "name": "Beto Barbosa",
+      "file": "vsk-a253a541d02049084ecb7504b2a5c620def5ca6d2a950f95c5030c230273f6bd.jpg"
+    },
+    {
+      "name": "Beto Guilherme",
+      "file": "vsk-6a48035635e5cc47104ca9a1e0215dcdff7dcf99fa0893af72df6a655104564f.jpg"
     },
     {
       "name": "Beto Maia",
       "file": "vsk-98afad41a3639c40e0cea80d6ea56e952b2a125647c88f1a38fee822945549fd.jpg"
     },
     {
+      "name": "Beyoncé",
+      "file": "vsk-3f5a673914d590aecd93e7ce63b8762aa7d48fe5a8967bcb9f253583108f8834.jpg"
+    },
+    {
+      "name": "Bianca",
+      "file": "vsk-accb15a3040b20458735a9d7992fcbe0605a5bcaa29520fba9927625360705fd.jpg"
+    },
+    {
+      "name": "Biel do Furduncinho",
+      "file": "vsk-5bda983db0bf363d254a69cf90a6642420ab33d8c14ee6564eb475046dc48bb8.jpg"
+    },
+    {
       "name": "Biguinho Sensação",
       "file": "vsk-892df99d59546c7f5852304d84407f8e9d3be5d29e4dfe1973ddcc2c39cba7c6.jpg"
+    },
+    {
+      "name": "Bill Withers",
+      "file": "vsk-20044ee701ef669671e2e4a8780608bd4aed0cef81198e589077a2d9b038dc4d.jpg"
+    },
+    {
+      "name": "blink-182",
+      "file": "vsk-716d20a7c85a54f7239a3dbc1cf2bfdeee9f9a1753045678641a4e7a6a945af3.jpg"
     },
     {
       "name": "Bloco Junino",
@@ -8392,8 +8620,20 @@
       "file": "vsk-f7ea435b250f0cd3eb51f15068bfb1b138ad83b145f8433396000896d9719122.jpg"
     },
     {
+      "name": "Blondie",
+      "file": "vsk-6722a868e8f05480f296301b47c7905c4d90b1de7addd46ab04ba6d4d00d8d1e.jpg"
+    },
+    {
+      "name": "Bob Marley",
+      "file": "vsk-a6fcf2e5e5135e9855382c88f6048676993c752803b82a6cc4341d7fa5cbcbff.jpg"
+    },
+    {
       "name": "Bobby de Carlo",
       "file": "vsk-8292415e7f976ebeabcf91ea380a991d3beabf05fa7bca8516e87714a0c098ff.jpg"
+    },
+    {
+      "name": "Bom Gosto",
+      "file": "vsk-ffc80fa959bb121fede66c9aaff89d1cc63438fd5342d944605d4b90308bd507.jpg"
     },
     {
       "name": "Bom Gosto Alcione",
@@ -8412,6 +8652,34 @@
       "file": "vsk-8d4f422239188887d76886cc4788466394c3622531adb54b747b17bc63ea06bb.jpg"
     },
     {
+      "name": "Boyce Avenue",
+      "file": "vsk-502bdef3752bd3de09a46bf87216fefd15e155b9afc939033080394264ec618c.jpg"
+    },
+    {
+      "name": "Boyz II Men",
+      "file": "vsk-164312f65adbf350881c9ff24f9178d693ac4bd03425727f5ee4af8067a28d7a.jpg"
+    },
+    {
+      "name": "Bradley Cooper",
+      "file": "vsk-0040092bc412c1124a1a30a057dcd83a971ea8c67e7edfb887a2ea9d61b6f0cd.jpg"
+    },
+    {
+      "name": "Bragaboys",
+      "file": "vsk-4d39fd27a4f931ad18b5ab9bd3302cc637d80bae6796d72d2dae98bdaccf35db.jpg"
+    },
+    {
+      "name": "Brendon Urie",
+      "file": "vsk-732cecc82089bacc624807af8ef24c472a8e46132591d94aea8047ed43be4c03.jpg"
+    },
+    {
+      "name": "Breno e Caio Cesar",
+      "file": "vsk-cab71df6028fa25507dff418cb4eb7e8e2e0ad2e035c082b89d7d44cb236648d.jpg"
+    },
+    {
+      "name": "Breno Major",
+      "file": "vsk-37c89cad1db1d34866c5c643308295b68bf0a2c6f072012172ad0120e8dc1ac8.jpg"
+    },
+    {
       "name": "Brilho De Facas",
       "file": "vsk-168ed013d2a254b49cca74eb8acf4ad0cd63113964c7c488973f9b2001d527d0.jpg"
     },
@@ -8422,6 +8690,10 @@
     {
       "name": "Bruce Waldo",
       "file": "vsk-94dae8ee3da0959d1f499502668b7231cd6648a0e931c37dc382f53d7896ec31.jpg"
+    },
+    {
+      "name": "Bruno e Barretto",
+      "file": "vsk-dd8fcdc79a3d75770da4819b87d362e07250004bcce75b52aeb9905105159908.jpg"
     },
     {
       "name": "Bruno e Marrone",
@@ -8444,6 +8716,10 @@
       "file": "vsk-07d79707c7f720e4e3f25a67ff3b2350fd8c944e86edfb85f0d3745ca6ceae70.jpg"
     },
     {
+      "name": "Caio Lucas",
+      "file": "vsk-ea3dce3216d8ce7af88389b4f20360f4a0c7e17535b722c557e51f5b51477aa8.jpg"
+    },
+    {
       "name": "Caixa Postal",
       "file": "vsk-da9616d1e70ee4f5f69c84122f3a250cb7e92054c9005160ae0d41927e1bb812.jpg"
     },
@@ -8456,12 +8732,24 @@
       "file": "vsk-97f9a509a72d2b62bd0af7438e1aa6a4bf747debaa262e277f9c73dc9f67d0f2.jpg"
     },
     {
+      "name": "Camila Loures",
+      "file": "vsk-57f25f164fdf71fffabdc7b99b161c1e99db33048f25a12edc00409e19d02970.jpg"
+    },
+    {
       "name": "Canários do Reino",
       "file": "vsk-37025d570665cb235f75d05a4e8a8296a535668e71181c96903145f749ff3867.jpg"
     },
     {
       "name": "Capital do sol",
       "file": "vsk-888169247b16007daed7d4eabd8c6d62591e4650930a75a9d368dcae18728438.jpg"
+    },
+    {
+      "name": "Capital Inicial",
+      "file": "vsk-040584742673c2fc35df1b41a4f396fe6f78b5a68f6bca6339c9a5dfef9f0e91.jpg"
+    },
+    {
+      "name": "Cardi B",
+      "file": "vsk-3753f812b4261d068124c91d7ab7e232a5545ffdcb55446131cc201f87fedba2.jpg"
     },
     {
       "name": "Carla Maues",
@@ -8472,8 +8760,20 @@
       "file": "vsk-6ec73152eb8ee73ccf7e23b6dfd992a82c283be04ffa0defdacd95935dd36ffd.jpg"
     },
     {
+      "name": "Carlos e Christian",
+      "file": "vsk-9f2d8e2d202c890b56b4258b352c9a9dc8736b069638e935dce612c74bbd0377.jpg"
+    },
+    {
+      "name": "Carlos Gonzaga",
+      "file": "vsk-627f4bd1877ae61acf46ce8428727fab1ecd25d0508e1b82394e7f08cc8c786c.jpg"
+    },
+    {
       "name": "Carlos Moura",
       "file": "vsk-b71f0f455dcff891d578a15f9d5c1cd25baeaefdd3dbc22acb1f9e5f2ffc1435.jpg"
+    },
+    {
+      "name": "Carol Lyne",
+      "file": "vsk-eca50c261214fdaaea77d0376e482ba0d75f4c37da8539fb27dd8b9dd547d9b5.jpg"
     },
     {
       "name": "Carpinteiro",
@@ -8484,12 +8784,32 @@
       "file": "vsk-5b72b3138692c7fb308a76241d3b63debf44c156816f30f1f397b91c64582a79.jpg"
     },
     {
+      "name": "Cássia Eller",
+      "file": "vsk-6626f8cf9f180527b074ecd19f9cc94d7747dada3c308a6b45b5c34d2c96d80e.jpg"
+    },
+    {
       "name": "Cavaleiros do Forró",
       "file": "vsk-553505df51a759199300fe864b37535691e4ec3dd1f8a3b65c9806c903384157.jpg"
     },
     {
+      "name": "Cavalo de Pau",
+      "file": "vsk-4fce8e63103f4590db7713dabf904332bbdbe2e3cdf9f1c387c1a83a1655d3c2.jpg"
+    },
+    {
       "name": "Cazuza",
       "file": "vsk-2e7adc6b5e8ad842d4c183687fd82f97d965bc29b97c4cf38a4d384900921a31.jpg"
+    },
+    {
+      "name": "CeeLo Green",
+      "file": "vsk-250a2d43372eb252fbda5a698fd762c7b25eb5795833cafe803e5d6f252a0fd4.jpg"
+    },
+    {
+      "name": "Céline Dion",
+      "file": "vsk-2e06964f037df3ff3eba671d42a7691ce40e0c806d1c8f20697fbcfe363ff5c9.jpg"
+    },
+    {
+      "name": "César Menotti e Fabiano",
+      "file": "vsk-b788982d1ed27c21d2d0f9846e1ef9212ddd8c15ebb6644a7e95641554eb526e.jpg"
     },
     {
       "name": "César Sampaio",
@@ -8508,12 +8828,24 @@
       "file": "vsk-f6ceff7cdc6d4c605a8e03ded676aa4cf23ae53af214e11848cf12778cc2c346.jpg"
     },
     {
+      "name": "Chicabana",
+      "file": "vsk-1f4936f21982f8924bc5cc58085d8d12a6a10afe8243d7f6a69d6aac3fda950a.jpg"
+    },
+    {
       "name": "Chicabana e Pássaro Noturno e vers",
       "file": "vsk-67c9519ae475acbcb1bf8438d085e57bccf26f07ae2c23c75251869a43288231.jpg"
     },
     {
+      "name": "Chiclete com Banana",
+      "file": "vsk-298f810d9fa249a60252932ef96f74234864f7055cdb7345394a3aa866eaa68f.jpg"
+    },
+    {
       "name": "Chiclete com Banana e Voa e Voa",
       "file": "vsk-5b538859083e4e6525ce041597d421b26e770e466ab5865b5026c715e00b1eaf.jpg"
+    },
+    {
+      "name": "Chico Roque",
+      "file": "vsk-e0b70b958df04e7aafd496d928f45be6c8c8e8f50dbeef4b7031b5779a8ea8eb.jpg"
     },
     {
       "name": "Chimarruts",
@@ -8524,8 +8856,16 @@
       "file": "vsk-c97a63e17cb6d1087ed220ae5e63d708cd3ca07e92277222b75e5971f5db4cf0.jpg"
     },
     {
+      "name": "Chris Brown",
+      "file": "vsk-bddddafadf50357faaa1ea94e856c76ca82f0bf7cb7489b762d6f0824775e9f7.jpg"
+    },
+    {
       "name": "Chris Cornell",
       "file": "vsk-9bf857fc4e6321a04c71559962a53aa052cadc6f619d5a364c0f041a137fec1d.jpg"
+    },
+    {
+      "name": "Chris DeBurgh",
+      "file": "vsk-e71621a4bfb03195e519bc53d1f72750a656cb3310cbfa3685103340c47bf940.jpg"
     },
     {
       "name": "Christina Aguilera",
@@ -8536,12 +8876,48 @@
       "file": "vsk-b8392674597d44aedbfbdcbc71f711415ce8f8a0d5710477deb491d111efbb5f.jpg"
     },
     {
+      "name": "Chyco Salles",
+      "file": "vsk-d80b3e8ff9f45f7cd021351614180d7aa3fd489dbb646abf6730e43473f8bec0.jpg"
+    },
+    {
       "name": "Cicero Rossi",
       "file": "vsk-1cda7496d467d67f329fad0a13aeb532605acff69bd2d4ddc4a98be3ca2d92d1.jpg"
     },
     {
+      "name": "Cidade Negra",
+      "file": "vsk-de1d9cb5739d89de81eb7cf8b25174685776a889fbfb89e47b24c6a3115bf48e.jpg"
+    },
+    {
+      "name": "Cidinho e Doca",
+      "file": "vsk-4bc0ffa3c1a6783dd99bb15acef38d3ab2cec38659836499af96d125aa38875b.jpg"
+    },
+    {
+      "name": "Claudia Leitte",
+      "file": "vsk-ceb0eedda979f558b15d4c2561fff1bcac9ae66d576c0e3225109209bb8f40d1.jpg"
+    },
+    {
+      "name": "Claudinho e Buchecha",
+      "file": "vsk-d04a000ceac0764e0279934b88b65d64f49b179d590b2d59b77ad4cef62ebfa5.jpg"
+    },
+    {
       "name": "Clave de Azes",
       "file": "vsk-89fe5931482bae8761f8de11103b69daad3dd5089f4c053e2924587f479e6e67.jpg"
+    },
+    {
+      "name": "Clayton e Romário",
+      "file": "vsk-fc9ebd61bf37682d8320a0707b155e35b1af0314a59cd9a08184f0b19129c54b.jpg"
+    },
+    {
+      "name": "Cleber e Cauan",
+      "file": "vsk-5f2c2cc51c1688ab6e10da9d392149c6f011bc7d467098bb79fe170f5a3b557f.jpg"
+    },
+    {
+      "name": "Colbie Caillat",
+      "file": "vsk-c85081d625cb42ef8dbaa9c82c381fa30553f8771e394410c53c6f85772bf214.jpg"
+    },
+    {
+      "name": "Colo de Deus",
+      "file": "vsk-8725246f09e59fbb7d20af1c03440b48cfeac2bd182e1b11faae0eb44bc86927.jpg"
     },
     {
       "name": "Companhia do Calypso",
@@ -8560,12 +8936,28 @@
       "file": "vsk-3bcdce31626e593c2de6dc1e171ef3fa903872b64b6997769923a2ccccaf9f4a.jpg"
     },
     {
+      "name": "Conrado e Aleksandro",
+      "file": "vsk-bfb1cdfd4733205dc4fbdcb0f94c96070dc80c6857eb439dff152bf71f101818.jpg"
+    },
+    {
+      "name": "Corinne Bailey Rae",
+      "file": "vsk-6bb8b4f55cf68457518d8c512be24d183d032073a78a09ef659a6000fa43df2a.jpg"
+    },
+    {
       "name": "Counting Crows",
       "file": "vsk-417261072a86a12aa1e5bc95b8c937cfee375d9e6a835b1d8703a2de11c7bc6f.jpg"
     },
     {
+      "name": "CountryBeat",
+      "file": "vsk-dad7fa1e6ae73d84a0cde71fe9cd632c2aac401f0412344193e5ec31221eb8c8.jpg"
+    },
+    {
       "name": "Crazy Town",
       "file": "vsk-f1c7d445b73a8d68acc4aecd9fd2c0d1d46474db21c6dacd05dd02054244cb51.jpg"
+    },
+    {
+      "name": "Criolo",
+      "file": "vsk-178365966af116ab2907f3fc0263e76c830a1ed2ae00da3d3e2d17189de4a9ed.jpg"
     },
     {
       "name": "Cristal Que",
@@ -8580,12 +8972,64 @@
       "file": "vsk-1725c1ac96f6b4b743b6797f858289c02cabfdd599510b5bd520b9e9be11a037.jpg"
     },
     {
+      "name": "Culture Club",
+      "file": "vsk-90891ef87252a8c2d0d70b38333183a3295c42dbdf65cef2ea98f4285c79bc8d.jpg"
+    },
+    {
+      "name": "Cúmplices de Um Resgate",
+      "file": "vsk-26d37952113ba43e06fa84c28239f4521794a6ce07074abedd80357374d29898.jpg"
+    },
+    {
+      "name": "D'Black",
+      "file": "vsk-78808d2f9d4d8792930257e7c0069fd9944ec2ba107caa40478eca147793734b.jpg"
+    },
+    {
+      "name": "Dadá Boladão",
+      "file": "vsk-126df977b6a7fa9d40a2540f175b964ceae2d5d1199f5e97b303487393488adb.jpg"
+    },
+    {
+      "name": "Daft Punk",
+      "file": "vsk-2c315fd692a2d1b47fb4d9746425b9e6c98bbda9cbd07e1762529ff2608a2b99.jpg"
+    },
+    {
       "name": "Daniel",
       "file": "vsk-529a9bca3ca6648fa18e093c661888ce23ed007270b645f11f652a596e18d24c.jpg"
     },
     {
+      "name": "Daniel Caesar",
+      "file": "vsk-d5069d5891c9bebc1f50531722717d91b89121bc2c129c8e9a1125cfa824cd78.jpg"
+    },
+    {
+      "name": "Danilo e Davi",
+      "file": "vsk-7ff883baf5e27c4d2fdb0b499a04297b23d733cfb7ce3b73cb56c272e2b8dab8.jpg"
+    },
+    {
       "name": "Darren Hayes",
       "file": "vsk-5e8b5fe0ce00c8f97ef3155116e5b451dc1d4dbdeb38a03c7a5f8eea2d8b6160.jpg"
+    },
+    {
+      "name": "Davi Kneip",
+      "file": "vsk-bc8e4ab1d5a504d6a684531f115bbc42af028481b6d29a0f5de31319318becc4.jpg"
+    },
+    {
+      "name": "Delacruz",
+      "file": "vsk-a2f4b8de94ccd2784d69bc56a21e80092dbe8861081df7a8a8decbd4155a7a98.jpg"
+    },
+    {
+      "name": "Demétrius",
+      "file": "vsk-cedf8b8b0516a9b4aad146e925ef8d1f62c160d8ff9307b923631287c82e80c3.jpg"
+    },
+    {
+      "name": "Demi Lovato",
+      "file": "vsk-4c896f9edc0256c0161439229fe67c14234c3f6b1686e19960c0d7bed975fc60.jpg"
+    },
+    {
+      "name": "Dennis",
+      "file": "vsk-5536f007abce437b92b90f42b4a77fa5d05ece8429eae6e50e926362402797ec.jpg"
+    },
+    {
+      "name": "Depeche Mode",
+      "file": "vsk-36d54ae3f45ed7e2b485219191a62a2ade13ae5d668a944688a24115363be2fc.jpg"
     },
     {
       "name": "Desafio Xanddy H",
@@ -8616,6 +9060,10 @@
       "file": "vsk-4c026a6b59e1d0fe3b1c4b24f9a806eaf498379c4212f9c88f4817bf6c6a7cc2.jpg"
     },
     {
+      "name": "Diego e Victor Hugo",
+      "file": "vsk-ec11219c1589fdda01ac3559df04f3a769cc71104ddbcf5d56da2165b411de23.jpg"
+    },
+    {
       "name": "Diego Gimenez",
       "file": "vsk-80816867b39fe4a2cb04b3b43119d78dccbde160026a5b18db5890dbf1ea3c5d.jpg"
     },
@@ -8632,12 +9080,44 @@
       "file": "vsk-7c7f1e29e85d79ef8af5a65d71c91e1c9496f3fedb75456b1afeafc1e6f4f3ca.jpg"
     },
     {
+      "name": "Dionne Warwick",
+      "file": "vsk-169a32f84e2147b1eb36916a37adb791deaf0328ad969f7dbeca188110b85533.jpg"
+    },
+    {
       "name": "Ditão",
       "file": "vsk-6530b62b7d0d82127b5ad1d0e38492a9355996009e00becea735fc0656441e84.jpg"
     },
     {
+      "name": "DJ Chris no Beat",
+      "file": "vsk-b4d09de7ab284024dc09d27eb011dd9a1536f31447280e26f41f4702adf2d47d.jpg"
+    },
+    {
+      "name": "DJ Igor",
+      "file": "vsk-db88b8c75df4f0994fc0c223a457e49c3f8eb2bd790c0ac31c077e68de17912b.jpg"
+    },
+    {
+      "name": "DJ Lucas Beat",
+      "file": "vsk-91901eb8a40fbf6bc18ac647a9a0c6ca26381e4e33510a228e0bccb4c2a4372e.jpg"
+    },
+    {
       "name": "Dj Maluquinho",
       "file": "vsk-4e9865a61ed15d8fb22cf1bbea0ea2973644e215d8b30977a0be73d46314ae2c.jpg"
+    },
+    {
+      "name": "DJ Nene",
+      "file": "vsk-85ed4ee225b5a8fa5a18963435972c202fce4117d003c15fa8d627885ec4417b.jpg"
+    },
+    {
+      "name": "Djavan",
+      "file": "vsk-a1c43e5a17ac51e16347f2e65e22ea1b182ad7e1f1750bcd5c7d68917d971461.jpg"
+    },
+    {
+      "name": "Dom Vittor e Gustavo",
+      "file": "vsk-7cfb32fd062259031c186ca2b33c82c4a335d57f586d76ed32eef9445901f0dc.jpg"
+    },
+    {
+      "name": "Dominguinhos",
+      "file": "vsk-290c40a9950ffe6749eb2f56ab6bf6308437e5173e8404c05c40da6037012458.jpg"
     },
     {
       "name": "Dona Onete",
@@ -8648,8 +9128,48 @@
       "file": "vsk-7304e543bc56d524ca9c58611dffe7d28a56aa6f3954c4f7216afb99f095a3ae.jpg"
     },
     {
+      "name": "Dori Edson",
+      "file": "vsk-1ce8c23c9660c33e66473894f7fb55ab9eb43528b863db8fa0e024504a4b3aa5.jpg"
+    },
+    {
+      "name": "Dread Mar-I",
+      "file": "vsk-4f30a7ff0119b190c188f63cf3ade6da11e630e87135262d272847dbaae76799.jpg"
+    },
+    {
+      "name": "Duffy",
+      "file": "vsk-c1dd9acd2be560283c6b246c3215f6f63e0fa8b4075caa1838bad4a28a7fbf1a.jpg"
+    },
+    {
+      "name": "Duran Duran",
+      "file": "vsk-4130f1a3c44494a8c8eedd0051d7f794f8c44f3ebcf1bd53dbe647fcaf27cb1b.jpg"
+    },
+    {
       "name": "É O Tchan",
       "file": "vsk-88eedc5eea28aa7c78454ace27b760837c41e4fc5034aafc0f8b70c9c1e00327.jpg"
+    },
+    {
+      "name": "Eagles",
+      "file": "vsk-07ccafb718e6b7102be6e2b42be79a896629b390d3c72ef9a23762d746594df2.jpg"
+    },
+    {
+      "name": "Eagles of Death Metal",
+      "file": "vsk-eae3cfee368f86148720f5ad10a9b7bb9667cf99bb0a9d671404080115afc71b.jpg"
+    },
+    {
+      "name": "Ed Sheeran",
+      "file": "vsk-687322480fa1f88e5c1aaa56a59d0105af1b93167d93af1ffbbb17ed827590c7.jpg"
+    },
+    {
+      "name": "Ed Wilson",
+      "file": "vsk-fcda04509832a52a12b476d100a47351484c3688ca874c2a0e2dc115c22ac02d.jpg"
+    },
+    {
+      "name": "Eddie Gorme",
+      "file": "vsk-100d7e88b31d0b86bffb4c28b1df3db345fc0c515367bd4be0e6c4790a2e668b.jpg"
+    },
+    {
+      "name": "Edi Rock",
+      "file": "vsk-ee9521c1ba64061ab36083e7574d5c022592292ab2f3d0a2aa5285454f13ab96.jpg"
     },
     {
       "name": "Edi Rocky e Seu Jorge",
@@ -8662,6 +9182,14 @@
     {
       "name": "Edilson Moreno",
       "file": "vsk-dd4f5268f786e964d84a36a7a938851c5d23f94e3eef0b23576c11c4f3c8a212.jpg"
+    },
+    {
+      "name": "Edson e Hudson",
+      "file": "vsk-d41b0c5be80452b9faf125726ee98b948579b3ab75ec7098a9e581a691605cfa.jpg"
+    },
+    {
+      "name": "Edu Ribeiro",
+      "file": "vsk-786348bbba37fd57bbd3439ca21841baed02ff0ac9b0078b4b751c9450752db0.jpg"
     },
     {
       "name": "Edu Ribeiro e Natiruts",
@@ -8680,12 +9208,24 @@
       "file": "vsk-6df7af9d3fd158b8ca200cd9ffc208c5e481a85f252c258e1df794d5d3d99160.jpg"
     },
     {
+      "name": "El Canto del Loco",
+      "file": "vsk-ece1fcd73337b090a1e03802682e454edce7ccaf9d7cd8410112edf65e8a99cd.jpg"
+    },
+    {
       "name": "Elétrico",
       "file": "vsk-ef2087d08b56c4d762d5164cc53a05eb9b3027c7426919a506fcba150a07cbb3.jpg"
     },
     {
+      "name": "Eliana de Lima",
+      "file": "vsk-b267fdb9609ef74cdda5acc146a4c72c58e95a811483a01c2e92bcdc226d8759.jpg"
+    },
+    {
       "name": "Eliana de Lima Luis Carlos",
       "file": "vsk-ec3846f12b0558bf2464c78264e14586dcf45e00e7472e09375f9f4a93008e0b.jpg"
+    },
+    {
+      "name": "Elias Monkbel",
+      "file": "vsk-c515f65af220dc9aa1ea197d7af4029599f6a3c9bc531493f36bbfef8cd03e3d.jpg"
     },
     {
       "name": "Elino Julião",
@@ -8700,12 +9240,48 @@
       "file": "vsk-c4159cb82340db5730b01de7207718f031e87ffb4003e16ad8aa1a6928b020cd.jpg"
     },
     {
+      "name": "Emanuel Teclas",
+      "file": "vsk-8a24be4b06f8e724aae5bd257c673c8c4120eb5653530b4ce69cc99f3da9351a.jpg"
+    },
+    {
+      "name": "Eminem",
+      "file": "vsk-4c2c642eb99bf76d0295e8c6af5ef2995d05e863bca77ecccab22022bd462bd2.jpg"
+    },
+    {
+      "name": "Engenheiros do Hawaii",
+      "file": "vsk-4ce2260626f67f06fd5e094dd943c54b62d0155e6af4ea062ff3212ff5d0d433.jpg"
+    },
+    {
+      "name": "Enrique Iglesias",
+      "file": "vsk-77a379466986d2bfde897328904359b39d99d7f6466e97574cf2352f10b6c77b.jpg"
+    },
+    {
+      "name": "Enzo Rabelo",
+      "file": "vsk-ed070c6a5361457bcca2c9c3318cd7d5b3ab2f930d070466ceee4ccd834750ab.jpg"
+    },
+    {
+      "name": "ERA",
+      "file": "vsk-7dfa68fde6bdccfe7d1fdf386f3e22259a10c6c125fb1b27b5b04b66ce6b179d.jpg"
+    },
+    {
       "name": "Erasmo Carlos",
       "file": "vsk-7447bfb8fd1e5c2bef08165b0c728351f4534004c4f79bb520104270d969cc32.jpg"
     },
     {
+      "name": "Eric Land",
+      "file": "vsk-bcb978a5f23ed1ff831bebf9c935f10d56011d452a475655eecf171a1bce07f0.jpg"
+    },
+    {
       "name": "Eric Land E Natanzinh",
       "file": "vsk-aae4c38ac1698784b4028bf35354ff63a2bdb3586a410319a646a04f54b8e653.jpg"
+    },
+    {
+      "name": "Erikka",
+      "file": "vsk-94f098160b82872606a59ebaa7e2c945dc313ecbeb79f116ed8ca8b03aeef29c.jpg"
+    },
+    {
+      "name": "Etta James",
+      "file": "vsk-6298136a1a7430b69d916ac11180c758a52032118058d346cefb4576efa081e4.jpg"
     },
     {
       "name": "Europe",
@@ -8720,12 +9296,20 @@
       "file": "vsk-03c2122ba2715144ab7250163e4defd03674f41271106b4759548d371f98933c.jpg"
     },
     {
+      "name": "Evita",
+      "file": "vsk-49962ff51ebd4fc36ce3f385927391348f1931d9c8125cd0e74f0cc61299a57c.jpg"
+    },
+    {
       "name": "Exaltasamba",
       "file": "vsk-a8c5151d01d8ab534e1e41303beb54e56e51e6a9fd5c727f12e39c1fc9287c27.jpg"
     },
     {
       "name": "Fábio Jr",
       "file": "vsk-d6fef112c70c2b377cb7e568b51545ccc262c158b4c5e240e0a831b9b7b5a433.jpg"
+    },
+    {
+      "name": "Fafá de Belém",
+      "file": "vsk-f964441c57dd8d68a50f4f175baba15d3e5575d2f0c709d0aad16884531fe626.jpg"
     },
     {
       "name": "Fagner",
@@ -8736,8 +9320,44 @@
       "file": "vsk-254bee1330d4051dd516a00f781fce5b166ad7c928d16e894b56d935916f2997.jpg"
     },
     {
+      "name": "Fat Family",
+      "file": "vsk-a79646a42f023a4b2bf03dab0126a479b900014f59b25ef8e53edeecfbdd7dc8.jpg"
+    },
+    {
+      "name": "Felipe Amorim",
+      "file": "vsk-c758d49472080a85b2ac0e62f22dcbcbed5b8f3b07261f5385851924b30063ce.jpg"
+    },
+    {
+      "name": "Felipe Araújo",
+      "file": "vsk-d309dfddc71a8d1aaa0f191320d4655c9603c4e0a5cf7f6800077111aed4d219.jpg"
+    },
+    {
+      "name": "Felipe Original",
+      "file": "vsk-1400d5cf6743d804f00d257da1668b05d24696384f684778f7236fd2ddc5c556.jpg"
+    },
+    {
       "name": "Fernan",
       "file": "vsk-9533f18f01b0149253c77933dd445318f8425e84d065b11e90b7e330dbab04be.jpg"
+    },
+    {
+      "name": "Fernando e Sorocaba",
+      "file": "vsk-cb7f3e46ac6519d8b27f0af0af782161de09447b0dcb8432327f6ce366bd2b1d.jpg"
+    },
+    {
+      "name": "Fernando Mendes",
+      "file": "vsk-8826173b491d38711810a30d8bf8cd49a94e8935e014fd70d695d428c5902c75.jpg"
+    },
+    {
+      "name": "Fernando Zor",
+      "file": "vsk-3fd1eeeac138ed4fdff06ef81b6f8db9bdc513f9cd71b9b84291a5f0ef32582a.jpg"
+    },
+    {
+      "name": "Ferrugem",
+      "file": "vsk-b60e59b35ea2c65a714da130e0577d26a75bf40016998d43caeda9dbf4804253.jpg"
+    },
+    {
+      "name": "Fiduma e Jeca",
+      "file": "vsk-1f0cce68b54b314a32b04101ca0e31acd838639a4ad281e251a07ac300470140.jpg"
     },
     {
       "name": "Fim De Semana",
@@ -8746,6 +9366,10 @@
     {
       "name": "Fissuras de u",
       "file": "vsk-7a4db3ee7492d282c6b6044aee389fb523836ebe31d3ef4d80146f52ee571624.jpg"
+    },
+    {
+      "name": "Five for Fighting",
+      "file": "vsk-7b3895acc5ec45109b7de7fb045f5926482fa3f6b0105a7fd26193ad557248dd.jpg"
     },
     {
       "name": "Flávio José",
@@ -8768,6 +9392,18 @@
       "file": "vsk-31bd5c164936dc308283cb20255e45bb8234f136182a0c43fef0eef1ca4633d3.jpg"
     },
     {
+      "name": "Frankito Lopes",
+      "file": "vsk-2596b066c2b4aff6d585485c66a1da5eb616ab94f5bab3a44156f12aa07eab5f.jpg"
+    },
+    {
+      "name": "Fred e Fabrício",
+      "file": "vsk-20d6a07d4c030b49e90f3c91ef9152cb52568efcc350d27aebf310ca64e261fe.jpg"
+    },
+    {
+      "name": "Fred e Gustavo",
+      "file": "vsk-a872a741068cd4d5782372a4fac83ca1223c1ae0adfa1eaa6b9c02695abb4371.jpg"
+    },
+    {
       "name": "Fruta Quente",
       "file": "vsk-2561eb1b3cf3eeef5ddc5427c27c68a0e391babde8dc5af1d8bc630aee762cd3.jpg"
     },
@@ -8776,8 +9412,28 @@
       "file": "vsk-980b729af6493ac297e4a8e15de3c2c2a9f4b3f7705e7372c572f327dcad6277.jpg"
     },
     {
+      "name": "GAAB",
+      "file": "vsk-cdd9bc05b102e5b2f72e8683b373594051119c27fc4fa1cf488deaa5a6e1cedf.jpg"
+    },
+    {
+      "name": "Gabb MC",
+      "file": "vsk-3c0df16ab4ba67d0aa719b9b674abbf2fd93a7f8cc90d4ae0259a527339f4a53.jpg"
+    },
+    {
+      "name": "Gabby Moura",
+      "file": "vsk-f591b9d887c6079cccb1dd2e8fe4ef81b14d652622d8686a692c268f52c5a551.jpg"
+    },
+    {
+      "name": "Gabi Amarantos",
+      "file": "vsk-ee41938668cecbaa10061d49e7454a6a980cc72b14ac97e73adf581df64fd419.jpg"
+    },
+    {
       "name": "Gabriel Diniz",
       "file": "vsk-52bfb566c84d8b870e1095237a3e79d5b1c14db83f5034b96a0984d06bd699b4.jpg"
+    },
+    {
+      "name": "Gabriel Gava",
+      "file": "vsk-2ad3d9c61c240044c805df3590902ef939e68120bb6af19c6135b03d3b75efbc.jpg"
     },
     {
       "name": "Gabriel o Pensador",
@@ -8788,20 +9444,56 @@
       "file": "vsk-2dabb2699e7cc35917a34318aaabd0528157efd1735550616ffd705bcc4f7d3d.jpg"
     },
     {
+      "name": "Gasparzinho",
+      "file": "vsk-6644f8309161f301ec7b7f6ce9c71a7bba12573acfb943cd74b420fb5b7d82eb.jpg"
+    },
+    {
       "name": "Gatinha Manhosa",
       "file": "vsk-93ff3bd36bafeeece28f8e182664089aed297b9f53eb6d769d248f748cc4122a.jpg"
+    },
+    {
+      "name": "George Benson",
+      "file": "vsk-01ce9566a0e66ba9099e081f4e53ecb6c6d7cc5fa51af30ebb199ed4c42fa876.jpg"
+    },
+    {
+      "name": "George Henrique e Rodrigo",
+      "file": "vsk-4eb6759b7af858ad9569b96bf0fbc8cc6674f23f032ca8d39fb1a3081c030087.jpg"
+    },
+    {
+      "name": "George Michael",
+      "file": "vsk-632e7aa353958adc728252cc3489aeb1bd112909264a82e5d3d55dcf5e98826d.jpg"
     },
     {
       "name": "Geraldo Azevedo",
       "file": "vsk-e46713bc0592be23313d2197c878b202ad466658dd071edd1f6a368e29a7f26c.jpg"
     },
     {
+      "name": "Gerônimo",
+      "file": "vsk-605d7b0501b968b3d397a29d930a283e37788d2980eec16e0d359c7511ad5865.jpg"
+    },
+    {
       "name": "Gerson Thirrê",
       "file": "vsk-f0ceab88e7661327dfb0d59fe57a55dd87f67f9adb4ec963c44d336f84e4685c.jpg"
     },
     {
+      "name": "Gian e Giovani",
+      "file": "vsk-728c914c70ee836f1ebb60adf47619396de8736212d1b2bafd0d18d9ba33e5a9.jpg"
+    },
+    {
+      "name": "Gilberto e Gilmar",
+      "file": "vsk-14f73cefcc1cadcc2d8cc09d46f5c0cbbe59e7aebca6f9970a52485d504bea75.jpg"
+    },
+    {
+      "name": "Gilberto Gil",
+      "file": "vsk-c432a06ea68cc6f46af19826cb5fb9e0a276d913a5d0aa4f3be667787fab8336.jpg"
+    },
+    {
       "name": "Gilberto Lemos",
       "file": "vsk-1e88c0d5eefe5d634117507ba5d922cc18cb981af0d8673bf4242ab460cf3c73.jpg"
+    },
+    {
+      "name": "Gildean Marques",
+      "file": "vsk-f5087cda9586d3b10c6e6d80eaeb407a9ebc57f7abe0bd5de192fb5a6ee721fb.jpg"
     },
     {
       "name": "Gilsons",
@@ -8814,6 +9506,14 @@
     {
       "name": "Gloria Groove",
       "file": "vsk-a33065c7c7a06f20cc7631b83c5f9306a1404a76037b76dfdcbd6f1c77620d4f.jpg"
+    },
+    {
+      "name": "Gnarls Barkley",
+      "file": "vsk-b1d46e7fba24b393c2cc7b78fe4fe50403fec1897f628e7318133e877ba9b263.jpg"
+    },
+    {
+      "name": "Goiano e Paranaense",
+      "file": "vsk-509291d3cb1cbd4f8f1eb8a181412022ee33d20787212d2c76cc736ec3250010.jpg"
     },
     {
       "name": "Golden Boys",
@@ -8844,32 +9544,100 @@
       "file": "vsk-64c59d010eae99a46d4a5616a6414c42eb49fb323fb3e846ce4f3fb4cbf8cf61.jpg"
     },
     {
+      "name": "Grupo Malícia",
+      "file": "vsk-60d00619d80a6f63017e0aa2a722072b278aff8b4b2e2ab95f72ab42a5f04789.jpg"
+    },
+    {
       "name": "Grupo Menos é Mais",
       "file": "vsk-ccd2b98dd24f2e18ab303f8fb552b1b6a42d3e16b9f7b0906dc5a306ae94db68.jpg"
+    },
+    {
+      "name": "Grupo Nascente",
+      "file": "vsk-940dcb4b5b03ac8ae73609c3fd84c7e3fb397ce79e21b307d1cfbfbacff427f0.jpg"
     },
     {
       "name": "Grupo Opção 3",
       "file": "vsk-3c0461bac59ecebd5ce5f8d7d6ea9112a8ba75d5d7ca809449fb68feb6012af0.jpg"
     },
     {
+      "name": "Grupo Pirraça",
+      "file": "vsk-12bf9fb4140af0eec0dd3815c38af8d7d830206fc0d3a57f76d933be8c865ee6.jpg"
+    },
+    {
+      "name": "Grupo Raça",
+      "file": "vsk-c2f51ebe6a2b41186e4f92657659c6f73475e767175cc744ad238f3d72b23263.jpg"
+    },
+    {
+      "name": "Grupo Revelação",
+      "file": "vsk-fb0e18d860eb811454e0229d3399ed910349188a3fed4677c6d89b52ace92bc3.jpg"
+    },
+    {
       "name": "Grupo Sensação",
       "file": "vsk-8ce9aa5b2e8b6b7fa89ab1c740707e053ffea0f43b8f687275f4be81cc4d1334.jpg"
+    },
+    {
+      "name": "Guegué Medeiros",
+      "file": "vsk-ffcc939e1a539d15f3bebf32004429d0760508361c8b87f178165f71b1f2f05d.jpg"
     },
     {
       "name": "Guilherme Arantes",
       "file": "vsk-c01361dedc1168a1a8c1a01440cb2dde96bec5cde53c426b816ac6826d4c42c0.jpg"
     },
     {
+      "name": "Guilherme e Benuto",
+      "file": "vsk-2fe7c8b76f19b65d31455989366eebe9cbc9c26bbbe2fd01e8d817c7f9b51ca0.jpg"
+    },
+    {
+      "name": "Guilherme e Santiago",
+      "file": "vsk-ba58dfb3d494a887bfd1a1468ea9ef1ce86c290f90e008a47761dd659dac0b52.jpg"
+    },
+    {
+      "name": "Guns N' Roses",
+      "file": "vsk-fe8f9471ed2a21b21eb509f0a68abe4de36aebb909bbdc03a66af11de56847b6.jpg"
+    },
+    {
+      "name": "Gustavo Mioto",
+      "file": "vsk-f0464c3bd1458fcf90d128b0e4a9fd81df7e65642cf8621ac257ebb23c54ab7c.jpg"
+    },
+    {
       "name": "Gusttavo Lima",
       "file": "vsk-f79af2c4c544f923b9d8785d1f743f512cf05960b2284ebea7e2222aed9a5340.jpg"
+    },
+    {
+      "name": "Guy Sebastian",
+      "file": "vsk-a6510b189e292b9dfd109b9f3713fd76087dfc1589567df89b664a8097a3aa04.jpg"
+    },
+    {
+      "name": "H.E.R.",
+      "file": "vsk-9b7352d8bb54e18e8a645eef0e7683b51e59c550711e773dc9685dbd2f5418fb.jpg"
+    },
+    {
+      "name": "Harmonia do Samba",
+      "file": "vsk-406c34b491c886240ff3b6814bdf696372f0bcf8adfe4694ffbfe95c84401890.jpg"
+    },
+    {
+      "name": "Haroldo Reis",
+      "file": "vsk-efefbf2dfa1eb0367578b52f14ba3325dd2ab05731f12c4451c85ffc2ae019d1.jpg"
     },
     {
       "name": "Haroldo Reis e Tom Cleber",
       "file": "vsk-a537d1463482f38dc46b4f3ae6a47542a6dc6c14660b108b7ff50cad7d6e87a9.jpg"
     },
     {
+      "name": "Harrison Lemos",
+      "file": "vsk-f2633e98084cedbd429bb4c46be2d23facaca202bd715d0d5ba9b6c5e7c32670.jpg"
+    },
+    {
       "name": "Harrison Lemos e Banda Pintus",
       "file": "vsk-641564c98ab6de20816d96f0bb7df43c4faf8a81a83dbedd97d371315be67702.jpg"
+    },
+    {
+      "name": "Heitor e Henrique",
+      "file": "vsk-9a35f4dccf8e0a0472dc15bf3f6c28c8a1160dd862a65d41d79234d225e6e5b5.jpg"
+    },
+    {
+      "name": "Henrique e Diego",
+      "file": "vsk-ae145623208b16d63bff41d0e6f02a22841a7e3afa8db633aafdc9cf27f9009c.jpg"
     },
     {
       "name": "Henrique e Juliano",
@@ -8880,12 +9648,52 @@
       "file": "vsk-a37917bc03a0b2c7c8a22ba34303ae4a018b32c55b01b44aab8f5014e9590b59.jpg"
     },
     {
+      "name": "Hugo e Guilherme",
+      "file": "vsk-85444790340426d89f27152a5cd9488f317366450b4ef0f42cb4449dd93928f3.jpg"
+    },
+    {
+      "name": "Hugo e Tiago",
+      "file": "vsk-45933e2609da57084c3daa479072af7d95090edb35c426029053933b06e3ec45.jpg"
+    },
+    {
+      "name": "Hugo Henrique",
+      "file": "vsk-a857f60840a09b4181e075467f6711c12192606e67a2277b4a441715fdcfbf04.jpg"
+    },
+    {
+      "name": "Humberto e Ronaldo",
+      "file": "vsk-ce5aa3b4962305fb100ddc92f73af5b2cb9015d7ca5dff59f93eb41af6e91290.jpg"
+    },
+    {
+      "name": "Iguinho e Lulinha",
+      "file": "vsk-83f43ea45e9511cd17e0e69b788b7b1c93872e92e7405e8bca5d4b277b3cc8ee.jpg"
+    },
+    {
+      "name": "Imaginasamba",
+      "file": "vsk-731064aba3cc6430df447c5cd92923c8e2827af55013dc7d742c35219a0b5079.jpg"
+    },
+    {
       "name": "Imaginasamba Ludmilla",
       "file": "vsk-23947aefd42338a53bc5117c0adc18cbce94101f682c0a5806c3f05458fe07e4.jpg"
     },
     {
+      "name": "Imagine Dragons",
+      "file": "vsk-7ecbdc47a41b5bf1ea8962e10880ef8accdf75cd49b38cb6b146c7b2a73eb814.jpg"
+    },
+    {
+      "name": "Ina Wroldsen",
+      "file": "vsk-16f4c46aef6a18fa072265a9b99e0e4b5cd85867806c0c6cbb25aa9781b9e82e.jpg"
+    },
+    {
       "name": "Ina Wroldsen e Alok",
       "file": "vsk-8f837fbef9406841b987c167e483d9273c715b48067231412811508b9c8a2911.jpg"
+    },
+    {
+      "name": "Israel e Rodolffo",
+      "file": "vsk-55d17d563c91a14e309ecc4a47e2d52c2a82edc8a5316820691f3669f3142721.jpg"
+    },
+    {
+      "name": "Israel Novaes",
+      "file": "vsk-c11b8ce585f9ed683be9cdbe05bfab9ddd43862e6ea62a24fee308a643c521df.jpg"
     },
     {
       "name": "Ivaldo Lima",
@@ -8904,6 +9712,26 @@
       "file": "vsk-48cdc3170b0fdaacdf06c73596c5ca6fb12e9937e2a94761402a6a166482b822.jpg"
     },
     {
+      "name": "Ivo Mozart",
+      "file": "vsk-cf0977c8d2f4bea4b3dc94c49e3418043193e5e4ca586d7c2b767c931b5c99d6.jpg"
+    },
+    {
+      "name": "IZA",
+      "file": "vsk-58c6cc4a0f3ebd67c3ae8e43aa3b764072a3df958fa8f3b4d86ad96a6f81e61d.jpg"
+    },
+    {
+      "name": "Jads e Jadson",
+      "file": "vsk-36b3ff1ca5153306035bc4863d2b2d679ddb80344274d9fa7128934c86191496.jpg"
+    },
+    {
+      "name": "James Bay",
+      "file": "vsk-a8c1c20022a193ec243b6c6162222b97d150091d0fe982e792b37901e8217e8b.jpg"
+    },
+    {
+      "name": "James Blunt",
+      "file": "vsk-e485de5705945e8dc11894cd87b4239bbb5368127e2746eb87bad0d1512cf4a9.jpg"
+    },
+    {
       "name": "Jammil",
       "file": "vsk-b445d7d6695ef1f6214e1341c283276366a2038d48a1240f6d61212c8bd261bc.jpg"
     },
@@ -8912,36 +9740,100 @@
       "file": "vsk-b173a042a82fc9c0c715a92563852ff9568fac6176e814a8a0a569b879a6664a.jpg"
     },
     {
+      "name": "Janaynna Targino",
+      "file": "vsk-ebddd12dd8990afbbddef3bafdc637f3c3c6119f1e87dc5abd4494a32db63474.jpg"
+    },
+    {
+      "name": "Jason Mraz",
+      "file": "vsk-a03a23fc8c22a2c721837fafb12a469f5d8f3b4d584e82ff5aca1f2bb2a473b9.jpg"
+    },
+    {
       "name": "Jason Mraz feat Colbie Caillat",
       "file": "vsk-20c79c5512d5c7e2b1c9c4da717d715f702a6384b55d17bfbf99e3f0563ec6e3.jpg"
+    },
+    {
+      "name": "Jay-Z",
+      "file": "vsk-1ccd63c1bd73b2357a630364aacdd15872c47f205f7af01df8c00df8927b4e97.jpg"
     },
     {
       "name": "Jayro Vaqueiro",
       "file": "vsk-0060f40e227f100e0e2f850dd9c18adf9118337b868c82d20565ee700f3933b4.jpg"
     },
     {
+      "name": "Jean Reis",
+      "file": "vsk-f1fb7a5057afe6c440d6eb1fe76abcc8cc442e54fae594ffc434a5c6f8b6b019.jpg"
+    },
+    {
+      "name": "Jeff Costa",
+      "file": "vsk-21996977df20ddc8a8bc044e2aa90692257a40002e11be3cbd968b95b0cb0ea1.jpg"
+    },
+    {
+      "name": "Jefferson Moraes",
+      "file": "vsk-d3f7a599d59fbd07e87bdf0b699b5c85defd7e5e43a8f451f75231df85f3cf1a.jpg"
+    },
+    {
       "name": "Jerry Adriani",
       "file": "vsk-dcb2b46aaae1a69fea049530c5d169f9556e5352b9081099a317cf901224555a.jpg"
+    },
+    {
+      "name": "Jessé",
+      "file": "vsk-75d510a4d9e854cc4693338249d0e6983caf370a6c4e678c49a5e1b055ac421f.jpg"
     },
     {
       "name": "Jhon Massay",
       "file": "vsk-cef7ed3f84ff48a35c30f7cc875b739ebecdeedbcf1d99c831df046e793bc3f7.jpg"
     },
     {
+      "name": "Jim Diamond",
+      "file": "vsk-a942b3ee634c04574468cf07842e21efc2ca67a4c079dcf926156fa3da48af16.jpg"
+    },
+    {
       "name": "João Bosco",
       "file": "vsk-aa8c26134bc3cf6d64b37384aba6fc2b462a1f178ae09d86cb607bc1689244c1.jpg"
+    },
+    {
+      "name": "João Bosco e Vinícius",
+      "file": "vsk-5773c512e83339c59246bed038cb2f4ca18b63ae840144acd08eb0d43ebb6b42.jpg"
     },
     {
       "name": "João do Morro",
       "file": "vsk-284cab7a26d4af7a013a2c75adc925e31dc397c3e8c662b551c016671f6a141b.jpg"
     },
     {
+      "name": "João Lucas e Marcelo",
+      "file": "vsk-c0653204ad2386fdab201f421c2709e5144ff6ade4376b5cddf414dc0100a2c7.jpg"
+    },
+    {
+      "name": "João Mineiro e Marciano",
+      "file": "vsk-74af2d5934db3c0662d8862904cf5556da88ec81d53a0c2a1f6454e79805a8b8.jpg"
+    },
+    {
+      "name": "João Neto e Frederico",
+      "file": "vsk-8662c1534a72256df37f2fd62d1e5e83983d9838b915994eeb8aa5ce35cf925a.jpg"
+    },
+    {
+      "name": "João Nogueira",
+      "file": "vsk-2335ccdc07207780333a1c9c1dbc8278b5a1847ec562ff8c6c6127738af99173.jpg"
+    },
+    {
       "name": "João Paulo e Danie",
       "file": "vsk-bfacdf2fd5b8c81c3df13a5453bb26357a83628f98c23b15be222d1fa2717227.jpg"
     },
     {
+      "name": "João Paulo e Daniel",
+      "file": "vsk-4b70c2d05bb3752de0a8f07a42d5516c1450d3ae91c3ef508d32e650b4c4732a.jpg"
+    },
+    {
       "name": "João Viola",
       "file": "vsk-8b814ddd1feedf018347768e44872bdb096f0b955306cf049823b78bcf9564a2.jpg"
+    },
+    {
+      "name": "Joelma",
+      "file": "vsk-6a744c3861e06263bf129e9576b3e6ca47c156587aaa01e62938dbe00f7c5df3.jpg"
+    },
+    {
+      "name": "John Legend",
+      "file": "vsk-41c0538b923fa36f412aec52a0ea8b8c971103cbf93e5d69d42ebfe8f3a2d821.jpg"
     },
     {
       "name": "Jomasan",
@@ -8950,6 +9842,10 @@
     {
       "name": "Jonathan Costa",
       "file": "vsk-302a2ee26c0f4654e4ab73a37532f4079c17ba8e6d46948f0d6ad8c00773d485.jpg"
+    },
+    {
+      "name": "Jordin Sparks",
+      "file": "vsk-f6c4e9deab6d2aea8b5d80f53e082bd9a2bb284e90baa0562c275c370418f55c.jpg"
     },
     {
       "name": "Jorge Aragão",
@@ -8980,12 +9876,36 @@
       "file": "vsk-3a518b555ec1c3a688ec6f5d34666a3cf0a70dc8184fa0421f2ec5cd8daf509e.jpg"
     },
     {
+      "name": "José Rico e Milionário",
+      "file": "vsk-5b9a571bd4507f44006dcd230dd889ac99ca94767ad75dba093d9ce456bf421e.jpg"
+    },
+    {
       "name": "José Roberto",
       "file": "vsk-41ea3c72113b291f8971b2d50eea05b23eeb27c1403995d207471e2c31af6e9f.jpg"
     },
     {
+      "name": "Joss Stone",
+      "file": "vsk-230873c548ef70d404dc55a10edeb4cfd899e9e2467aeda381f0fb10e60e6154.jpg"
+    },
+    {
       "name": "Jota Quest",
       "file": "vsk-98953f40aec608863a72ef8c5842d0236bd92b84eec9160cbfe714286ae36c8c.jpg"
+    },
+    {
+      "name": "Jottapê",
+      "file": "vsk-af05581e4c8905be470308cf5b5bbfa9884280b66aaafa0c8993547fd18b35ed.jpg"
+    },
+    {
+      "name": "Jovem Dionisio",
+      "file": "vsk-4e1395aee41391052306c0058a77740fcd68ff414d41edb5cca339b368d382f2.jpg"
+    },
+    {
+      "name": "Juca Medalha",
+      "file": "vsk-25d5c5893356298d8d7aef7fc785dafe342570d5f8b6a7a17ebec847c5c90661.jpg"
+    },
+    {
+      "name": "Júlio Nascimento",
+      "file": "vsk-b39ebce32fdff188b6fccc54497cb1978757853df1eebdc85effe30deae1afd4.jpg"
     },
     {
       "name": "Junior e Neto",
@@ -9000,6 +9920,18 @@
       "file": "vsk-c8228b22235cf5e8c8fc542a6911c79ad74f0c5a573398ed348098364ccaed5d.jpg"
     },
     {
+      "name": "Justin Bieber",
+      "file": "vsk-092224b30a5edc311d09ebce917d7165464340e083313d62aa0c2a2975a9924a.jpg"
+    },
+    {
+      "name": "Justin Timberlake",
+      "file": "vsk-5c1f5c8339e2af81c1aa50d18ba596a278740fc231531070a7744d051ff2856b.jpg"
+    },
+    {
+      "name": "Kali Uchis",
+      "file": "vsk-d76eea5908a12251553b58f3094ea4ea7c9e751c6fb6d1929ab096acaf5e5565.jpg"
+    },
+    {
       "name": "Kaoma",
       "file": "vsk-d19a4c6303793e58c7e4abad10866a11a03b86f2b88be5de64ea3f35a9c5ffcb.jpg"
     },
@@ -9012,12 +9944,56 @@
       "file": "vsk-3502ee0766492a8907931e9d5749ac59c013d70f5b074b03b15dd98a59502fdb.jpg"
     },
     {
+      "name": "Katy Perry",
+      "file": "vsk-93dae2da790d2ef865df59bf0ca882df3c5570ee12ce6bd73d6d3f827fc62f74.jpg"
+    },
+    {
+      "name": "Kehlani",
+      "file": "vsk-665f0e9462e843187d4ae840174f3b2f0d1f93df364cab06f26b32132a6eced2.jpg"
+    },
+    {
+      "name": "Kelly Clarkson",
+      "file": "vsk-d2d95d528875f5a8235adf122b6361e28ce1434762fb4275f3b060d04542bf50.jpg"
+    },
+    {
+      "name": "Kelly Key",
+      "file": "vsk-cc7fb8fcd56ef08c2f968105f12881d19631dd40b62c5d2277998ac434855de5.jpg"
+    },
+    {
+      "name": "Kendrick Lamar",
+      "file": "vsk-f605b72cf7040851f1e2426b5f4f24fbf49e9c70dc8905000c9eb7e09cd359fc.jpg"
+    },
+    {
+      "name": "Kenny Rogers",
+      "file": "vsk-5168b86c679d2c0cc5307b888589df6935d6e99d3594df224eaa629f8975fb01.jpg"
+    },
+    {
+      "name": "Kevin O Chris",
+      "file": "vsk-d6c0933c1590301cbf5cf984c5397649ae1312b549d71479c020d7ddbce4f0c5.jpg"
+    },
+    {
       "name": "Keyla Lima Nelsinho Rodrigues",
       "file": "vsk-840bdcb3df93a73f82d1d2ecf38ea289145a1955aac43b6ec0771540b292a1b6.jpg"
     },
     {
+      "name": "Keyshia Cole",
+      "file": "vsk-f8b8257e2625c2c48caa981bf24cf618c91f5e7c2fea33de6c1d2e4ef2cc5459.jpg"
+    },
+    {
+      "name": "Kid Abelha",
+      "file": "vsk-b67f7a6cc1508c42e197dac9d3a11bab2e81c036864ec8b8216d76433325d3ac.jpg"
+    },
+    {
+      "name": "Kid e Kenner",
+      "file": "vsk-577fc9149d7d8d6d12c0393b56b36c63829797c0c4dcd2f95f4102f98ea0969d.jpg"
+    },
+    {
       "name": "Kiko Chicabana",
       "file": "vsk-19905ed93a80b5c75606d505cffe9208e16cd073f2f0baccaece8b4101774890.jpg"
+    },
+    {
+      "name": "Kiko Zambianchi",
+      "file": "vsk-16c2da7666dc58004ebd72bc66aa0e9a68bd93da674cb603aaba59eba44fdce9.jpg"
     },
     {
       "name": "Kiloucura",
@@ -9036,12 +10012,28 @@
       "file": "vsk-03eb0984c50b534ba53056151262287b1d9e7943c0302dbb0e23626bdfd44a89.jpg"
     },
     {
+      "name": "L7NNON",
+      "file": "vsk-0b08aaac9f85c37503e03328486e037c9902dd04e3b94fe0331007c5ab92f31b.jpg"
+    },
+    {
       "name": "La Fúria",
       "file": "vsk-78aeeb8c9fb85949594788a46ee46ee291659365243896be5c1cbcb00819f14f.jpg"
     },
     {
+      "name": "Labrinth",
+      "file": "vsk-dc7b2e51076ec11f63abf593d67600b47b71418fd6f20ca5394ad44071740606.jpg"
+    },
+    {
       "name": "Lady Gaga",
       "file": "vsk-bb63f153cdb08f58496a2cb8a90f5bc0fc1f32bc51a9e56a417d109b412c30d5.jpg"
+    },
+    {
+      "name": "Lafayette e Seu Conjunto",
+      "file": "vsk-29b16bdc12cedc0f0c40ddfee609a37cec2d0adcfa11bf8b43c68e52cd8c9b58.jpg"
+    },
+    {
+      "name": "Lagum",
+      "file": "vsk-64a1ee062d1ad75d94c6bd761cab92cd1272b4af529cc1696145e796336589ac.jpg"
     },
     {
       "name": "Lairton",
@@ -9064,12 +10056,28 @@
       "file": "vsk-7d863fdb87ae866b1968fcc2a08aaa63fe521db901b80f263f9ca1d9e6ad02bd.jpg"
     },
     {
+      "name": "Lauryn Hill",
+      "file": "vsk-f61316a336a8192d2ea62b9a3150794becf61471e1583d0b6c5622c5796a240d.jpg"
+    },
+    {
       "name": "Leandro e Leonardo",
       "file": "vsk-fea2dba06af7b5e8d919bf8d147d22facd8db44a460514917bf1dbf4fe75b947.jpg"
     },
     {
       "name": "Legião Urbana",
       "file": "vsk-b6933290eb2b384ab8334a2b61cb13e5e429cdc86627622998da4da2d9e18de4.jpg"
+    },
+    {
+      "name": "Leno",
+      "file": "vsk-d7719926eb007a3891a2ca295bc6c473a06b1296fe0cbdef2bf19492b245961a.jpg"
+    },
+    {
+      "name": "Leno e Lilian",
+      "file": "vsk-2a3ddff1593c4f2aeb37101725d6422fb00085db03dfe0c48cf89837151c3f9b.jpg"
+    },
+    {
+      "name": "Léo Foguete",
+      "file": "vsk-1b8913083a22850923793bdc1ef6f463ffba0b61c274d31d740c35099c3ce53b.jpg"
     },
     {
       "name": "Léo Foguete I Nattan Play",
@@ -9086,6 +10094,10 @@
     {
       "name": "Léo Magalhães",
       "file": "vsk-fb8bf763d5c9219c67694df61ba6af9c9da1d8a5b5a39e24cb61b061f15cd93c.jpg"
+    },
+    {
+      "name": "Léo Rodriguez",
+      "file": "vsk-471afec578ebce00bb96b227758495c6d89d2a33e536bee311d7013d2a41e5ee.jpg"
     },
     {
       "name": "Léo Santana",
@@ -9112,6 +10124,14 @@
       "file": "vsk-9976b595f4d76e4a5c5be27362c9e805e8074005e7fad33bfd6ef1bb1cd63e83.jpg"
     },
     {
+      "name": "Lexa",
+      "file": "vsk-73f2674f929ceb7f59e84122f549a3994c068b8e4e9d77ede1734f249c074948.jpg"
+    },
+    {
+      "name": "Libianca",
+      "file": "vsk-ccb3fad44bd4a433a3c2bdbb82fadfe6c1236be69ffb99d9a1de18ec9c4e3b8e.jpg"
+    },
+    {
       "name": "Lighthouse Family",
       "file": "vsk-3f10c8bba89a82827fcf2ae20eee0d4108e31c9bde2c57ca0321dc489c5de98b.jpg"
     },
@@ -9128,20 +10148,68 @@
       "file": "vsk-4b47846918d753c71b0f50b163626866c8426faf84c661d0ecef025b15de097c.jpg"
     },
     {
+      "name": "Lionel Richie",
+      "file": "vsk-3b0252b87b8edaef45bba76c7161c2e98c15d7b3c497e5d18de17da31f32a3d5.jpg"
+    },
+    {
+      "name": "Lipe Lucena",
+      "file": "vsk-c1c661eca230250b1be0f5e3c97194d87c001c2e322739ac68da537d4a810930.jpg"
+    },
+    {
+      "name": "Living Colour",
+      "file": "vsk-5bccbda5f06d4fe7a666b879d79637ca30043a10ed62d8b56ff93da2ca27c450.jpg"
+    },
+    {
+      "name": "Los Hermanos",
+      "file": "vsk-5d0a6a16f2ccb5b07460959d82e630250069696dfd881649af58396b65d9461d.jpg"
+    },
+    {
+      "name": "Los Panchos",
+      "file": "vsk-8443e284800a32267a782971582fb82dcf332b977649a12a877715a2ab72bf7d.jpg"
+    },
+    {
+      "name": "Loubet",
+      "file": "vsk-e07c8988648d1905a41f396a39f37342d1012eff7e2b4cf13f5e0083b0a62b24.jpg"
+    },
+    {
+      "name": "Louro Santos",
+      "file": "vsk-7205ba7cb5f6a03b8c862b4b791f0b4bd865b719878e786dc459191000932aa3.jpg"
+    },
+    {
       "name": "LS Jack",
       "file": "vsk-65502bd3af3e3be354fe9e060cebb00ddd169c357b18bcc02f4e4236a231c1dd.jpg"
+    },
+    {
+      "name": "Luan Pereira",
+      "file": "vsk-bcfb744a1548cb0363cef4f40fe796d5bd1ad435c6ea0ebc6b2f1a3e975a2d22.jpg"
+    },
+    {
+      "name": "Luan Santana",
+      "file": "vsk-581fc530d98ef733d2fa763dd9976ef4f0ebb71f34d52fb6b2cdda2bfaef84e4.jpg"
     },
     {
       "name": "Lucas",
       "file": "vsk-8fc537061431d5a5b31c6e68462fa695ae6fe36dfa5a8a13813bc615779dabe9.jpg"
     },
     {
+      "name": "Lucas e Luan",
+      "file": "vsk-ac69e3a9a85b2f470b51eb2db2ecdcd75cad7705e9500c33264ddf2c417826f0.jpg"
+    },
+    {
       "name": "Lucas Lucco",
       "file": "vsk-bd9927e8a1080c5b21abd5d5368b5b6e496179373701f962e8071510a53cd248.jpg"
     },
     {
+      "name": "Luccas e Rodrigo",
+      "file": "vsk-33bd6b2bf5f4fd365ba98071e4199bb94957985b1aa6149353c52e2c35e45f9a.jpg"
+    },
+    {
       "name": "Lud Gloria Groove",
       "file": "vsk-347f9d96b28a82fecd00b9b086417cfad5552d4e4f74e5e2eb748670bfc003ea.jpg"
+    },
+    {
+      "name": "Ludacris",
+      "file": "vsk-fce49edfed2c28ea195257fa6074eabff372d3d94fd7a6ba3016dc74acbb2d34.jpg"
     },
     {
       "name": "Ludmilla",
@@ -9180,16 +10248,44 @@
       "file": "vsk-6f3c1bf2676fff2fe93ac793e7573839eed91bc854ee3f65237e5b6decbebe11.jpg"
     },
     {
+      "name": "Luis Carlos",
+      "file": "vsk-28baa34869535bd0cb393fa39b6bae59b53c36833c92802fbe834a3efb1957d2.jpg"
+    },
+    {
+      "name": "Luis Fonsi",
+      "file": "vsk-5cc4552a75393dcb46cb8ce81eabce80809bdc92aa960802ac56af23b40285a1.jpg"
+    },
+    {
       "name": "Luis Glaydson",
       "file": "vsk-272278868737c560d435a2823ea3d6d881bf65a39b2a5d0dc9e960f3fe7a44d1.jpg"
+    },
+    {
+      "name": "Luis Miguel",
+      "file": "vsk-773d1dc992b5b21271d84d0792e6fc137e31817fcadea539f5633e1ad1e3eb4d.jpg"
     },
     {
       "name": "Luis Nascimento",
       "file": "vsk-e65f9097933cdeb523a32527becf45cb8798e4ef54c50c08b5871b0e5af8e2c5.jpg"
     },
     {
+      "name": "Luísa Sonza",
+      "file": "vsk-39de450a45161ff73483858fdac3bf9f9f7470f384dd5abcaae17190bc11753d.jpg"
+    },
+    {
+      "name": "Luiz Gonzaga",
+      "file": "vsk-7ec8da0689e66954fdb78370d09f1e78fbbaca3bad11766c116bf86c549d0364.jpg"
+    },
+    {
       "name": "Luiz Guilherme",
       "file": "vsk-31fef6905efb9f5d8be8140b5b51ecbc1c891543f1e04d91a38d0261c6c08d11.jpg"
+    },
+    {
+      "name": "Luka",
+      "file": "vsk-3d7f2e8949a186ab1b059e2ae32b573e0de48681f72f5bfb230b3be089b4ffb2.jpg"
+    },
+    {
+      "name": "Lukas Graham",
+      "file": "vsk-39192b42e6a1a47db55d70565d3f1aea651ee53945cab233fb35291b42228dd2.jpg"
     },
     {
       "name": "Lulu Santos",
@@ -9208,12 +10304,24 @@
       "file": "vsk-ea29bfaf941ada6bbf3b1f957483b5e78571d17d8fb71388aac95d2791a5389f.jpg"
     },
     {
+      "name": "Maiara e Maraisa",
+      "file": "vsk-9715cdb487096189b74ab68bf826f5bc52ee3248b4c1b3422ca488f8fe0ececd.jpg"
+    },
+    {
       "name": "Mala 100 Alça",
       "file": "vsk-41ebacfd46085e713ed1db2ac68f213ef0c50f3075f7e471900ad387f2d23e21.jpg"
     },
     {
+      "name": "Malu",
+      "file": "vsk-24053dc5efeac30590a003b93140434a18d140de14f3958d2a74e8233c067594.jpg"
+    },
+    {
       "name": "Mamonas Assassinas",
       "file": "vsk-f529ea1c6eab21c6638c75f25a0b85ca2ad3a1e2aaa04b1da7390434c48547e6.jpg"
+    },
+    {
+      "name": "Maná",
+      "file": "vsk-42b4623fbf8b9aa05fec379cdc604a995bdbaa9a5707f8501722a510aa191913.jpg"
     },
     {
       "name": "Maneva",
@@ -9224,6 +10332,10 @@
       "file": "vsk-413e76886e0b2b3adf7e9bcecfa76b5457986ff053341baa279ccbaf5ea9461b.jpg"
     },
     {
+      "name": "Manutti",
+      "file": "vsk-a882141e804fcb1e633f1d375dfd5752bdfcd1f5104895b1a0510b712fe09bef.jpg"
+    },
+    {
       "name": "Marcelo Clayton",
       "file": "vsk-0085f403f8f7f38202b9443c059b12cc9ac11893d6c6b6ffb902e8f5493d0989.jpg"
     },
@@ -9232,16 +10344,44 @@
       "file": "vsk-d1b789318a49985859f1502410a180b5043741620f9692e5d0021b274a61cbca.jpg"
     },
     {
+      "name": "Marcelo Falcão",
+      "file": "vsk-6f7ba0755e7d5c5bc74b4e273592e182aff50d0ad070713a1973b870f520ccfc.jpg"
+    },
+    {
       "name": "Marcelo Wall",
       "file": "vsk-d78cf12ee568b34603e3a2ba1004b25842247b6cc8ef084d32a8712b1e09224d.jpg"
+    },
+    {
+      "name": "Márcia Fellipe",
+      "file": "vsk-0cc4c3e2ff1fb698d399f1a26a91c7b397b00fd75696638c95428fea17c58814.jpg"
+    },
+    {
+      "name": "Marcinho Sensação",
+      "file": "vsk-faddf40b6082cb1ce21a8d3122373ee0e70fbf379a22c5767ac948b8b826c55f.jpg"
     },
     {
       "name": "Marcinho Sensação Playb",
       "file": "vsk-2ae4f485db5ae1880de373c81e55fb89804d576d6be5bb1375d7db574caf63d5.jpg"
     },
     {
+      "name": "Márcio Greyck",
+      "file": "vsk-a0f7b91562021c78c4d6fde7438f61ea27f1ea25081e814e887e1fbad7fe8518.jpg"
+    },
+    {
       "name": "Márcio José",
       "file": "vsk-70aab2ed2cd85af10f29ef0085c831d9bd96cad21f9122d9a4e78c3abb9064a7.jpg"
+    },
+    {
+      "name": "Marco e Mário",
+      "file": "vsk-056cc6aaf4debcbaa595c379c17a13d808101fbeb6374a01213eca3c3c5caff6.jpg"
+    },
+    {
+      "name": "Marcos e Belutti",
+      "file": "vsk-994ee250ab3dfa54ad6c1bd570a8887680bc4d337b628b39c018a6df15f20cc2.jpg"
+    },
+    {
+      "name": "Marcos Sabino",
+      "file": "vsk-1604f6acc077aaf73726a52a363fac983b5c8beb9c6acf261f00ac9294bdf030.jpg"
     },
     {
       "name": "Marcynho Sensação",
@@ -9252,8 +10392,28 @@
       "file": "vsk-9db3a0b8056180283f46739c1da94e6b69e6b09890af33805831396bc0c4a295.jpg"
     },
     {
+      "name": "Mari Fernandez",
+      "file": "vsk-44c8b708f4964e7112da0e623fe7bf1d9a5fff80a8f39999a195fa83ac1073d7.jpg"
+    },
+    {
+      "name": "Maria Bethânia",
+      "file": "vsk-85724f1a4bc2d31d5ac55e9f076d2a5dcb733ce89032854d9efb7242fb5fa7b5.jpg"
+    },
+    {
+      "name": "Maria Cecília e Rodolfo",
+      "file": "vsk-2f947e715820dbc2cbcd316cb644caf0fde36afdd138ccb80b8f7693b2ec3730.jpg"
+    },
+    {
       "name": "Maria Rita",
       "file": "vsk-041b939dd623ccb645b3206d7352d08cbd52789447d9ded1d83e43ce55c56329.jpg"
+    },
+    {
+      "name": "Mariah Carey",
+      "file": "vsk-6b15b233ebce7f16034110ddb92106c76997cec9b297035550d557f797a6f4d7.jpg"
+    },
+    {
+      "name": "Mariana Fagundes",
+      "file": "vsk-ae2cafdd5a51c49d7d8bbea4c50e2a7b13a4b28507035e466e74c486751a3420.jpg"
     },
     {
       "name": "Mariene de Castro",
@@ -9264,12 +10424,60 @@
       "file": "vsk-a7f106bc6ed7c1fc661893b98ca42e7b511c38b711657f6d960042837fb94636.jpg"
     },
     {
+      "name": "Marília Tavares",
+      "file": "vsk-b5e0671684f5e7a8e746cb64bb99a3c97ad2d625559c475d66d9759c3d101f72.jpg"
+    },
+    {
+      "name": "Marinho",
+      "file": "vsk-f44f8fd94c86846902db1338107fcd3df6381902928890ead94c9dae28c67113.jpg"
+    },
+    {
+      "name": "Mario",
+      "file": "vsk-af6e60c4e2fc3be219153d678a293e665b7ef6f96f984959e27d3f442bdecf3d.jpg"
+    },
+    {
+      "name": "Marisa Monte",
+      "file": "vsk-62c6908f08ad836ea4bd2bdb772c53aa559ed61811452a1f0cbd0067ff0c68a0.jpg"
+    },
+    {
+      "name": "Mark Ronson",
+      "file": "vsk-82a8ea49c7ba50f9ac214308f10813b24ec44befe9a7a3b8d15ad2ab2e5128be.jpg"
+    },
+    {
+      "name": "Marlon e Maicon",
+      "file": "vsk-963f11e07dfc8a4c9b0a8a72352548ab4eeaf2a4b85dc0bf9e2c799b845e42e8.jpg"
+    },
+    {
+      "name": "Maroon 5",
+      "file": "vsk-c3e3df947a7ba960040ab8f1c7246a317880e6cc09a6a43c59bd3b0739f3e4cb.jpg"
+    },
+    {
+      "name": "Marquinhos Maraial",
+      "file": "vsk-f400919b32b949dd9abc19af36b12f6009dd1da18afaeb4585810c701bd1e08d.jpg"
+    },
+    {
+      "name": "Martinho da Vila",
+      "file": "vsk-e60fda534540a18cda9125deabc7b430164e33f90b472e2739323e1b238ccb89.jpg"
+    },
+    {
       "name": "Maskavo",
       "file": "vsk-11b7ad92df2d4099029cda9b1665a40a37e5619b93f903517c2be4bd2ab18445.jpg"
     },
     {
       "name": "Mastruz com Leite",
       "file": "vsk-7556578813c9cc4641c58e14d2b56301b4ea5adfe3230274f596d20a1a977916.jpg"
+    },
+    {
+      "name": "Matheus Vargas",
+      "file": "vsk-aa8ffafc377ba4659f9f846e88763d014f9c92e902fcc5a498e19b8f597b00c4.jpg"
+    },
+    {
+      "name": "Matogrosso e Mathias",
+      "file": "vsk-014a0bc56c278643cbc346bc7774fbfe15210cfa425b293d35b4f43191fa95ad.jpg"
+    },
+    {
+      "name": "Maurício e Eduardo",
+      "file": "vsk-9f0961a404ed5c9464a07de7e0a4db6aa964cd41d57d252fc3bdd716a3141adc.jpg"
     },
     {
       "name": "Mauricio Reis",
@@ -9280,8 +10488,56 @@
       "file": "vsk-9b8aee9c8b69cd81f2a5e942981bb15f8019dbdc2e5adf1009724f8579ca1fd8.jpg"
     },
     {
+      "name": "MC Créu",
+      "file": "vsk-f4e254e9ed7c7b56172c6d51c4247f75f79fc753148dbe6160faf3a5053b0fbc.jpg"
+    },
+    {
+      "name": "MC Daniel",
+      "file": "vsk-7e3522390abee398f11fa8c0349c127d03e95963fd869a73553fc49a123f7538.jpg"
+    },
+    {
+      "name": "MC Danny",
+      "file": "vsk-47ff95a6e4a739b8affcf304c855971e0ee42fe7d3eba2991c6d4a8cdda3a34c.jpg"
+    },
+    {
+      "name": "MC Davi",
+      "file": "vsk-cf3e3e40e3d0e73aa35cfa8b2e795a39237a9478ed1887fec3c9c30c1f50982a.jpg"
+    },
+    {
+      "name": "MC Don Juan",
+      "file": "vsk-5d2818f536c0105efa7f525336654b34e41a72c89f15d5642a0715f41f702e57.jpg"
+    },
+    {
+      "name": "MC Frog",
+      "file": "vsk-654bd9aa61461a8e09c541e492eb54095780845b040e4984b935a3c0f4c6c04c.jpg"
+    },
+    {
+      "name": "MC Kekel",
+      "file": "vsk-dd7da334622008eebc29b4a6a8eb322e0b018dfaa8a59b8973d39c442ec33f3f.jpg"
+    },
+    {
+      "name": "MC Kevinho",
+      "file": "vsk-9a0a5dce5ab97005e85b7ae4c622e9274023f86e2e9724a76b3e8e5085abf87f.jpg"
+    },
+    {
+      "name": "MC Leozinho",
+      "file": "vsk-8e196f8beaa7e111817de1a4c6839e6bbd18eab46942f5b9a1cfc504b7250cbd.jpg"
+    },
+    {
       "name": "Mc Marcinho",
       "file": "vsk-f524b417bce96d7ce1ccc8fac6f8f98a20c9c06158517093994c2e7c75f8570c.jpg"
+    },
+    {
+      "name": "MC Poze do Rodo",
+      "file": "vsk-fc4e7efde45f119a10df0d535f2e52c2de2ab2c5752d630c2653f9123a5795e3.jpg"
+    },
+    {
+      "name": "MC Rebecca",
+      "file": "vsk-c62300248e281833818d2ff6ef11eefde94bd586614c92e588b2fe94461e73e6.jpg"
+    },
+    {
+      "name": "MC Sapão",
+      "file": "vsk-1fa8127df7bdc81a7ec95f246efe30cf15bfd72a48c7b3306d566cfe9b90c4ab.jpg"
     },
     {
       "name": "Mc Serginho",
@@ -9292,12 +10548,20 @@
       "file": "vsk-9388aa227e57e13235de7e874c863d96e5508c7808e1135b0d75ba8e3b857623.jpg"
     },
     {
+      "name": "Melody",
+      "file": "vsk-dd7c5bcda742af11cf9aa00a222ec79a67d68dedc584f565ebc10d78be26f136.jpg"
+    },
+    {
       "name": "Menudo",
       "file": "vsk-d76f774198d61cd31bd23019d2e09df94f05f60d91b15a8edf6d9feebc6a78ea.jpg"
     },
     {
       "name": "Messias Paraguai",
       "file": "vsk-38e9a530a67960c46000a7ae1ae89b157fd865823381f61cbab670f76eeb75ce.jpg"
+    },
+    {
+      "name": "Meu Xodó de Pernambuco",
+      "file": "vsk-02e887dfd1a1ffd6b1526c0b993b3f5081a7a7502ed8cf9eb33d36af48b94451.jpg"
     },
     {
       "name": "Michael Jackson",
@@ -9308,12 +10572,40 @@
       "file": "vsk-f2396b6cdcd399aaabe4fd895f282dba1ec6690b35c50c7bfbd88757f2e1f43b.jpg"
     },
     {
+      "name": "Mikky Ekko",
+      "file": "vsk-18ade1887e869d349cd8db5e5f238ff4b83961dadafcfe3af0da21fc1f5635d6.jpg"
+    },
+    {
+      "name": "Mila",
+      "file": "vsk-b4cb1c7b39722e48f2976d06d7278c5da569ad46b49d11690066947c80fb326e.jpg"
+    },
+    {
+      "name": "Miley Cyrus",
+      "file": "vsk-83bee71e7a927bfa785ac4796e0edd06d88946a9f1f54e4d3d806cfd9d3be28b.jpg"
+    },
+    {
+      "name": "MIRA",
+      "file": "vsk-f572e7c88ee53f2e88b60e96023d333b6678fbefadc82e539df934e5ef78fb1e.jpg"
+    },
+    {
       "name": "Molejo",
       "file": "vsk-0cde4d4f4c4d5e7443bbe2cf8cb25ab79675f25b29045106c3225dae8f6d0da8.jpg"
     },
     {
       "name": "Mosaico de Ravena",
       "file": "vsk-e27ee5c2320cc96bb23e7b4ad873b6dcd02a58a7f6cf77fdf45d7983b893c08c.jpg"
+    },
+    {
+      "name": "Mumuzinho",
+      "file": "vsk-9101e8fe4a259aa85641f5040e6e844c3067ce142434cfb45ca032ca504ff4d8.jpg"
+    },
+    {
+      "name": "Munhoz e Mariano",
+      "file": "vsk-6b9ef51f04ed09acac8f423880f520180f86e6bb4e062026b47880ca980b82c7.jpg"
+    },
+    {
+      "name": "Murilo Huff",
+      "file": "vsk-11798fd26a2a23ce06406723cb7a702efa803f7bec0d0db2ff3cfe6b53ec7e12.jpg"
     },
     {
       "name": "Na Praia I Mastruz Com Leite Karaokê Fo",
@@ -9344,12 +10636,28 @@
       "file": "vsk-71e79657d37994dfe07ab8a115e5114aeb7c854ee350b78abc5c8a09b21fbffd.jpg"
     },
     {
+      "name": "Nathan Sykes",
+      "file": "vsk-d4c4700cf731cc43464b2ed85f52b3d50c56ee1d7fc91406689657a11185e2ff.jpg"
+    },
+    {
       "name": "Natiruts",
       "file": "vsk-b84a74b29ab76371eb24f374b666e510fed386ff53b609064c1f2e984f7bbb49.jpg"
     },
     {
       "name": "Nattan",
       "file": "vsk-c06f5f342f66178cbe21657c0b3e60d0a4ccb24d27970376b6ed1e24b2e96df7.jpg"
+    },
+    {
+      "name": "Ndee Naldinho",
+      "file": "vsk-65ad60c9af707e5fa8c25025b548282d2ba65e290da7c1c21edaa983ed49e6e7.jpg"
+    },
+    {
+      "name": "Nechivile",
+      "file": "vsk-dbc9e3e14aa07fc3e89196d879ce7cd0c2d417dcf81913f2d0b160996c14b7ff.jpg"
+    },
+    {
+      "name": "Nego do Borel",
+      "file": "vsk-05efa5d5e7207c6c13158719e68cae63ce1ac668b32289313bafb72b271d7d15.jpg"
     },
     {
       "name": "Nego Loiro",
@@ -9380,6 +10688,10 @@
       "file": "vsk-d88a9aeb29f051359a8b6c379a7a9ab059d94c858a587e5620c62315eeb38f87.jpg"
     },
     {
+      "name": "Nenho",
+      "file": "vsk-4c958fdad36113a5e0e6da6458532a4d6b3d000463ce414c08a9d3fe2c67a7eb.jpg"
+    },
+    {
       "name": "Nenhum de Nós",
       "file": "vsk-888a2589b06616b477e53db93055671e5b9aaa9ddf5a8bb69dd288dac1bb4d31.jpg"
     },
@@ -9396,12 +10708,24 @@
       "file": "vsk-7219a8f6ee904a57dec31a9fd3b5e4d732d8329012f4add24c45af66abc2e332.jpg"
     },
     {
+      "name": "Netinho e Solimões",
+      "file": "vsk-b12fdf05f1892b2f2ba79064d7c2525f8595ce697930626a9856da69778a58df.jpg"
+    },
+    {
       "name": "Netinho Solimões",
       "file": "vsk-2290e7a7b7c007e8937fbb39001199548e812ffcb2184323e9d15a07dd1636c6.jpg"
     },
     {
+      "name": "Nilson Chaves",
+      "file": "vsk-745f58fc1a284558f67ca8b67149b32aa66c669dc2dbfdf95d9ae0624ee65f48.jpg"
+    },
+    {
       "name": "Nilton Cesar",
       "file": "vsk-1ee1ad31931f8fdd68478ad0e90be5db1a2b8a8c2f3136eccffce4e6fd505f8c.jpg"
+    },
+    {
+      "name": "Nina Simone",
+      "file": "vsk-d8cbe3a481d2e6913b48a5721062ba3f0f4e7de9bdcba17a75bfccd3a202c095.jpg"
     },
     {
       "name": "Nino Gatto",
@@ -9410,6 +10734,10 @@
     {
       "name": "Nivaldo Marques",
       "file": "vsk-bfeab4b2039f19d09844bdbb5883fa96d1ef0075d1dff7ee142ab3ad1286b1ff.jpg"
+    },
+    {
+      "name": "No Doubt",
+      "file": "vsk-4804a6d461fb7c175ccb448eb948e08da3804d5ba82df310039cc21769273137.jpg"
     },
     {
       "name": "Noel Rosa",
@@ -9436,12 +10764,24 @@
       "file": "vsk-d07da1747f40bac9a678a8b43ce58107614790f19f21f3d43531e1e164bdc2d1.jpg"
     },
     {
+      "name": "OIK",
+      "file": "vsk-85b3fa2218f2595abd1fb378fe04db70386c16118096461df51b7f6a6f11e7da.jpg"
+    },
+    {
+      "name": "Olivia Dean",
+      "file": "vsk-64b1655be8d2275dbcca131e842a70aa34fc12cb24ca876f45cbd89eadd6a612.jpg"
+    },
+    {
       "name": "Olodum",
       "file": "vsk-006b125f57f20741f4d6efb87afcab9376ff7414c7b3f34551769ecbade1507a.jpg"
     },
     {
       "name": "Onde Haja Sol",
       "file": "vsk-94b39c0c69923c7d09e521192428a0c158c6cfefe3ed38eff329e06774f31f8e.jpg"
+    },
+    {
+      "name": "OneRepublic",
+      "file": "vsk-5aedf4d8b3a7f80af635d3ad8c1d68a6455dac824f0650b61800d9e5fea71de4.jpg"
     },
     {
       "name": "Ory Wall",
@@ -9468,8 +10808,16 @@
       "file": "vsk-a9e9127c45cbb9e9e4693dc30e7a78ce22d9713d5db57b1dbfcbe8bc4d4627c1.jpg"
     },
     {
+      "name": "Os Vingadores do Brega",
+      "file": "vsk-fa0b500dc47261f248f1a6d9e54f893f240e70e4b7a2fa9b52252ea9ec4a74bf.jpg"
+    },
+    {
       "name": "Os Vips",
       "file": "vsk-652d88aaa8c4610d5bcd39670aab4928d9fdac081626ed9421d85f9d9739e8fd.jpg"
+    },
+    {
+      "name": "Ozuna",
+      "file": "vsk-d051fc7826703fb9b50a053cca551125a1f7d433c6fba17e6a1b7a90a39f4434.jpg"
     },
     {
       "name": "Pabllo Vittar",
@@ -9480,12 +10828,24 @@
       "file": "vsk-b3c1553b1560de1827a1d328fdbc636384cf87d6ead17c964c5fb163c905e88a.jpg"
     },
     {
+      "name": "Panda",
+      "file": "vsk-2e4faa24a7702f19d40d0b69607dab57a30848defa64cfdc7ba7b12da99b75e5.jpg"
+    },
+    {
       "name": "Paralamas do Sucesso",
       "file": "vsk-3b21bbabc84f5a110c84271ab7e8094c68bf90529c12ce76e581900cb4e8f765.jpg"
     },
     {
+      "name": "Paramore",
+      "file": "vsk-3aa8c17704aa76d6dbe3e19b40925f5c6df8fca6dc91fe0cd2bf6bb861679eee.jpg"
+    },
+    {
       "name": "Parangolé",
       "file": "vsk-c50a2111f23d6ce5d7d0a1a0f99e8ab5871e19894df8baf2aa0c09639c42a235.jpg"
+    },
+    {
+      "name": "Paula Fernandes",
+      "file": "vsk-0f8d92675c6000c38d26d7d9fb01624277bbfbd183e2e45ef6a02b5ed80eda91.jpg"
     },
     {
       "name": "Paula Mattos",
@@ -9504,8 +10864,36 @@
       "file": "vsk-6bf2cdf62d523e231c884e73da62d9bbc21c4c6578ba8e071a34f53cf6b29a7c.jpg"
     },
     {
+      "name": "Paulynho Paixão",
+      "file": "vsk-36dc89e20d7aa413cf855df82b15e95184bf8824143f6a9d3e1a433b8cae8074.jpg"
+    },
+    {
       "name": "Pé de Moleque",
       "file": "vsk-256da54a2dc79dcf360c7ebd3c88922045bd0b9e0a7d49c8f011cb41029ee1dd.jpg"
+    },
+    {
+      "name": "Pedro Henrique e Fernando",
+      "file": "vsk-faaab38e382fc586a20f2b4eb89ceff9a95f732cf6dd065f6496bcdeec5e60dc.jpg"
+    },
+    {
+      "name": "Pedro Sampaio",
+      "file": "vsk-61870ec0df7b03bf9d68bf280b3c35e11d73be1eaef11a430b4bb030f4c7c140.jpg"
+    },
+    {
+      "name": "Peninha",
+      "file": "vsk-d27206a8767a943d33ccd392b0e0028053ce9e5652e6e3bab01ebaedf72a5721.jpg"
+    },
+    {
+      "name": "Peppino Di Capri",
+      "file": "vsk-3f387a50c6b74088868d6147918100c198a1c0225856a0b7ad58b41271c298af.jpg"
+    },
+    {
+      "name": "Péricles",
+      "file": "vsk-6e7490e5bf4eb7a3b397898e9be592373a4ff83ee8d0714bb573159b8f81d130.jpg"
+    },
+    {
+      "name": "Perla",
+      "file": "vsk-c453646badca7053549c9eeb095f482dcfd5997d6fd33012ac43e4f3617739e3.jpg"
     },
     {
       "name": "Perlla",
@@ -9516,12 +10904,20 @@
       "file": "vsk-08b303038e78a50f75fee33915073bc7f8afd3ad09413e30de78af4e4c9022a6.jpg"
     },
     {
+      "name": "Phil Collins",
+      "file": "vsk-d3873864aa2f54dc5e44348678896ea8c173f609051aaec29d681da9865ccb70.jpg"
+    },
+    {
       "name": "Phill Collins",
       "file": "vsk-b892b9363251d84ce794a8cbc5b31c265ae03d428d279384e470550e078d1bf8.jpg"
     },
     {
       "name": "Pinduca",
       "file": "vsk-f882df3f097567346eb959223baa0de9188b0e6b7dc06ddc02cc5cae11f390f0.jpg"
+    },
+    {
+      "name": "Pink",
+      "file": "vsk-3b28c2b65e4738184a117c27fac6ba3c5b37f1734f68db541da2dcdac5ae250f.jpg"
     },
     {
       "name": "Pique Novo",
@@ -9540,20 +10936,72 @@
       "file": "vsk-76717794d23aaa64e35964bf7336ff00190335870fd8863e4dc434ff90314571.jpg"
     },
     {
+      "name": "Pollo",
+      "file": "vsk-e1e0736216c4cf5f0553723628626652a53e54aa2394cf45a6058d07764046af.jpg"
+    },
+    {
+      "name": "Powerman 5000",
+      "file": "vsk-84665aef03417423f89a7a1dbce8bdde13896dff1875d8fafa896b2357f506d8.jpg"
+    },
+    {
+      "name": "Psirico",
+      "file": "vsk-f5f4ab2357098738a06309ed7a4a0bfabe1e234fc407ddb9aaead7497e9493fe.jpg"
+    },
+    {
+      "name": "Queen",
+      "file": "vsk-e2f114c2c336da58cee7a27de85f85889dadfda7a011c9c5b64604c5380bd2dd.jpg"
+    },
+    {
       "name": "Raça Negra",
       "file": "vsk-1521c5ef2e97fa0dd9798f7ee7e95e4070d5be8dfa26bb7e169a5c42225d38bf.jpg"
+    },
+    {
+      "name": "Racionais MC's",
+      "file": "vsk-eb52e1cc199355e649099e5be4aa88dd40238a96ea4ceace9775d2c70fd28f83.jpg"
+    },
+    {
+      "name": "Radio Taxi",
+      "file": "vsk-5a40e8d77e62715497dee0e4d71e53a5f97945dbccca14125217177ccbf75480.jpg"
+    },
+    {
+      "name": "Rafael Reis",
+      "file": "vsk-58677ac3002b3ca40c2f36a2cf1fd34c23d56e9cb873f128047aaaf4c5438e5f.jpg"
+    },
+    {
+      "name": "Raí Saia Rodada",
+      "file": "vsk-fdcb96e8bb55fbf55e10ca37d690fb5fae423ad7ba45bd0f357116450877ea17.jpg"
+    },
+    {
+      "name": "Raimundos",
+      "file": "vsk-c148aee8f31a7d01851b1debb00efd5071f5005bfd64a95e482f5c6e59e53c65.jpg"
+    },
+    {
+      "name": "Raphaela Santos",
+      "file": "vsk-078e853ce6dd38b36080496560583b50549310610c09e44641487f3b9d2e1b6c.jpg"
     },
     {
       "name": "Rastapé",
       "file": "vsk-a63a1f67ccb0c94991daff57ac39a55c59d721dbd3b2b615dd4a256492140e3b.jpg"
     },
     {
+      "name": "Raul Seixas",
+      "file": "vsk-f0b758d6b80548f0f4faefb8efea1833ddbab586e01f5915690182d6f757aaed.jpg"
+    },
+    {
       "name": "Ray Douglas",
       "file": "vsk-74f3ffce6d3272ced60ea56913c0e184092c6d188cf7ac5d72190de057b25090.jpg"
     },
     {
+      "name": "RAYE",
+      "file": "vsk-ed9d81fb9dc08151219844eb651cfeb45352a72d04542d3a08f6ab4eaeaaecf1.jpg"
+    },
+    {
       "name": "Reginaldo Rossi",
       "file": "vsk-ae5317ca6c3fb94713181833859cf9ae8823221c88b2c47f1705dcceea74be7b.jpg"
+    },
+    {
+      "name": "Reginaldo Sodré",
+      "file": "vsk-2b9b60c44d1459e6badbbf8a1c53220381d3dde519f145f763a11a50123abdf9.jpg"
     },
     {
       "name": "Renato e Seus Blue Caps",
@@ -9564,6 +11012,10 @@
       "file": "vsk-0123a3ef5abe4b449284a564b08486fda3a46f46189326f7de3150215d131113.jpg"
     },
     {
+      "name": "Renato Russo",
+      "file": "vsk-09033453651661d0c83d1345fcd0e9facf2de810261e802405eec0f3805fc574.jpg"
+    },
+    {
       "name": "Revelação",
       "file": "vsk-c8317e1b14574dbe58ed30c08b7458762a6d807ebd6496c37ccb244edef034ea.jpg"
     },
@@ -9572,8 +11024,16 @@
       "file": "vsk-54bce206d4a3503627b51ebe4e411dc874df418ea2385fe896827dc2e0b9fb24.jpg"
     },
     {
+      "name": "Rick e Renner",
+      "file": "vsk-5605fe41bf596c432a277abaa84f785ef4f8d79a66df1390e50f0e1dc1721080.jpg"
+    },
+    {
       "name": "Righteous Brothers",
       "file": "vsk-0001ed73676759ada9b0072405a4078104f7a696da94f10df8b195b516238310.jpg"
+    },
+    {
+      "name": "Rihanna",
+      "file": "vsk-bd8300c4e20a61759303e535d45ae7991f749f5c4fb22530d6ab6e238545c41e.jpg"
     },
     {
       "name": "Ritchie",
@@ -9588,6 +11048,10 @@
       "file": "vsk-fd9cf6dfb9c517e8c95117ee74209c55a57dc10f38583d7edb35d6b7acbbeae9.jpg"
     },
     {
+      "name": "Roberto Gama",
+      "file": "vsk-898abfa86611c11b8b280a2e05b2a87cc21d9569ce8ba7f4265572eb7abaced4.jpg"
+    },
+    {
       "name": "Roberto Makassa",
       "file": "vsk-b7c096e736d4d5bca8ebc3a3acdb7e0be68c131221ba2e2746599c70d59f3912.jpg"
     },
@@ -9600,12 +11064,40 @@
       "file": "vsk-ae0dfadc03326a8e5f9e1b97ea3cf43819e210426359ac2d40dfb6e593f07504.jpg"
     },
     {
+      "name": "Robi Rosa",
+      "file": "vsk-c711694eca5d81cfc813884700b6e61555bc415f40e2ecff946121952eebd265.jpg"
+    },
+    {
+      "name": "Robinson Monteiro",
+      "file": "vsk-c2d16e0b7acfdaf8d893a17086631ac95d2b79135ac1943c046a51679d7cf09d.jpg"
+    },
+    {
+      "name": "Rod Stewart",
+      "file": "vsk-361a3f6f99d8a7598850be8a7be5426ece4b1c6bab567f68f5f638d61d5d6e31.jpg"
+    },
+    {
+      "name": "Rodrigo Marim",
+      "file": "vsk-d8fd3c392d52402938b07cb95a64e16660544d28a5e834609c8d1c8b82c6bcd8.jpg"
+    },
+    {
+      "name": "Rodrigo Otarola",
+      "file": "vsk-38d45842bbb5e89de4a3552902801640586e3c22783797bfd386cecfcd8aee33.jpg"
+    },
+    {
       "name": "Rodriguinho",
       "file": "vsk-a944777fa775eb6c1530188f4cab0257381ae3cf43d0960ecb248a01816d0dbd.jpg"
     },
     {
       "name": "Ronaldo Adriano",
       "file": "vsk-4d35581610c41f3ce1bfdf9b82aafd2445324ee7127b62d6901c9f2ed5906b50.jpg"
+    },
+    {
+      "name": "Ronnie Von",
+      "file": "vsk-44e2cd5ee02db4972bd07152c90dcddc7c32dddc57a641c196c3bde4257e4f1d.jpg"
+    },
+    {
+      "name": "Rouge",
+      "file": "vsk-06a16f4734c62a98df6285109df3844ae80b70fab67fa9b1046ce50317bdf75b.jpg"
     },
     {
       "name": "Roupa Nova",
@@ -9624,6 +11116,10 @@
       "file": "vsk-7e2148d51316b8b16d089305acdfac8859670f817a7b160e84ced156c32d5306.jpg"
     },
     {
+      "name": "Ruth B.",
+      "file": "vsk-ab9f3d393828a72d792fb9dd2c9b9c1635172c98e2f05a7e8db9470e833f9a93.jpg"
+    },
+    {
       "name": "Ruth Etty",
       "file": "vsk-31298c6269eacaa5929ad3d3d506eaa654dda5be163b4a8ba46fbdcb2b0a023a.jpg"
     },
@@ -9636,12 +11132,48 @@
       "file": "vsk-018272fff7d5ddc25945f68769d4f2e39bd346a230f1377f7e14c769cad9ddf3.jpg"
     },
     {
+      "name": "Sam Smith",
+      "file": "vsk-465bc8dcff80377c73f90f89cc2c8655eb34e3607bdb9c14bd7bd1107448dafe.jpg"
+    },
+    {
+      "name": "Sandra de Sá",
+      "file": "vsk-5d7b2ffc2a2b4c4f5aa791c03794ee9bfdb4d635caafc91487e25438735af102.jpg"
+    },
+    {
+      "name": "Sandra Porto",
+      "file": "vsk-a0c32332a8c5a7d7e4b9208e3ff4570cbba75af924daeb9d2cfc57e82891b81e.jpg"
+    },
+    {
       "name": "Sandro Aragão",
       "file": "vsk-46fc7c307a984888fe72f6eec850491acb8bc9c8e6f47fe783ed7c72a5df9320.jpg"
     },
     {
+      "name": "Sandy e Júnior",
+      "file": "vsk-e6db3a340dfeb70f44565570df636680f8facdb06a5bbcadfb3eef29d3d5bf1f.jpg"
+    },
+    {
       "name": "Saulo",
       "file": "vsk-ac1b76416e6c94eccc6ed7eaa915fbe13e3cca213c8b4bea6d56c7ba0497686f.jpg"
+    },
+    {
+      "name": "Seal",
+      "file": "vsk-61a6c3479b6ea79603ceebe9bf2ae0af472868e05a9792c5d24cdad4cc0f1c35.jpg"
+    },
+    {
+      "name": "Seether",
+      "file": "vsk-3beaab55d590504982e7bcc95cc33e67fc8f0d4a53699fdf36457396e3820a57.jpg"
+    },
+    {
+      "name": "Selena",
+      "file": "vsk-0706ee6cfb8abc6598475fd4feb232e53c6647b6e64fe0c11f67d43b575bdbb7.jpg"
+    },
+    {
+      "name": "Selena Gomez",
+      "file": "vsk-03b20eaec0f4d586cc4855c1574b2abc8f56bad74e4c0e500d0bf12e305fc6f7.jpg"
+    },
+    {
+      "name": "Sem Compromisso",
+      "file": "vsk-a8f994336344427e6c1d2034eb68fff1a376f19a56bb333f1e974f05a24a41cf.jpg"
     },
     {
       "name": "Seresta do Rasta",
@@ -9656,6 +11188,22 @@
       "file": "vsk-ee43065ccd9de959dad6a19466afd25fc91aa645c4ff746dbae9e4776ad6d81c.jpg"
     },
     {
+      "name": "Seu Jorge",
+      "file": "vsk-6b1fb57a45af8ef738b08d7dcb4d184168520c902c8c16803363c73429fed969.jpg"
+    },
+    {
+      "name": "Shakira",
+      "file": "vsk-4ad49d35147c5277b10ba2719e7dd2d00319ba3cb9076e5551db514b2118f36b.jpg"
+    },
+    {
+      "name": "Shawn Mendes",
+      "file": "vsk-36b239755e97a5200d4a0dddc1589702e6768fbc09ba63c7a69cd07338ff22c4.jpg"
+    },
+    {
+      "name": "Sienna Spiro",
+      "file": "vsk-62073c20e073e1aef7b09c68e99d1dd830f24760ece3a0993570f804dfcea029.jpg"
+    },
+    {
       "name": "Silvanno Salles",
       "file": "vsk-ddcd5817e00bf0892fae6c440031b07d57f2e8fcb8b602724a19f6bf2449716f.jpg"
     },
@@ -9664,8 +11212,28 @@
       "file": "vsk-6ae4cc014c641166e274bf1d1c6f9a75eed28f5dad93ab902ca17354fa530c51.jpg"
     },
     {
+      "name": "Simone e Simaria",
+      "file": "vsk-4f6fa4c01cd97dfd31c0e712a19028e7bfc81304035dd91168a2ee434f371c64.jpg"
+    },
+    {
+      "name": "Simone Mendes",
+      "file": "vsk-c979eb54a7f5b6f06981be69b6cfec3902442898cc8d0c34f05cf0ad702af8a2.jpg"
+    },
+    {
+      "name": "Simply Red",
+      "file": "vsk-a4bcb3241d9e782e1307323e40b5f4b6c08dc2fdb8198209d44d5578dac021cc.jpg"
+    },
+    {
+      "name": "Skank",
+      "file": "vsk-00eaa955f965facfc94190238c9100ac535ad9d676252c7ebeab6be092b371f3.jpg"
+    },
+    {
       "name": "Só Pra Contrariar",
       "file": "vsk-095b676db7ee534e861d833eb9429e4827ff41eeb53beb1f8a2b0897543fe490.jpg"
+    },
+    {
+      "name": "Sombrinha",
+      "file": "vsk-6fe80311e95ec47655dfa47e549f34a5a7da1ca5d3f248544dd70027932c724a.jpg"
     },
     {
       "name": "Sorriso Ludmilla",
@@ -9688,6 +11256,26 @@
       "file": "vsk-e8caf939684ea1aad8294a2f95a1ad6c918243a0934ba6bfd15b413cd17a1636.jpg"
     },
     {
+      "name": "Spice Girls",
+      "file": "vsk-7ba4902f10bc6bbeeff5e5dc86b93e3d233e37c281b04c159662dde34710c470.jpg"
+    },
+    {
+      "name": "Stacey Ryan",
+      "file": "vsk-14dad8f23688d939777ecebda36f1cd5fb6dcc3b3f10879cd710eb0ad307cf6b.jpg"
+    },
+    {
+      "name": "Steve Lacy",
+      "file": "vsk-74aa5c480d6e7454bac29148658c34e5602e2b61ff5d186c81060cfae4581acc.jpg"
+    },
+    {
+      "name": "Stevie Wonder",
+      "file": "vsk-4dc6a2021c4aef338feb3c829959305170fb3f2283cc3214a52acd2165920f89.jpg"
+    },
+    {
+      "name": "Suel",
+      "file": "vsk-994743a990947dbfd0d6074102a87cfb78810214f851b535a08918e290594130.jpg"
+    },
+    {
       "name": "Suzane e Simone",
       "file": "vsk-268182436e4783a070fd0963dde346868babae9dc58d43a73c5e02793a0253a9.jpg"
     },
@@ -9696,28 +11284,104 @@
       "file": "vsk-012dd8a63d35932c89f6330596270a7dfdd824239e90a922eb545b1c7d2492fb.jpg"
     },
     {
+      "name": "Tá Na Mente",
+      "file": "vsk-1cae3c6203c305064d509ddf6871e3af12710877bc1cfd4a6d1cca5708927ad3.jpg"
+    },
+    {
       "name": "Tarcisio Do Acordeon",
       "file": "vsk-ff65f684460862b448689a29f7bd95e4c370ef39b8982dcc40957e4199d8d1a3.jpg"
+    },
+    {
+      "name": "Tati Zaqui",
+      "file": "vsk-81e718d92f72234d7a66be8d5f6d643473465a76efcf223eb9f8a5bdb0316668.jpg"
     },
     {
       "name": "Taylor Swift",
       "file": "vsk-3122d377d503379287f2bd592778f32346d46f42d0ed2a0469b33ce62af683e1.jpg"
     },
     {
+      "name": "Tayrone",
+      "file": "vsk-9c9a9a5fe6c3208be5c88786e7ea079d503c667ff3535fd9c0cc68defd2ab17b.jpg"
+    },
+    {
       "name": "Tayrone e Marília Mendonça",
       "file": "vsk-04e272afde781728e850f87ea516133f6c3e23649e31a828ab3dccf4324a57ab.jpg"
+    },
+    {
+      "name": "Tchakabum",
+      "file": "vsk-b26d7f607165e4a598406d7c41725e1cf7baa4f66e15815f03e0d644d8a88433.jpg"
+    },
+    {
+      "name": "Tecno Show",
+      "file": "vsk-940c802a444a7491291602b0a66fb7b1ff7b367fbd93315cf3dfdeb134201098.jpg"
     },
     {
       "name": "Teddy Max",
       "file": "vsk-a026548279421fab638bb67e83236721bc6a95cab8fea274733d87ee401a086d.jpg"
     },
     {
+      "name": "Teddy Swims",
+      "file": "vsk-9b9191b6500798045cd31855feba109f0ba72ea9a764ed7512b79ec01d1ee191.jpg"
+    },
+    {
       "name": "Terra Samba",
       "file": "vsk-bdd443e6d0cfd61c680c4d45851332ecc4dada23663ea71eca04f909b672f4f2.jpg"
     },
     {
+      "name": "Tetê Espíndola",
+      "file": "vsk-907543add12b9daef3c1f79813e354b875d98a1241d1271099c21202b02ec7a9.jpg"
+    },
+    {
+      "name": "Thaeme",
+      "file": "vsk-2dc1868b53a4f77e2f5390f4c8836bdeabc519f8917dcbbde81da27519c8071f.jpg"
+    },
+    {
+      "name": "Thauane",
+      "file": "vsk-7f63588138cbf6d31d6ef068eaecdfe297018e8d214a05f7e61f42e2b2cd62a3.jpg"
+    },
+    {
+      "name": "The Band Perry",
+      "file": "vsk-8697a7e7ac83bcf45ee34108cb5a1ea655928dac26e58481de83d33995c7c3e6.jpg"
+    },
+    {
+      "name": "The Calling",
+      "file": "vsk-6f8e94d19bb67d82c0bdb3e71b15b3820d60844626b734ccb83d723904f0b60c.jpg"
+    },
+    {
+      "name": "The Cardigans",
+      "file": "vsk-8849e7c6ef6eccd336f1ad7de05bd27504cff18937374ecf8eea51407f49601e.jpg"
+    },
+    {
       "name": "The Fevers",
       "file": "vsk-42de83bc4b68617afd29d2b432ed80e07518d3c040c352ddd1b870f26a863aac.jpg"
+    },
+    {
+      "name": "The Jackson 5",
+      "file": "vsk-858ff218827e8a676459dc149df483585a4bcfa054e0d07ddf5eeb3fa763c9dd.jpg"
+    },
+    {
+      "name": "The Outfield",
+      "file": "vsk-0e545518b202be8110fb11e0a5cac545f75ed45ebd81c30787b87a54d4cfebfd.jpg"
+    },
+    {
+      "name": "The Police",
+      "file": "vsk-1544c72d2cec6f413a5557ef8818e6eead9332f7dcda7975b24eb4198b86be30.jpg"
+    },
+    {
+      "name": "The Wanted",
+      "file": "vsk-dffdc024297e19cd3f837d9d227cad7c95a79166a9441670fb2b7e0384e690b8.jpg"
+    },
+    {
+      "name": "The Zutons",
+      "file": "vsk-b685269d8c50cb73de0bb60d4e918029136b935efb3a5c83770cd58b9e9c589a.jpg"
+    },
+    {
+      "name": "Thiago Alex e Mara",
+      "file": "vsk-d42d6e475abefbc9d59240fb8ddd3438919fbe16be3a6341a85ea8e3e90fea2f.jpg"
+    },
+    {
+      "name": "Thiago Brava",
+      "file": "vsk-246b4af7a152ca64c8aab99decbe2308432965c634a9b321fe4b19d98dc9f4f0.jpg"
     },
     {
       "name": "Thiago Martins",
@@ -9732,6 +11396,10 @@
       "file": "vsk-eb2d3c0a695187b0fb67a84fb256a7783488d804193bb72af6bdf8ad86e47b79.jpg"
     },
     {
+      "name": "Tiffany Alvord",
+      "file": "vsk-8706166312b96ee94e2c39cc485ea10038777c8c0967104c3671c10f44160608.jpg"
+    },
+    {
       "name": "Tim Maia",
       "file": "vsk-f0d870a6909857bb02d8bfcfa029c75d6320eedd3ae3585119ab5a99c1ea6599.jpg"
     },
@@ -9742,6 +11410,10 @@
     {
       "name": "Timbalada",
       "file": "vsk-863bcbc5fb3b659c147848fb321946d6e11b54e0aa533a3e84fc6f764aa139c3.jpg"
+    },
+    {
+      "name": "Titãs",
+      "file": "vsk-ae5bb854d31f3a7d66f62b627e8dcb24fc2b73c8d982ef309c0edfcdfe147ddf.jpg"
     },
     {
       "name": "Toke Divinal",
@@ -9760,12 +11432,32 @@
       "file": "vsk-9bf96068df4f99fdd0414766c6c03707808d2340310bf5bbbdb7f95563bc5a94.jpg"
     },
     {
+      "name": "Toni Braxton",
+      "file": "vsk-5fe1d5848f19f99dbe9b1c366dd08609407b953fef56e28e9c9c0eb002c61f36.jpg"
+    },
+    {
+      "name": "Toninho Ferreira",
+      "file": "vsk-a163c12d9bb8f13c7c0894c41c80718832c576b2cea01294116325f78fc1dcd9.jpg"
+    },
+    {
+      "name": "Toninho Geraes",
+      "file": "vsk-13074c6c1f1e247e60a0d940606ca7df531cf39abba4e1fe8a8e53290adcf03a.jpg"
+    },
+    {
       "name": "Tonny Brasil",
       "file": "vsk-96cca1064cb6add9d660da19b9f0e67dce0f4c5ed8f84b8e2d0189f926edb028.jpg"
     },
     {
+      "name": "Tony Salles",
+      "file": "vsk-d1fd65b20b4e4aacbddd26569366b32a55b6d1b3a2c629ae58260041439dccce.jpg"
+    },
+    {
       "name": "Toquinho e Vinicius",
       "file": "vsk-dc058994038790b46380ba9727875b3ad25dc0382be41c9a2fc9126ae336ecb6.jpg"
+    },
+    {
+      "name": "Tracy Chapman",
+      "file": "vsk-675c8731fe3205d86b1299248a93e2f20047138961021d50ae6e62d6d7da5772.jpg"
     },
     {
       "name": "Tribalistas",
@@ -9778,6 +11470,38 @@
     {
       "name": "Trini Lopez",
       "file": "vsk-df247a331b00cb1c625258618c8dbf507086710efbb92b6951608c3fa7e10ca0.jpg"
+    },
+    {
+      "name": "Trio Parada Dura",
+      "file": "vsk-a168c14c3218d2b0054dbf88ec36a1e903e91bec50af1af18a3c7539a5d5c716.jpg"
+    },
+    {
+      "name": "Turma do Pagode",
+      "file": "vsk-7506dab9d1ebe92feb9c85f28df178c0e194365da94c619b8c00bc180094e487.jpg"
+    },
+    {
+      "name": "Tyga",
+      "file": "vsk-ac2376d97913959947bc79a8fbdea38dde62809c7f5e9ddb01d029967dbeb779.jpg"
+    },
+    {
+      "name": "Tyla",
+      "file": "vsk-5c5f6259c784bd4d5260c70690fd4be789e08f572282c4fcee820a65f5f4f5db.jpg"
+    },
+    {
+      "name": "U2",
+      "file": "vsk-90962e5c8616df600f89804bf4c2d47957b4e1e9e2ee207c6722cfe4468034bd.jpg"
+    },
+    {
+      "name": "Unha Pintada",
+      "file": "vsk-c280ec9e6fde83f0514857171749b40bd5a65d969a1fc0ff44675dd0c750a25c.jpg"
+    },
+    {
+      "name": "Usher",
+      "file": "vsk-65e21f6a6fddbbf1d91111958ee05df9aee96e6e0e01729ab8a5179e82ddac03.jpg"
+    },
+    {
+      "name": "Vanessa da Mata",
+      "file": "vsk-862529810851db3fa1ee2609ccd5ed8886219f16144e076768ddd4ae87e76475.jpg"
     },
     {
       "name": "Vanessa Rangel",
@@ -9804,8 +11528,32 @@
       "file": "vsk-1ef23f8a6450ea1f618be3a1bc42126d975f3d98f079585631c3afd10873212a.jpg"
     },
     {
+      "name": "Victor Gandin",
+      "file": "vsk-9322c65603e5979a57cf5862d890cc1162917e28102c7f63057397de2715751b.jpg"
+    },
+    {
+      "name": "Victor Santos",
+      "file": "vsk-1be52112c6a765d407a311ecabf3f37bc34fb557d28b718664d874b2e382fb18.jpg"
+    },
+    {
+      "name": "Villa Baggage",
+      "file": "vsk-e2e03aa4890f54532d2d3f805e3b7091e0398c7bfb21fdb43748c41d4b1ee9d0.jpg"
+    },
+    {
+      "name": "Village People",
+      "file": "vsk-601acd47720fac0f557885078a991438a50f139727e2be34bc3288fe1e91a177.jpg"
+    },
+    {
       "name": "Vingadores do Brega",
       "file": "vsk-3af7c5706cdbc75f253560037bd5b22b7f7758908c1719055a3c46ecb439f55b.jpg"
+    },
+    {
+      "name": "Viny T",
+      "file": "vsk-4c9cef84500118a9db73ea3534c104c3b38c575f41f57dbd901c4fb9d8960585.jpg"
+    },
+    {
+      "name": "Vitinho",
+      "file": "vsk-163930d3f578cc888547064602a7237263307af20a2d00173d8353a67a77623c.jpg"
     },
     {
       "name": "Viviane Batidão",
@@ -9828,6 +11576,14 @@
       "file": "vsk-c48d0182aee5ab2a256aa67ed9c6877282cd4d7fdbc747955d70af8f599d7de6.jpg"
     },
     {
+      "name": "Wanderley Cardoso",
+      "file": "vsk-af32b1fcf9b7414d0939abd23828291b5f010593cf786487f7bab0b22d158aad.jpg"
+    },
+    {
+      "name": "Wesley Safadão",
+      "file": "vsk-de0744b63650a4304e374c2d3a4f68beec520f5397492ef5b130c87006bfcd51.jpg"
+    },
+    {
       "name": "Wesley Safadão E Natanzinho L",
       "file": "vsk-a782531bcc2a5e25f67074d20f24367cbc2603eff4748ddef03473c417079f77.jpg"
     },
@@ -9836,8 +11592,28 @@
       "file": "vsk-10e29ac51cdf19c7cf7ba633d1ab03f8bdc441cbb6f5abfc2048e3293269e2e1.jpg"
     },
     {
+      "name": "Wham!",
+      "file": "vsk-830645313733903d9fdd3b1af1cff3132d307fd25e24d73d95298ebbb40395f2.jpg"
+    },
+    {
+      "name": "Whitney Houston",
+      "file": "vsk-dd9cb3d97b926583e4945c156864e0cf379828273bd9a227e036c43227d0497e.jpg"
+    },
+    {
       "name": "Wilson Simonal",
       "file": "vsk-bb2f2983dbb6b6d1cbe29dd110a27d4f2a0625863ea5d6956b0bef5e7a368826.jpg"
+    },
+    {
+      "name": "Xamã",
+      "file": "vsk-9097f8592df79e0034ecd0526c19c0dfb6fe783318932846aeb307b173cba368.jpg"
+    },
+    {
+      "name": "Xand Avião",
+      "file": "vsk-322a42384d225e931d4d9eeddfe4eb32327e640348d4dfa48316c8d7e97beb59.jpg"
+    },
+    {
+      "name": "Xanddy Harmonia",
+      "file": "vsk-e77fca815647ad020a177d5036eb905cfe6b9c0d741443534ab2f3733d3aa5ee.jpg"
     },
     {
       "name": "Zaynara",
@@ -9848,12 +11624,24 @@
       "file": "vsk-8b8a9b3e1731a7faf55815959ce7c4b05e3b5158a6a7c12d1e997c53a83a7f90.jpg"
     },
     {
+      "name": "Zé Felipe",
+      "file": "vsk-36f14f8fdf41bcb2de0d674654e03be63326aba21072ebe497916fe703842c84.jpg"
+    },
+    {
       "name": "Zé Neto e Cristiano",
       "file": "vsk-70ccfc00f81753cafc0369c782c43f173c43e360a1fb08bfb2556a77f805f0f5.jpg"
     },
     {
       "name": "Zé Ramalho",
       "file": "vsk-7ac9aa8091e104d3297ff0ccd8913faf33adf7920e4d76f55726cc5056334022.jpg"
+    },
+    {
+      "name": "Zé Ricardo e Thiago",
+      "file": "vsk-7a683e5e9809ec2e7243098b1addfde19e43fd196cddd98c6f3996f1ba5265ff.jpg"
+    },
+    {
+      "name": "Zé Trovão e Marruá",
+      "file": "vsk-70a3f1ed4a6ac47ec2fd431d2c9e37dcc5f7dc984c463ebaf901328ab5e2a82a.jpg"
     },
     {
       "name": "Zé Vaqueiro",
