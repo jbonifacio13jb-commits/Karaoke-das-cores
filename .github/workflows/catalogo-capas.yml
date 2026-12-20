@@ -6,6 +6,7 @@ on:
     paths:
       - 'catalogo/capas/**'
       - 'atualizar_capas.py'
+      - 'catalogo/musicas.json'
       - '.github/workflows/catalogo-capas.yml'
   workflow_dispatch:
 
