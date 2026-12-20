@@ -30,6 +30,7 @@ jobs:
         with:
           java-version: '17'
           distribution: 'temurin'
+          cache: gradle
 
       - name: Gerar APK Debug (VIDEOKE SHOW)
         run: |
@@ -75,6 +76,9 @@ jobs:
           cat << 'EOF' > gradle.properties
           android.useAndroidX=true
           android.enableJetifier=true
+          org.gradle.caching=true
+          org.gradle.parallel=false
+          org.gradle.workers.max=2
           EOF
 
           cat << 'EOF' > build.gradle
@@ -160,7 +164,27 @@ jobs:
             chmod +x gradlew
           fi
 
-          ./gradlew assembleDebug
+          # Maven Central pode responder HTTP 429 (Too Many Requests).
+          # O cache do Gradle evita baixar novamente dependências já obtidas.
+          # Se o repositório limitar as requisições, aguarda e tenta novamente.
+          build_ok=false
+          for attempt in 1 2 3; do
+            echo "Tentativa de compilação $attempt de 3"
+            if ./gradlew --no-daemon --max-workers=2 assembleDebug; then
+              build_ok=true
+              break
+            fi
+            if [ "$attempt" -lt 3 ]; then
+              wait_seconds=$((attempt * 30))
+              echo "Compilação falhou. Aguardando ${wait_seconds}s antes de tentar novamente..."
+              sleep "$wait_seconds"
+            fi
+          done
+
+          if [ "$build_ok" != "true" ]; then
+            echo "Não foi possível compilar após 3 tentativas."
+            exit 1
+          fi
 
       - name: Publicar APK Debug como Artefato
         uses: actions/upload-artifact@v4
