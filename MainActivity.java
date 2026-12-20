@@ -54,6 +54,7 @@ import java.nio.charset.StandardCharsets;
 
 public class MainActivity extends Activity {
     private static final int REQ_FOLDER = 1001;
+    private static final String CATALOG_EXPORT_DIR = "catalogo atualizados";
     private WebView webView;
     private volatile Uri rootTreeUri;
     private final ExecutorService remotePool = Executors.newFixedThreadPool(4);
@@ -542,24 +543,51 @@ public class MainActivity extends Activity {
             } catch (Exception e) { return ""; }
         }
         @JavascriptInterface
-        public boolean saveText(String filename, String content) {
-            if (content == null || rootTreeUri == null ||
-                !("lista_atualizada.txt".equals(filename) || "catalogo_pendente.json".equals(filename) ||
-                  "cantores_pendente.json".equals(filename))) return false;
+        public synchronized boolean saveText(String filename, String content) {
+            // Aceita somente os quatro arquivos de exportação do catálogo.
+            final Uri selected = rootTreeUri;
+            if (content == null || selected == null ||
+                !("lista_atualizada.txt".equals(filename) || "diagnostico_capas.txt".equals(filename) ||
+                  "catalogo_pendente.json".equals(filename) || "cantores_pendente.json".equals(filename))) {
+                return false;
+            }
             try {
-                DocumentFile root = DocumentFile.fromTreeUri(MainActivity.this, rootTreeUri);
-                if (root == null || !root.canWrite()) return false;
-                byte[] bytes = content.getBytes(StandardCharsets.UTF_8);
+                final byte[] bytes = content.getBytes(StandardCharsets.UTF_8);
                 if (bytes.length > JSON_LIMIT) return false;
-                DocumentFile target = root.findFile(filename);
-                if (target == null) target = root.createFile(filename.endsWith(".json") ?
+                DocumentFile root = DocumentFile.fromTreeUri(MainActivity.this, selected);
+                if (root == null || !root.exists() || !root.isDirectory() || !root.canWrite()) return false;
+
+                // A pasta é sempre filha da pasta KARAOKÊ escolhida pelo usuário.
+                // Reutiliza a pasta e os arquivos existentes, sem duplicações.
+                DocumentFile folder = root.findFile(CATALOG_EXPORT_DIR);
+                if (folder == null) folder = root.createDirectory(CATALOG_EXPORT_DIR);
+                if (folder == null || !folder.isDirectory() || !folder.canWrite()) return false;
+
+                DocumentFile target = folder.findFile(filename);
+                if (target == null) target = folder.createFile(filename.endsWith(".json") ?
                     "application/json" : "text/plain", filename);
-                if (target == null || target.isDirectory()) return false;
-                try (OutputStream os = getContentResolver().openOutputStream(target.getUri(), "wt")) {
-                    if (os == null) return false;
-                    os.write(bytes); os.flush(); return true;
+                if (target == null || !target.isFile() || !target.canWrite()) return false;
+                // Não escreve em outro armazenamento se o usuário trocou a pasta.
+                if (!selected.equals(rootTreeUri)) return false;
+
+                // "wt" trunca o arquivo antigo. Se o provedor não aceitar a abertura
+                // nesse modo, tenta "rwt"; nunca repete uma escrita parcialmente feita.
+                OutputStream stream;
+                try {
+                    stream = getContentResolver().openOutputStream(target.getUri(), "wt");
+                } catch (Exception unsupportedMode) {
+                    stream = getContentResolver().openOutputStream(target.getUri(), "rwt");
                 }
-            } catch (Exception e) { return false; }
+                if (stream == null) return false;
+                try (OutputStream os = stream) {
+                    os.write(bytes);
+                    os.flush();
+                }
+                return true;
+            } catch (Exception e) {
+                android.util.Log.w("VideokeShow", "Falha ao exportar " + filename, e);
+                return false;
+            }
         }
 
         @JavascriptInterface
