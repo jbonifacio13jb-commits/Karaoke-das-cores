@@ -1106,6 +1106,11 @@
       100% { background-position: 300% 50%; }
     }
 
+    .vsk-remote-focus { outline: 3px solid #fff !important; outline-offset: 2px; box-shadow: 0 0 0 3px #f72585, 0 0 18px #f72585aa !important; }
+    #vsk-system-keyboard { flex:none; height:32px; font-size:12px; }
+    #vsk-system-code[hidden] { display:none !important; }
+    #modal-numpad .modal-card { overflow-y:auto; }
+    @media(max-height:420px) { #modal-numpad .modal-card { gap:5px; } #vsk-system-keyboard { height:28px; } }
   </style>
 </head>
 <body>
@@ -1227,6 +1232,8 @@
         <div id="numpad-code" class="numpad-code">----</div>
         <div id="numpad-preview" class="numpad-preview">Digite os números do código</div>
       </div>
+      <button class="btn btn-start" id="vsk-system-keyboard" type="button">TECLADO DO SISTEMA</button>
+      <input id="vsk-system-code" class="input" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="12" enterkeyhint="done" placeholder="Digite o código" aria-label="Código no teclado do sistema" readonly hidden />
       <div class="numpad-grid">
         <button class="numpad-key" onclick="teclaNumpad('1')">1</button>
         <button class="numpad-key" onclick="teclaNumpad('2')">2</button>
@@ -1239,7 +1246,7 @@
         <button class="numpad-key" onclick="teclaNumpad('9')">9</button>
         <button class="numpad-key" style="color:var(--orange);border-color:var(--orange)" onclick="limparNumpad()">LIMPAR</button>
         <button class="numpad-key" onclick="teclaNumpad('0')">0</button>
-        <button class="numpad-key" style="color:var(--green);border-color:var(--green)" onclick="confirmarNumpad()">OK</button>
+        <button id="vsk-numpad-ok" class="numpad-key" style="color:var(--green);border-color:var(--green)" onclick="confirmarNumpad()">OK</button>
       </div>
     </div>
   </div>
@@ -1247,7 +1254,7 @@
   <div id="modal-cat" class="modal">
     <div class="modal-card">
       <div class="modal-title">CATÁLOGO DE MÚSICAS</div>
-      <input id="cat-search" class="input" type="text" placeholder="Buscar por código, música ou artista..." oninput="filtrarCatalogoVsk(this.value)" />
+      <input id="cat-search" class="input" type="text" enterkeyhint="done" placeholder="Buscar por código, música ou artista..." oninput="filtrarCatalogoVsk(this.value)" />
       <div id="cat-results"></div>
       <div class="modal-actions" id="vsk-catalog-actions">
         <button class="btn btn-start vsk-catalog-action" onclick="atualizarTudoVsk()">ATUALIZAR</button>
@@ -2223,12 +2230,39 @@
         '', 'ZIPs ENCONTRADOS (extraia as imagens, o app não lê dentro do ZIP)', ...state.zipEntries, '', 'SEM CÓDIGO LIVRE', ...(state.limitSkipped || [])
       ].join('\n');
     }
+    // Gera uma pendência por artista, pois uma única capa pode atender todos
+    // os códigos daquele cantor. Só inclui artistas sem capa local nem online.
+    function gerarCapasFaltandoVsk() {
+      const pendentes = new Map();
+      for (const song of state.list) {
+        const artista = String(song.artist || 'ARTISTA DESCONHECIDO').trim();
+        if (buscarCapaArtista(artista, song.code) || arquivoCapaOnlineVsk(artista, song.code)) continue;
+        const chave = chaveCantorConhecidoVsk(artista) || artista.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase();
+        if (!pendentes.has(chave)) pendentes.set(chave, { artist: artista, codes: new Set(), titles: new Set() });
+        const item = pendentes.get(chave);
+        item.codes.add(String(song.code));
+        if (song.title) item.titles.add(String(song.title));
+      }
+      const linhas = [
+        'KARAOKÊ DAS CORES 5.4 - CAPAS FALTANDO',
+        'Uma capa por artista. Salve a imagem usando um dos códigos listados no nome do arquivo.',
+        'Artistas sem capa local ou online: ' + pendentes.size,
+        ''
+      ];
+      for (const item of [...pendentes.values()].sort((a,b) => a.artist.localeCompare(b.artist, 'pt-BR'))) {
+        const codes = [...item.codes].sort((a,b) => Number(a)-Number(b));
+        linhas.push(codes.join(',') + ' | ' + item.artist + ' | ' + [...item.titles].join('; '));
+      }
+      if (!pendentes.size) linhas.push('Nenhuma capa pendente. Todos os artistas possuem capa reconhecida localmente ou no catálogo online.');
+      return linhas.join('\n');
+    }
     function salvarCatalogosPendentesVsk(exibir = false) {
       if (!state.list.length) { if (exibir) alert('Nenhum vídeo local reconhecido.'); return false; }
       gerarListaTXTAtualizada();
       const files = {
         'lista_atualizada.txt': state.generatedTxt,
         'diagnostico_capas.txt': gerarDiagnosticoCapasVsk(),
+        'CAPAS_FALTANDO.txt': gerarCapasFaltandoVsk(),
         'catalogo_pendente.json': JSON.stringify(criarCatalogoLocalVsk(), null, 2),
         'cantores_pendente.json': JSON.stringify(criarCantoresLocalVsk(), null, 2)
       };
@@ -2403,7 +2437,7 @@
       state.folderPicking = false;
       state.loadingSongs = true;
       iniciarLoopIntroCarregamento();
-      const files = Array.from(e.target.files || []);
+      const files = Array.from(e.target.files || []).filter(f=>!/(^|\/)catalogo atualizados(\/|$)/i.test(f.webkitRelativePath||''));
       await carregarArquivosVsk(files);
     });
 
@@ -2506,7 +2540,7 @@
     async function obterCapaLocalVsk(artist, code) {
       const url = buscarCapaArtista(artist, code);
       if (!url) return null;
-      if (/^content:\/\//i.test(url) && window.AndroidHost && typeof AndroidHost.readLocalCover === 'function') {
+      if (/^(?:content|file):\/\//i.test(url) && window.AndroidHost && typeof AndroidHost.readLocalCover === 'function') {
         try {
           const data = AndroidHost.readLocalCover(url);
           if (data) return await imagemAbreVsk(data);
@@ -2633,6 +2667,20 @@
       try { await sincronizarCatalogoOnlineVsk(silent); } catch (_) {}
 
       try {
+      // O último catálogo dessa mesma unidade acompanha o pendrive/SD.
+      // O catálogo oficial do GitHub tem prioridade em caso de conflito.
+      const localExportByPath = new Map(), localExportCodes = new Map();
+      try {
+        if(window.AndroidHost && typeof AndroidHost.readLocalCatalogExport === 'function') {
+          const localDoc=JSON.parse(AndroidHost.readLocalCatalogExport()||'null');
+          if(validarMusicasVsk(localDoc)) for(const x of localDoc.songs) {
+            const c=normalizarCodigoVsk(x.code), path=chaveCaminhoVsk(x.filePath);
+            if(!c||!path)continue;
+            if(VSK_REMOTE.codes.has(c)&&VSK_REMOTE.codes.get(c)!==path)continue;
+            localExportByPath.set(path,{...x,code:c});localExportCodes.set(c,path);
+          }
+        }
+      } catch (_) {}
       const novosSongs = {};
       const novaLista = [];
       const novasCapas = {};
@@ -2678,6 +2726,7 @@
       Object.keys(state.txtMeta).forEach(c => { const code = normalizarCodigoVsk(c); if (code) usados.add(code); });
       Object.values(mapaCodigos).forEach(c => { const code = normalizarCodigoVsk(c); if (code) usados.add(code); });
       VSK_REMOTE.codes.forEach((path, code) => usados.add(code));
+      localExportCodes.forEach((path,code)=>usados.add(code));
       const caminhosVistos = new Set();
       const codigosExplicitos = new Map(), migracoesPorPath = new Map();
       state.limitSkipped = [];
@@ -2781,13 +2830,15 @@
           if (!path || caminhosVistos.has(path)) continue;
           caminhosVistos.add(path);
           const mig = migracoesPorPath.get(path);
-          const saved = normalizarCodigoVsk(mapaCodigos[relPathUpper] || mapaCodigos[path]);
+          const portable = localExportByPath.get(path);
+          const saved = normalizarCodigoVsk((portable&&portable.code)||mapaCodigos[relPathUpper]||mapaCodigos[path]);
           const leg = VSK_REMOTE.byCode.get(explicit || saved);
           let remote = VSK_REMOTE.songs.get(path) || registroLegadoVsk(explicit,name);
           if (!remote && leg && leg.legacy && !vskMigNew.has(leg.code) && (explicit === leg.code || saved === leg.code)) remote = leg;
           const own = code => !!code && !novosSongs[code] &&
             (!vskMigNew.has(code) || !!(mig && mig.code===code) || (remote && remote.code===code)) &&
             (!VSK_REMOTE.codes.has(code) || VSK_REMOTE.codes.get(code) === path || (remote && remote.code===code)) &&
+            (!localExportCodes.has(code)||localExportCodes.get(code)===path||(remote&&remote.code===code)) &&
             (!codigosExplicitos.has(code) || codigosExplicitos.get(code) === path);
           let code = mig && !novosSongs[mig.code] ? mig.code :
             (remote && own(remote.code) ? remote.code : (own(explicit) ? explicit : (own(saved) ? saved : novoCodigoVsk())));
@@ -2802,9 +2853,9 @@
           const artistaPasta = artistaPeloCaminhoVsk(caminhoRelativo);
           // Só use metadados remotos quando pertencem ao código escolhido.
           if (remote && remote.code !== code) remote=null;
-          const title = (mig && mig.title) || (remote && limparTextoExibicao(remote.title)) || (fromTxt && fromTxt.title) ||
+          const title = (mig && mig.title) || (remote && limparTextoExibicao(remote.title)) || (portable && portable.code===code && limparTextoExibicao(portable.title)) || (fromTxt && fromTxt.title) ||
             (parsedFile && parsedFile.title) || (!explicit && artistaPasta ? limparTextoExibicao(name.replace(/\.mp4$/i,'')) : (infoNome && infoNome.title)) || code;
-          let artist = (mig && mig.artist) || (remote && limparTextoExibicao(remote.artist)) || (remote && VSK_REMOTE.singers.get(code)) ||
+          let artist = (mig && mig.artist) || (remote && limparTextoExibicao(remote.artist)) || (remote && VSK_REMOTE.singers.get(code)) || (portable && portable.code===code && limparTextoExibicao(portable.artist)) ||
             (fromTxt && fromTxt.artist) || (parsedFile && parsedFile.artist) ||
             (code === explicit && !VSK_REMOTE.codes.has(code) && VSK_REMOTE.singers.get(code)) ||
             (code === explicit && state.txtArtistas[code]) || artistaPasta || (infoNome && infoNome.artist) || '';
@@ -2908,13 +2959,18 @@
     }
 
     function abrirTecladoCodigo() {
+      if (vskRemoteEditing) vskEndTextEdit(true,false);
+      vskReturnFocus = document.activeElement;
       state.numpadBuffer = '';
       atualizarNumpadDisplay();
       document.getElementById('modal-numpad').classList.add('active');
+      vskFocus(document.querySelector('#modal-numpad .numpad-grid button'));
     }
 
     function fecharTecladoCodigo() {
+      if (vskRemoteEditing) vskEndTextEdit(true,false);
       document.getElementById('modal-numpad').classList.remove('active');
+      if (!vskFocus(vskReturnFocus)) vskDefaultFocus();
     }
 
     function limparNumpad() {
@@ -2946,6 +3002,8 @@
       const displayCode = document.getElementById('numpad-code');
       const previewEl = document.getElementById('numpad-preview');
 
+      const sys = document.getElementById('vsk-system-code');
+      if (sys && sys.value !== digits) sys.value = digits;
       displayCode.textContent = digits ? (digits.length <= 4 ? digits.padEnd(4, '-') : digits) : '----';
       const s = buscarMusicaPorCodigo(digits);
       previewEl.textContent = s
@@ -2991,117 +3049,218 @@
       return true;
     }
 
-    document.addEventListener('keydown', (e) => {
-      const key = e.key;
-      const codeKey = e.code;
-      const numpadOpen = document.getElementById('modal-numpad').classList.contains('active');
-      const catOpen = document.getElementById('modal-cat').classList.contains('active');
-
-      if (numpadOpen) {
-        if (key >= '0' && key <= '9') { e.preventDefault(); teclaNumpad(key); return; }
-        if (key === 'Backspace') { e.preventDefault(); state.numpadBuffer = state.numpadBuffer.slice(0, -1); atualizarNumpadDisplay(); return; }
-        if (key === 'Enter' || codeKey === 'NumpadEnter') { e.preventDefault(); confirmarNumpad(); return; }
-        if (key === 'Escape') { e.preventDefault(); fecharTecladoCodigo(); return; }
+    // Controle unificado: Android nativo, controle D-pad, teclado USB/Bluetooth e browser.
+    let vskRemotePress = null;
+    let vskRemoteEditing = false;
+    let vskReturnFocus = null;
+    const vskTV = (() => { try { return !!window.AndroidHost && AndroidHost.getDeviceKind() === 'tv'; } catch (_) { return false; } })();
+    if (vskTV) document.body.classList.add('vsk-tv');
+    function vskVisible(el) {
+      if (!el || el.disabled || !el.getClientRects().length) return false;
+      const r = el.getBoundingClientRect(), st = getComputedStyle(el);
+      return r.width > 0 && r.height > 0 && st.visibility !== 'hidden' && st.display !== 'none';
+    }
+    function vskScope() {
+      if (document.getElementById('modal-numpad').classList.contains('active')) return document.getElementById('modal-numpad');
+      if (document.getElementById('modal-cat').classList.contains('active')) return document.getElementById('modal-cat');
+      if (document.getElementById('vsk-dots-menu').classList.contains('open')) return document.getElementById('vsk-dots-menu');
+      return document.body;
+    }
+    function vskTargets() {
+      const scope = vskScope();
+      const sel = scope === document.body ? '#vsk-hud .top-bar button, #vsk-dots-btn' : 'button, input:not([type=file])';
+      return Array.from(scope.querySelectorAll(sel)).filter(vskVisible);
+    }
+    function vskFocus(el) {
+      if (!vskVisible(el)) return false;
+      document.querySelectorAll('.vsk-remote-focus').forEach(e=>e.classList.remove('vsk-remote-focus'));
+      if (el.classList.contains('cat-row')) {
+        document.querySelectorAll('#cat-results .cat-row.selected').forEach(e=>e.classList.remove('selected'));
+        el.classList.add('selected');
       }
-
-      // Modo Rockdoido: OK do controle (DPAD center) ou Enter do teclado USB/Bluetooth abre o teclado numérico.
-      if (state.rockdoidoActive && !numpadOpen &&
-          (key === 'Enter' || codeKey === 'NumpadEnter' || key === 'Select' || key === 'OK' || e.keyCode === 23)) {
-        e.preventDefault();
-        if (!e.repeat && Date.now() - (state.rockEnteredAt || 0) > 700) abrirTecladoCodigo();
-        return;
-      }
-
-      if (document.activeElement && document.activeElement.tagName === 'INPUT') {
-        if (key === 'ArrowDown' && catOpen) {
-          e.preventDefault();
-          moverSelecaoCatalogo(1);
-        } else if (key === 'ArrowUp' && catOpen) {
-          e.preventDefault();
-          document.querySelector('.vsk-catalog-action').focus();
-        } else if (key === 'Escape') {
-          e.preventDefault();
-          if (catOpen) fecharCatalogoVsk();
+      try { el.focus({preventScroll:true}); } catch (_) { el.focus(); }
+      el.classList.add('vsk-remote-focus');
+      if (el.closest('#cat-results, #vsk-dots-menu, .modal-card')) el.scrollIntoView({block:'nearest',inline:'nearest'});
+      return true;
+    }
+    function vskDefaultFocus() {
+      const scope=vskScope();
+      let preferred=scope.id==='modal-numpad' ? document.querySelector('#modal-numpad .numpad-grid button') :
+        scope.id==='modal-cat' ? document.getElementById('cat-search') :
+        scope.id==='vsk-dots-menu' ? scope.querySelector('button') : vskReturnFocus;
+      if (!vskFocus(preferred)) vskFocus(vskTargets()[0]);
+    }
+    function vskMoveFocus(direction) {
+      const items=vskTargets(), active=document.activeElement;
+      if (!items.length) return false;
+      if (!items.includes(active)) { vskDefaultFocus(); return true; }
+      const scope=vskScope();
+      if (scope.id==='modal-cat') {
+        const rows=Array.from(document.querySelectorAll('#cat-results .cat-row')).filter(vskVisible);
+        const actions=Array.from(document.querySelectorAll('.vsk-catalog-action')).filter(vskVisible);
+        const search=document.getElementById('cat-search'), i=rows.indexOf(active), a=actions.indexOf(active);
+        if (active===search) {
+          if (direction==='ArrowDown') return vskFocus(rows[0]||actions[0]);
+          if (direction==='ArrowUp') return vskFocus(actions[actions.length-1]);
+          return true;
         }
-        return;
-      }
-
-      if (catOpen) {
-        const action = document.activeElement && document.activeElement.classList.contains('vsk-catalog-action');
-        if (action) {
-          const buttons = Array.from(document.querySelectorAll('.vsk-catalog-action'));
-          const idx = buttons.indexOf(document.activeElement);
-          if (key === 'ArrowLeft' || key === 'ArrowRight') {
-            e.preventDefault(); buttons[(idx + (key === 'ArrowRight' ? 1 : buttons.length - 1)) % buttons.length].focus(); return;
-          }
-          if (key === 'ArrowUp' || key === 'ArrowDown') { e.preventDefault(); document.getElementById('cat-search').focus(); return; }
-          if (key === 'Enter' || key === 'OK' || key === 'Select' || e.keyCode === 23) { e.preventDefault(); document.activeElement.click(); return; }
+        if (i>=0) {
+          if (direction==='ArrowDown') return vskFocus(rows[i+1]||actions[0]||search);
+          if (direction==='ArrowUp') return vskFocus(rows[i-1]||search);
+          if (direction==='ArrowLeft') return vskFocus(search);
+          if (direction==='ArrowRight') return vskFocus(actions[0]||search);
         }
-        if (key === 'ArrowDown') { e.preventDefault(); moverSelecaoCatalogo(1); return; }
-        if (key === 'ArrowUp') { e.preventDefault(); moverSelecaoCatalogo(-1); return; }
-        if (key === 'Enter' || codeKey === 'NumpadEnter') {
-          e.preventDefault();
-          const sel = document.querySelector('#cat-results .cat-row.selected') || (document.activeElement && document.activeElement.classList.contains('cat-row') ? document.activeElement : null);
-          if (sel) sel.click();
-          return;
-        }
-        if (key === 'Escape' || key === 'Backspace') {
-          e.preventDefault();
-          fecharCatalogoVsk();
-          return;
+        if (a>=0) {
+          if (direction==='ArrowUp') return vskFocus(rows[rows.length-1]||search);
+          if (direction==='ArrowDown') return vskFocus(search);
+          if (direction==='ArrowRight') return vskFocus(actions[(a+1)%actions.length]);
+          if (direction==='ArrowLeft') return vskFocus(actions[(a+actions.length-1)%actions.length]);
         }
       }
-
-      if (key >= '0' && key <= '9') {
-        state.buffer += key;
-        if (state.buffer === ROCKDOIDO_CODE) {
-          clearTimeout(state.bufTimer);
-          state.buffer = '';
-          alternarModoRockdoido();
-          return;
-        }
-        if (!state.rockdoidoActive) {
-          atualizarOsd(state.buffer);
-        }
-        clearTimeout(state.bufTimer);
-        state.bufTimer = setTimeout(() => {
-          const val = state.buffer;
-          state.buffer = '';
-          if (processarCodigoEspecial(val)) return;
-          const s = buscarMusicaPorCodigo(val);
-          if (s) adicionarMusicaNaFila(s);
-        }, 1400);
-        return;
+      if (scope.id==='vsk-dots-menu') {
+        const i=items.indexOf(active);
+        if (direction==='ArrowUp'||direction==='ArrowDown') return vskFocus(items[(i+(direction==='ArrowDown'?1:items.length-1))%items.length]);
+        if (direction==='ArrowLeft') { scope.classList.remove('open'); return vskFocus(document.getElementById('vsk-dots-btn')); }
       }
-
-      if (state.rockdoidoActive) return;
-
-      if (key === 'MediaTrackNext' || key === 'n' || key === 'N') {
-        e.preventDefault();
-        vskSkip();
-      } else if (key === 'MediaStop' || key === 's' || key === 'S') {
-        e.preventDefault();
-        vskStop();
-      } else if (key === 'MediaPlayPause' || key === ' ') {
-        if (state.songActive && video.style.display === 'block') {
-          e.preventDefault();
-          if (video.paused) video.play().catch(() => {});
-          else video.pause();
-        } else if (state.queue.length > 0) {
-          e.preventDefault();
-          vskStart();
-        }
-      } else if (key === 'c' || key === 'C' || key === 'F2') {
-        e.preventDefault();
-        abrirCatalogoVsk();
-      } else if (key === 'Escape' || key === 'Backspace') {
-        e.preventDefault();
-        fecharTecladoCodigo();
-        fecharCatalogoVsk();
-        document.getElementById('vsk-queue-dropdown').classList.remove('open');
-        document.getElementById('vsk-dots-menu').classList.remove('open');
+      const a=active.getBoundingClientRect(), ax=a.left+a.width/2, ay=a.top+a.height/2;
+      const horizontal=direction==='ArrowLeft'||direction==='ArrowRight', sign=(direction==='ArrowLeft'||direction==='ArrowUp')?-1:1;
+      let best=null,score=Infinity;
+      for (const el of items) {
+        if (el===active) continue;
+        const b=el.getBoundingClientRect(), x=b.left+b.width/2-ax, y=b.top+b.height/2-ay;
+        const primary=(horizontal?x:y)*sign, cross=Math.abs(horizontal?y:x);
+        if (primary<=1) continue;
+        const aligned=horizontal ? Math.min(a.bottom,b.bottom)>Math.max(a.top,b.top) : Math.min(a.right,b.right)>Math.max(a.left,b.left);
+        const value=primary+cross*(aligned?.55:3)+(!aligned?80:0);
+        if (value<score) {score=value;best=el;}
       }
+      if (best) return vskFocus(best);
+      if (scope===document.body && horizontal) return vskFocus(items[direction==='ArrowLeft'?items.length-1:0]);
+      return true;
+    }
+    function vskSetEditing(value) {
+      vskRemoteEditing=!!value;
+      try { if(window.AndroidHost && AndroidHost.setRemoteTextEditing) AndroidHost.setRemoteTextEditing(vskRemoteEditing); } catch(_) {}
+    }
+    function vskBeginTextEdit(input) {
+      if (!input) return;
+      input.hidden=false; input.readOnly=false;
+      vskSetEditing(true);
+      try { if(document.activeElement===input)input.blur(); input.focus(); } catch (_) {}
+      try { if(window.AndroidHost && AndroidHost.showSystemKeyboard) AndroidHost.showSystemKeyboard(); } catch(_) {}
+    }
+    function vskEndTextEdit(hide=true, restore=true) {
+      const input=document.activeElement;
+      vskSetEditing(false);
+      if (input && input.tagName==='INPUT') input.blur();
+      const cat=document.getElementById('cat-search'), code=document.getElementById('vsk-system-code');
+      if (vskTV) cat.readOnly=true;
+      if (code) {code.hidden=true;code.readOnly=true;}
+      try { if(hide&&window.AndroidHost&&AndroidHost.hideSystemKeyboard) AndroidHost.hideSystemKeyboard(); } catch(_) {}
+      if (restore) {
+        if (vskScope().id==='modal-numpad') vskFocus(document.getElementById('vsk-numpad-ok'));
+        else if (vskScope().id==='modal-cat') vskFocus(cat);
+      }
+    }
+    window.vskImeDismissed = function() { if(vskRemoteEditing) vskEndTextEdit(false,true); };
+    const vskSysCode=document.getElementById('vsk-system-code');
+    const vskSearchInput=document.getElementById('cat-search');
+    if (vskTV) vskSearchInput.readOnly=true;
+    document.getElementById('vsk-system-keyboard').onclick = () => {
+      vskSysCode.value=state.numpadBuffer;
+      vskBeginTextEdit(vskSysCode);
+    };
+    vskSysCode.addEventListener('input',()=>{state.numpadBuffer=vskSysCode.value.replace(/\D/g,'').slice(0,12);vskSysCode.value=state.numpadBuffer;atualizarNumpadDisplay();});
+    vskSearchInput.addEventListener('click',()=>vskBeginTextEdit(vskSearchInput));
+    vskSearchInput.addEventListener('focus',()=>{if(!vskTV) vskSetEditing(true);});
+    document.addEventListener('focusin', e=>{
+      if(e.target.tagName!=='INPUT'&&vskRemoteEditing) vskEndTextEdit(true,false);
     });
+    function vskCancelRemotePress() {
+      if(vskRemotePress) clearTimeout(vskRemotePress.timer);
+      vskRemotePress=null;
+    }
+    window.vskRemoteCancel = vskCancelRemotePress;
+    function vskRemoteKey(key,phase='down',repeat=false) {
+      const isArrow=['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(key);
+      const isOk=key==='Enter'||key==='OK'||key==='Select'||key===' ';
+      const digit=/^[0-9]$/.test(key);
+      const scope=vskScope();
+      if (vskRemoteEditing) {
+        if(phase==='down'&&key==='Escape') {vskEndTextEdit();return true;}
+        if(phase==='down'&&key==='Enter') {
+          if(document.activeElement===vskSysCode) {vskEndTextEdit(true,false);confirmarNumpad();if(vskScope().id==='modal-numpad')vskFocus(document.getElementById('vsk-numpad-ok'));}
+          else {vskEndTextEdit(true,false);vskFocus(document.querySelector('#cat-results .cat-row')||vskSearchInput);}
+          return true;
+        }
+        return false;
+      }
+      if (isArrow) { if(phase==='down'){vskCancelRemotePress();registrarInteracaoPalco();vskMoveFocus(key);} return true; }
+      if (digit) {
+        if(phase==='down'&&!repeat) {
+          registrarInteracaoPalco();
+          if (scope.id!=='modal-numpad') {
+            if (scope.id==='modal-cat') fecharCatalogoVsk();
+            document.getElementById('vsk-dots-menu').classList.remove('open');
+            abrirTecladoCodigo();
+          }
+          teclaNumpad(key);
+          vskFocus(document.getElementById('vsk-numpad-ok'));
+        }
+        return true;
+      }
+      if (key==='Backspace'||key==='Escape') {
+        if (phase==='down'&&!repeat) {
+          if(key==='Backspace'&&scope.id==='modal-numpad') {state.numpadBuffer=state.numpadBuffer.slice(0,-1);atualizarNumpadDisplay();}
+          else window.vskNativeBack();
+        }
+        return true;
+      }
+      if(isOk) {
+        if(phase==='down') {
+          if(repeat||vskRemotePress) return true;
+          registrarInteracaoPalco();
+          if(state.rockdoidoActive&&scope.id!=='modal-numpad') {
+            if(Date.now()-(state.rockEnteredAt||0)>700) abrirTecladoCodigo();
+            vskRemotePress={target:null,held:true};return true;
+          }
+          const items=vskTargets();
+          if(!items.includes(document.activeElement)) vskDefaultFocus();
+          const target=document.activeElement;
+          if(!items.includes(target)&&!vskTargets().includes(target)) return true;
+          const press={target,held:false,timer:null};vskRemotePress=press;
+          if(target.id==='vsk-btn-exit') press.timer=setTimeout(()=>{if(vskRemotePress===press){press.held=true;sairDoApp(false);}},5000);
+          else if(target.classList.contains('btn-cat')) press.timer=setTimeout(()=>{if(vskRemotePress===press){press.held=true;if(window.vskAlternarQrPalco)window.vskAlternarQrPalco();}},650);
+          return true;
+        }
+        const press=vskRemotePress;vskCancelRemotePress();
+        if(!press||press.held||!vskVisible(press.target)) return true;
+        if(press.target.tagName==='INPUT') vskBeginTextEdit(press.target);
+        else {press.target.click();setTimeout(()=>{if(!vskRemoteEditing&&!vskTargets().includes(document.activeElement))vskDefaultFocus();},0);}
+        return true;
+      }
+      if(phase!=='down'||repeat||state.rockdoidoActive) return false;
+      if(key==='MediaTrackNext'||key==='n'||key==='N'){vskSkip();return true;}
+      if(key==='MediaStop'||key==='s'||key==='S'){vskStop();return true;}
+      if(key==='MediaPlayPause'){
+        if(state.songActive&&video.style.display==='block'){if(video.paused)video.play().catch(()=>{});else video.pause();}
+        else if(state.queue.length)vskStart();
+        return true;
+      }
+      if(key==='c'||key==='C'||key==='F2'){abrirCatalogoVsk();return true;}
+      return false;
+    }
+    window.vskRemoteKey=vskRemoteKey;
+    function vskDomKey(e) {
+      if(e.isComposing||e.keyCode===229) return;
+      let key=e.key;
+      if(e.code==='NumpadEnter'||e.keyCode===23)key='Enter';
+      if(/^Numpad[0-9]$/.test(e.code))key=e.code.slice(-1);
+      if(vskRemoteKey(key,e.type==='keyup'?'up':'down',e.repeat)){e.preventDefault();e.stopImmediatePropagation();}
+    }
+    document.addEventListener('keydown',vskDomKey,true);
+    document.addEventListener('keyup',vskDomKey,true);
+    window.addEventListener('blur',vskCancelRemotePress);
 
     document.addEventListener('click', (e) => {
       const dotsBtn = document.getElementById('vsk-dots-btn');
@@ -3306,19 +3465,29 @@
     }
 
     window.vskNativeBack = function() {
+      vskCancelRemotePress();
+      if (vskRemoteEditing) { vskEndTextEdit(); return; }
       if (document.getElementById('modal-numpad').classList.contains('active')) { fecharTecladoCodigo(); return; }
       if (document.getElementById('modal-cat').classList.contains('active')) { fecharCatalogoVsk(); return; }
+      const menu=document.getElementById('vsk-dots-menu'), queue=document.getElementById('vsk-queue-dropdown');
+      if(menu.classList.contains('open')){menu.classList.remove('open');vskFocus(document.getElementById('vsk-dots-btn'));return;}
+      if(queue.classList.contains('open')){queue.classList.remove('open');vskDefaultFocus();return;}
       if (state.rockdoidoActive) abrirTecladoCodigo();
     };
 
     function abrirCatalogoVsk() {
+      vskReturnFocus=document.activeElement;
       document.getElementById('modal-cat').classList.add('active');
+      document.getElementById('cat-search').value='';
       filtrarCatalogoVsk('');
-      setTimeout(() => document.getElementById('cat-search').focus(), 60);
+      if(vskTV){document.getElementById('cat-search').readOnly=true;vskFocus(document.getElementById('cat-search'));}
+      else setTimeout(() => { if(document.getElementById('modal-cat').classList.contains('active')) vskBeginTextEdit(document.getElementById('cat-search')); },60);
     }
 
     function fecharCatalogoVsk() {
+      if(vskRemoteEditing)vskEndTextEdit(true,false);
       document.getElementById('modal-cat').classList.remove('active');
+      if(!vskFocus(vskReturnFocus))vskDefaultFocus();
     }
 
     function filtrarCatalogoVsk(q) {
@@ -3381,7 +3550,7 @@
     powerButton.addEventListener('keyup',e=>{if(teclaSaida(e)){e.preventDefault();e.stopPropagation();cancelarSaida();if(!vskExiting)sairDoApp(true);}});
     // Modo Rockdoido: tocar na tela abre o teclado numérico para digitar o código e sair.
     document.addEventListener('click', (e) => {
-      if (!state.rockdoidoActive) return;
+      if (!state.rockdoidoActive || e.target.closest('#modal-numpad')) return;
       if (Date.now() - (state.rockEnteredAt || 0) < 700) return;
       if (document.getElementById('modal-numpad').classList.contains('active')) return;
       abrirTecladoCodigo();
@@ -3403,6 +3572,7 @@
         splashImg.src = state.logoUrl;
       }
       if (!window.AndroidHost) abrirPastaVsk();
+      if (vskTV) setTimeout(vskDefaultFocus,150);
     });
   </script>
 
@@ -3457,6 +3627,7 @@
         state.qrStageVisible = !state.qrStageVisible;
         atualizarQrPalco();
       }
+      window.vskAlternarQrPalco=alternarQrPalco;
       function iniciarPressao() {
         clearTimeout(holdTimer);
         holdDisparado = false;

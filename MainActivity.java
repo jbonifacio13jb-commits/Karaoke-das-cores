@@ -544,11 +544,12 @@ public class MainActivity extends Activity {
         }
         @JavascriptInterface
         public synchronized boolean saveText(String filename, String content) {
-            // Aceita somente os quatro arquivos de exportação do catálogo.
+            // Aceita os arquivos de exportação do catálogo e a lista exclusiva de capas faltantes.
             final Uri selected = rootTreeUri;
             if (content == null || selected == null ||
                 !("lista_atualizada.txt".equals(filename) || "diagnostico_capas.txt".equals(filename) ||
-                  "catalogo_pendente.json".equals(filename) || "cantores_pendente.json".equals(filename))) {
+                  "CAPAS_FALTANDO.txt".equals(filename) || "catalogo_pendente.json".equals(filename) ||
+                  "cantores_pendente.json".equals(filename))) {
                 return false;
             }
             try {
