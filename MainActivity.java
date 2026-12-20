@@ -63,6 +63,7 @@ public class MainActivity extends Activity {
     private static final int COVER_LIMIT = 2 * 1024 * 1024;
     private boolean rockDoidoActive = false;
     private boolean initialLoaded = false;
+    private AlertDialog exitDialog;
     private volatile boolean foreground = false;
     private static final String TOKEN_KEY = "vsk-github-catalog-token";
     private static final String GITHUB_API = "https://api.github.com/repos/jbonifacio13jb-commits/Karaoke-das-cores";
@@ -134,7 +135,8 @@ public class MainActivity extends Activity {
     protected void onDestroy() {
         remotePool.shutdownNow();
         publishPool.shutdownNow();
-        if (webView != null) { webView.destroy(); webView = null; }
+        if (exitDialog != null) { exitDialog.dismiss(); exitDialog = null; }
+        if (webView != null) { webView.onPause(); webView.stopLoading(); webView.destroy(); webView = null; }
         super.onDestroy();
     }
 
@@ -147,6 +149,35 @@ public class MainActivity extends Activity {
                 Toast.makeText(this, "Seletor de pastas indisponível.", Toast.LENGTH_LONG).show();
             }
         });
+    }
+
+    private void finishKaraoke() {
+        if (isFinishing()) return;
+        if (webView != null) {
+            webView.evaluateJavascript("if(window.vskPrepareExit) window.vskPrepareExit();", null);
+            webView.onPause();
+            webView.stopLoading();
+        }
+        // Encerra o modo fixado, se estiver ativo, e volta à tela inicial.
+        try { stopLockTask(); } catch (Exception ignored) {}
+        try {
+            Intent home = new Intent(Intent.ACTION_MAIN);
+            home.addCategory(Intent.CATEGORY_HOME);
+            home.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            startActivity(home);
+        } catch (Exception ignored) {}
+        finishAndRemoveTask();
+    }
+    private void confirmExitKaraoke() {
+        if (isFinishing() || (exitDialog != null && exitDialog.isShowing())) return;
+        exitDialog = new AlertDialog.Builder(this)
+            .setTitle("Sair do Karaokê?")
+            .setMessage("A reprodução será encerrada.")
+            .setNegativeButton("Continuar", null)
+            .setPositiveButton("Sair", (dialog, which) -> finishKaraoke())
+            .create();
+        exitDialog.setOnDismissListener(d -> { exitDialog = null; if (!isFinishing()) hideSystemUI(); });
+        exitDialog.show();
     }
 
     private void hideSystemUI() {
@@ -425,7 +456,7 @@ public class MainActivity extends Activity {
         @JavascriptInterface public void configureGitHub() { showGitHubSettings(); }
         @JavascriptInterface public boolean hasGitHubToken() { return !githubToken().isEmpty(); }
         @JavascriptInterface public String readBundledCatalog(String name) {
-            if (!"musicas.json".equals(name)) return "";
+            if (!"musicas.json".equals(name) && !"cantores.json".equals(name)) return "";
             try { return new String(readLimited(getAssets().open("catalogo/" + name), JSON_LIMIT), StandardCharsets.UTF_8); }
             catch (Exception e) { return ""; }
         }
@@ -611,7 +642,20 @@ public class MainActivity extends Activity {
 
         @JavascriptInterface
         public void exitApp() {
-            runOnUiThread(() -> finishAndRemoveTask());
+            runOnUiThread(() -> finishKaraoke());
+        }
+        @JavascriptInterface
+        public void askExitApp() {
+            runOnUiThread(() -> confirmExitKaraoke());
+        }
+        @JavascriptInterface
+        public String readLocalCover(String uriStr) {
+            try {
+                Uri uri = Uri.parse(uriStr);
+                if (!"content".equals(uri.getScheme())) return "";
+                byte[] data = readLimited(getContentResolver().openInputStream(uri), COVER_LIMIT);
+                return imageData("local", data);
+            } catch (Exception e) { return ""; }
         }
     }
 }

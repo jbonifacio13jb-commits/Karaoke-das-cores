@@ -1264,7 +1264,7 @@
     const ROCKDOIDO_CODE = '1308801393';
 
     const state = {
-      songs: {}, list: [], queue: [], covers: {}, intros: [], txtMeta: {}, txtArtistas: {},
+      songs: {}, list: [], queue: [], covers: {}, coversByCode: {}, coverEntries: [], zipEntries: [], intros: [], txtMeta: {}, txtArtistas: {},
       bgSlides: [], bgIndex: 0,
       rockSlides: [], rockAudioFile: null, rockAudioUrl: '',
       defaultIntroUrl: 'intro.mp4',
@@ -1947,13 +1947,43 @@
       if (partes.length < 2) return '';
       let pasta = partes[partes.length - 2] || '';
       if (/^[A-Z]$/i.test(pasta) && partes.length >= 3) pasta = partes[partes.length - 3] || '';
-      if (/^(KARAOKE|KARAOKÊ|VIDEOS?|MUSICAS?|MÚSICAS?)$/i.test(pasta)) return '';
+      if (/^(KARAOKE|VIDEOS?|MUSICAS?|0 9)$/.test(chaveArtistaVsk(pasta))) return '';
       return limparTextoExibicao(pasta);
     }
 
     // Somente leitura pública. A pasta local continua sendo a fonte dos MP4.
+    const VSK_REVISION = '4digitos-2026-12-20';
+    const VSK_RESERVADOS = ["0016","0017","0043","0044","0045","0046","0047","0048","0066","0067","0068","0069","0070","0071","0471","1756","2379","2380","2391","2392","2393","2394","2395","2396","2397","2398","2399","2409","2410","2416","2417","2418","2419","2420","2421","2422","2423","2424","2425","2426","2427","2445","2446","2447","2448","2449","2450","2451","2457","2458","2459","2460","2461","2468","2469","2470","2471","2472","2473","2474","2475","2476","2477","2478","2479","2480","2481","2482","2483","2484","2485","2486","2487","2488","2489","2490","2491","2492","2493","2494","2495","2496","2497","2498","2499","2500","2501","2502","2503","2504","2505","2506","2507","2508","2509","2510","2511","2512","2513","2514","2515","2516","2517","2518","2519","2520","2521","2522","2523","2524","2525","2526","2527","2528","2529","2530","2531","2532","2533","2534","2535","2536","2537","2538","2539","2540","2541","2542","2543","2544","2545","2546","2547","2548","2549","2550","2551","2552","2553","2554","2555","2556","2557","2558","2559","2560","2561","2562","2563"];
+    // Migração específica do catálogo exportado no APK 5.2.
+    const VSK_MIGRACAO = [{"old":"275921","code":"2613","raw":"​🎤ATRÁS DO HORIZONTE – SABINO DO ACORDEON(720P HD)","artist":"SABINO DO ACORDEON","title":"ATRÁS DO HORIZONTE"},{"old":"275922","code":"2614","raw":"ALCIONE - MEU ÉBANO - KARAOKÊ 2(720P HD)","artist":"ALCIONE","title":"MEU ÉBANO"},{"old":"275923","code":"2615","raw":"AMOR DE CONTRABANDO AÇAÍ E PIMENTA KARAOKÊ(720P HD)","artist":"AÇAÍ E PIMENTA","title":"AMOR DE CONTRABANDO"},{"old":"275924","code":"2616","raw":"ANNA DI OLIVEIRA - SET 5 CANÇÕES(720P 60FPS)","artist":"ANNA DI OLIVEIRA","title":"SET 5 CANÇÕES"},{"old":"275925","code":"2617","raw":"APAGA APAGA APAGA MEU AMOR POR FAVOR- DANILO E DAVI","artist":"DANILO E DAVI","title":"APAGA APAGA APAGA MEU AMOR POR FAVOR"},{"old":"275926","code":"2618","raw":"O AMOR NÃO É BRINQUEDO - KIKO NETTO","artist":"KIKO NETTO","title":"O AMOR NÃO É BRINQUEDO"},{"old":"275927","code":"2619","raw":"BANDA AL4 REATRÔ DE VOLTA AO COMEÇO MY MISTAKE MATINÊ TCHAU TCHAU AMOR QUANDO FLORESCER","artist":"BANDA AL4","title":"RETRÔ – MEDLEY"},{"old":"275928","code":"2620","raw":"BANDA BADALAÇÃO - FICA COMIGO(360P)","artist":"BANDA BADALAÇÃO","title":"FICA COMIGO"},{"old":"275929","code":"2621","raw":"BANDA LOUCA MISTURA MELODY DO GUERREIRÃO DUETO(360P)","artist":"BANDA LOUCA MISTURA","title":"MELODY DO GUERREIRÃO (DUETO)"},{"old":"275930","code":"2622","raw":"BANDA OS BROTHERS - DJ IGOR(360P)","artist":"BANDA OS BROTHERS","title":"DJ IGOR"},{"old":"275931","code":"2623","raw":"BANDA PEROLA NEGRA - A MENINA DA JANEJA - GARIMPEIRO - POP SOM - CAMINHONEIRO(360P)","artist":"BANDA PÉROLA NEGRA","title":"MEDLEY"},{"old":"275932","code":"2624","raw":"BANDA QUERO MAIS EQUIPE BARÃO VERMELHO (DUETO)(360P)","artist":"BANDA QUERO MAIS EQUIPE BARÃO VERMELHO","title":"DUETO"},{"old":"275933","code":"2625","raw":"BANDA RAYLAIDE - TRANSASOM(360P)","artist":"BANDA RAYLAIDE","title":"TRANSASOM"},{"old":"275934","code":"2626","raw":"BANDA RITCHE SONHOS E PLANOS (ACOMPANHAMENTO MASCULINO)(360P)","artist":"BANDA RITCHE","title":"SONHOS E PLANOS"},{"old":"275935","code":"2627","raw":"BANDA SAYONARA DECLARAÇÃO DE AMOR(720P)","artist":"BANDA SAYONARA","title":"DECLARAÇÃO DE AMOR"},{"old":"275936","code":"2628","raw":"BANDA TANAKARA - CHOREI(360P)","artist":"BANDA TANAKARA","title":"CHOREI"},{"old":"275937","code":"2629","raw":"BANDA XEIRO VERDE - PASSA O SERROTE(360P)","artist":"BANDA XEIRO VERDE","title":"PASSA O SERROTE"},{"old":"275938","code":"2630","raw":"BANDA XEIRO VERDE BEBA DOIDA(360P)","artist":"BANDA XEIRO VERDE","title":"BEBA DOIDA"},{"old":"275939","code":"2631","raw":"BELL MARQUES - POT-POURRI - PLAYBACK(360P)","artist":"BELL MARQUES","title":"POT-POURRI"},{"old":"275940","code":"2632","raw":"BIJUTERIA - BRUNO E MARRONE(360P)","artist":"BRUNO E MARRONE","title":"BIJUTERIA"},{"old":"275941","code":"2633","raw":"BOLA DE FOGO - ATOLADINHA(360P)","artist":"BOLA DE FOGO","title":"ATOLADINHA"},{"old":"275942","code":"2634","raw":"BOLADONA - TATI QUEBRA BARRACO(360P)","artist":"TATI QUEBRA BARRACO","title":"BOLADONA"},{"old":"275943","code":"2635","raw":"COMPANHIA DO CALYPSO - BANG BANG ( KARAOKE )(360P)","artist":"COMPANHIA DO CALYPSO","title":"BANG BANG"},{"old":"275944","code":"2636","raw":"COMPANHIA DO CALYPSO ZAP ZUM(360P)","artist":"COMPANHIA DO CALYPSO","title":"ZAP ZUM"},{"old":"275945","code":"2637","raw":"CONDE SÓ BREGA NÃO DEVO NADA A NINGUÉM - KARAOKÊ","artist":"CONDE SÓ BREGA","title":"NÃO DEVO NADA A NINGUÉM"},{"old":"275946","code":"2638","raw":"CONDE SÓ BREGA NÃO DEVO NADA A NINGUÉM - KARAOKÊ(360P)","artist":"CONDE SÓ BREGA","title":"NÃO DEVO NADA A NINGUÉM (360P)"},{"old":"275947","code":"2639","raw":"CURIÓ DO BICO DOCE GONZAGA BLANTZ - KARAOKÊ(720P HD)","artist":"ARTISTA DESCONHECIDO","title":"CURIÓ DO BICO DOCE GONZAGA BLANTZ - KARAOKÊ(720P HD)"},{"old":"275948","code":"2640","raw":"DAQUI PRA SEMPRE - KARAOKÊ MANU BAHTIDÃO COM BACKING VOCALS(360P)","artist":"MANU BAHTIDÃO","title":"DAQUI PRA SEMPRE"},{"old":"275949","code":"2641","raw":"DONA ONETE BANZEIRO(360P)","artist":"DONA ONETE","title":"BANZEIRO"},{"old":"275950","code":"2642","raw":"DUAS - NADSON FERINHA (KARAOKÊ VERSION)(360P)","artist":"NADSON O FERINHA","title":"DUAS"},{"old":"275951","code":"2643","raw":"ERRO GOSTOSO - SIMONE MENDES","artist":"SIMONE MENDES","title":"ERRO GOSTOSO"},{"old":"275952","code":"2644","raw":"EU SOU GDK - BANDA RICHTER(360P)","artist":"BANDA RICHTER","title":"EU SOU GDK"},{"old":"275953","code":"2645","raw":"EVA - IVETE SANGALO - KARAOKE(360P)","artist":"IVETE SANGALO","title":"EVA"},{"old":"275954","code":"2646","raw":"EVONEY FERNANDES ( SEU OSMAR ) - NEM UMA CARTA PRA LEMBRAR (DIGA PRA MIM) 🎙️(360P)","artist":"EVONEY FERNANDES","title":"NEM UMA CARTA PRA LEMBRAR"},{"old":"275955","code":"2647","raw":"FICA AMOR - ALEMÃO DO FORRÓ - KARAOKÊ(360P)","artist":"ALEMÃO DO FORRÓ","title":"FICA AMOR"},{"old":"275956","code":"2648","raw":"FORROZÃO TROPYKÁLIA JB - PLANETA DE CORES(720P HD)","artist":"FORROZÃO TROPYKÁLIA","title":"PLANETA DE CORES"},{"old":"275957","code":"2649","raw":"GABI AMARANTOS FOGUINHO (ROCKDOIDO)(360P)","artist":"GABI AMARANTOS","title":"FOGUINHO"},{"old":"275958","code":"2650","raw":"GRELO - SÓ FÉ - (KARAOKÊ)(360P)","artist":"GRELO","title":"SÓ FÉ"},{"old":"275959","code":"2651","raw":"HARRISON LEMOS BANDA PINTUS - GALERA DO ROCK(720P 60FPS)","artist":"HARRISON LEMOS BANDA PINTUS","title":"GALERA DO ROCK"},{"old":"275960","code":"2652","raw":"HOJE -MC LUDMILLA - KARAOKÊFDC","artist":"MC LUDMILLA","title":"HOJE"},{"old":"275961","code":"2653","raw":"JACK SOM É AMOR SEM FIM - BANDA VÊNUS (COM LETRA)(720P HD)","artist":"BANDA VÊNUS","title":"JACK SOM É AMOR SEM FIM"},{"old":"275962","code":"2654","raw":"JONATHAN DA NOVA GERAÇÃO JONATHAN COSTA KARAOKE COMPLETO(360P)","artist":"JONATHAN COSTA","title":"JONATHAN DA NOVA GERAÇÃO"},{"old":"275963","code":"2655","raw":"JURANDY - DJ DINHO(360P)","artist":"JURANDY","title":"DJ DINHO"},{"old":"275964","code":"2656","raw":"KEYLA LIMA NELSINHO RODRIGUES PRÍNCIPE NEGRO - KARAOKÊ(360P)","artist":"KEYLA LIMA NELSINHO RODRIGUES","title":"PRÍNCIPE NEGRO"},{"old":"275965","code":"2657","raw":"LEMBRANÇAS DE UM BEIJO - FAGNER [VERSÃO FORRÓ]","artist":"FAGNER","title":"LEMBRANÇAS DE UM BEIJO (VERSÃO FORRÓ)"},{"old":"275966","code":"2658","raw":"LENNE BANDEIRA - LOUCA SAUDADE(360P)","artist":"LENNE BANDEIRA","title":"LOUCA SAUDADE"},{"old":"275967","code":"2659","raw":"LENNE BANDEIRA NEGO LINDO(360P)","artist":"LENNE BANDEIRA","title":"NEGO LINDO"},{"old":"275968","code":"2660","raw":"LIBERA O TOIM - ARRIBA SAIA (FAVOR OLHE A DESCRIÇÃO)(360P)","artist":"ARRIBA SAIA","title":"LIBERA O TOIM"},{"old":"275969","code":"2661","raw":"MAMONAS ASSASSINAS VIRA - VIRA -ETERNOS KARAOKÊ(360P)","artist":"MAMONAS ASSASSINAS","title":"VIRA-VIRA"},{"old":"275970","code":"2662","raw":"MARCELO WALL - DON T CRY(360P)","artist":"MARCELO WALL","title":"DON'T CRY"},{"old":"275971","code":"2663","raw":"MARCELO WALL - PALAVRAS(360P)","artist":"MARCELO WALL","title":"PALAVRAS"},{"old":"275972","code":"2664","raw":"MARÍLIA MENDONÇA - LEÃO 🎙️(360P)","artist":"MARÍLIA MENDONÇA","title":"LEÃO"},{"old":"275973","code":"2665","raw":"MENOS É MAIS - CORAÇÃO PARTIDO (CORAZÓN PARTÍO)","artist":"MENOS É MAIS","title":"CORAÇÃO PARTIDO (CORAZÓN PARTÍO)"},{"old":"275974","code":"2666","raw":"MENOS É MAIS SIMONE MENDES - P DO PECADO","artist":"MENOS É MAIS SIMONE MENDES","title":"P DO PECADO"},{"old":"275975","code":"2667","raw":"MILLA - NETINHO","artist":"NETINHO","title":"MILLA"},{"old":"275976","code":"2668","raw":"NÃO SOU TUA - BANDA XEIRO VERDE (KARAOKÊ)(360P)","artist":"BANDA XEIRO VERDE","title":"NÃO SOU TUA"},{"old":"275977","code":"2669","raw":"NÃO TEM LUA - ASA DE ÁGUIA 🎤(360P)","artist":"ASA DE ÁGUIA","title":"NÃO TEM LUA"},{"old":"275978","code":"2670","raw":"NELSINHO RODRIGUES - NOSSA CANÇÃO(720P HD)","artist":"NELSINHO RODRIGUES","title":"NOSSA CANÇÃO"},{"old":"275979","code":"2671","raw":"NO MEIO DO PITIÚ DONA ONETE - KARAOKÊ(360P)","artist":"DONA ONETE","title":"NO MEIO DO PITIÚ"},{"old":"275980","code":"2672","raw":"NOSSA CANÇÃO - NELSINHO RODRIGUES","artist":"NELSINHO RODRIGUES","title":"NOSSA CANÇÃO"},{"old":"275981","code":"2673","raw":"O QUE É QUE TEM (E PRA DEIXAR ACONTECER) - JORGE E MATEUS","artist":"JORGE E MATEUS","title":"O QUE É QUE TEM (E PRA DEIXAR ACONTECER)"},{"old":"275982","code":"2674","raw":"ONDE ANDA MEU AMOR - KARAOKÊ - LÉO MAGALHÃES(360P)","artist":"LÉO MAGALHÃES","title":"ONDE ANDA MEU AMOR"},{"old":"275983","code":"2675","raw":"O PIPOQUEIRO NOVO AUDIO(720P HD)","artist":"ARTISTA DESCONHECIDO","title":"O PIPOQUEIRO"},{"old":"275984","code":"2676","raw":"PÁSSARO DE FOGO (VAI SE ENTREGAR PRA MIM) - PAULA FERNANDES","artist":"PAULA FERNANDES","title":"PÁSSARO DE FOGO (VAI SE ENTREGAR PRA MIM)"},{"old":"275985","code":"2677","raw":"PAULO SÉRGIO - ÚLTIMA CANÇÃO - KAROKÊ(360P)","artist":"PAULO SÉRGIO","title":"ÚLTIMA CANÇÃO"},{"old":"275986","code":"2678","raw":"PEGA O GUANABARA - ALANZIM COREANO (KARAOKÊ VERSION)(360P)","artist":"ALANZIM COREANO","title":"PEGA O GUANABARA"},{"old":"275987","code":"2679","raw":"PINDUCA - CARIMBÓ DO MACACO - KARAOKÊ(360P)","artist":"PINDUCA","title":"CARIMBÓ DO MACACO"},{"old":"275988","code":"2680","raw":"PINDUCA - GAROTA DO TACACÁ - KARAOKÊ(360P)","artist":"PINDUCA","title":"GAROTA DO TACACÁ"},{"old":"275989","code":"2681","raw":"POSTURADO E CALMO - LÉO SANTANA (KARAOKÊ VERSION)(360P)","artist":"LÉO SANTANA","title":"POSTURADO E CALMO"},{"old":"275990","code":"2682","raw":"PROTEÇÃO DE TELA - TARCÍSIO DO ACORDEON(360P)","artist":"TARCÍSIO DO ACORDEON","title":"PROTEÇÃO DE TELA"},{"old":"275991","code":"2683","raw":"QUEM É O LOUCO ENTRE NÓS - NADSON O FERINHA (KARAOKÊ VERSION)(720P HD)","artist":"NADSON O FERINHA","title":"QUEM É O LOUCO ENTRE NÓS"},{"old":"275992","code":"2684","raw":"QUEM MANDA EM MIM (ARROCHA) ZAYNARA (COM LETRA)(360P)","artist":"ZAYNARA","title":"QUEM MANDA EM MIM (ARROCHA)"},{"old":"275993","code":"2685","raw":"RAUL SEIXAS - MEDO DA CHUVA - KARAOKÊ(720P HD)","artist":"RAUL SEIXAS","title":"MEDO DA CHUVA"},{"old":"275994","code":"2686","raw":"RAUL SEIXAS - METAMORFOSE AMBULANTE - KARAOKÊ(720P HD)","artist":"RAUL SEIXAS","title":"METAMORFOSE AMBULANTE"},{"old":"275995","code":"2687","raw":"RAUL SEIXAS GITA KARAOKÊ(720P HD)","artist":"RAUL SEIXAS","title":"GITA"},{"old":"275996","code":"2688","raw":"RAUL SEIXAS TENTE OUTRA VEZ KARAOKÊ(720P HD)","artist":"RAUL SEIXAS","title":"TENTE OUTRA VEZ"},{"old":"275997","code":"2689","raw":"REQUEBRA - OLODUM(360P)","artist":"OLODUM","title":"REQUEBRA"},{"old":"275998","code":"2690","raw":"RIBAMAR JOSÉ EU TE AMO","artist":"RIBAMAR JOSÉ","title":"EU TE AMO"},{"old":"275999","code":"2691","raw":"ROBERTA MIRANDA - MEU DENGO ( KARAOKE )(720P HD)","artist":"ROBERTA MIRANDA","title":"MEU DENGO"},{"old":"276000","code":"2692","raw":"ROBERTA MIRANDA -DOI DUAS TAÇAS SÃO TANTAS COISAS AS VEZES TU AS VEZES EU - KARAOKÊ(720P HD)","artist":"ROBERTA MIRANDA","title":"DÓI / DUAS TAÇAS / SÃO TANTAS COISAS / ÀS VEZES TU ÀS VEZES EU"},{"old":"276001","code":"2693","raw":"ROBERTA MIRANDA VÁ COM DEUS KARAOKÊ(720P HD)","artist":"ROBERTA MIRANDA","title":"VÁ COM DEUS"},{"old":"276002","code":"2694","raw":"ROBERTO CARLOS - MALENA - KARAOKÊ(360P)","artist":"ROBERTO CARLOS","title":"MALENA"},{"old":"276003","code":"2695","raw":"ROBERTO CARLOS - POT-POURRI - KARAOKÊ(360P)","artist":"ROBERTO CARLOS","title":"POT-POURRI"},{"old":"276004","code":"2696","raw":"SAUDADE DE ROSA (BARTÔ GALENO)(360P)","artist":"BARTÔ GALENO","title":"SAUDADE DE ROSA"},{"old":"276005","code":"2697","raw":"SE JOGA NO PASSINHO - BRISA STAR THIAGO JHONATHAN (KARAOKÊ VERSION)(360P)","artist":"BRISA STAR THIAGO JHONATHAN","title":"SE JOGA NO PASSINHO"},{"old":"276006","code":"2698","raw":"SEM MEDO DE SER FELIZ - ZEZÉ DI CAMARGO LUCIANO(360P)","artist":"ZEZÉ DI CAMARGO E LUCIANO","title":"SEM MEDO DE SER FELIZ"},{"old":"276007","code":"2699","raw":"SENHORITA - SERESTA(720P KFD)","artist":"ARTISTA DESCONHECIDO","title":"SENHORITA - SERESTA"},{"old":"276008","code":"2700","raw":"SET BREGAÇO -11MUSICAS TOM MASCULINO (360P)","artist":"ARTISTA DESCONHECIDO","title":"SET BREGAÇO - 11 MÚSICAS"},{"old":"276009","code":"2701","raw":"SINHÁ PUREZA (CARIMBÓ) PINDUCA (COM LETRA)(360P)","artist":"PINDUCA","title":"SINHÁ PUREZA (CARIMBÓ)"},{"old":"276010","code":"2702","raw":"SÓ PRA CONTRARIAR - NOSSO SONHO NÃO É ILUSÃO TÃO SÓ PAGODEANOS90(360P)","artist":"SÓ PRA CONTRARIAR","title":"NOSSO SONHO NÃO É ILUSÃO / MEDLEY PAGODE ANOS 90"}];
+    const vskMigOld = new Map(VSK_MIGRACAO.map(x=>[x.old,x]));
+    const vskMigNew = new Map(VSK_MIGRACAO.map(x=>[x.code,x]));
+    function chaveArquivoMigradoVsk(name) {
+      return String(name || '').replace(/\.mp4$/i,'').replace(/^\d{1,6}\s*[-–—]\s*/,'')
+        .normalize('NFD').replace(/[\u0300-\u036f\u200B-\u200D\uFEFF]/g,'')
+        .replace(/[^A-Za-z0-9]+/g,' ').toUpperCase().trim();
+    }
+    const vskMigName = new Map(VSK_MIGRACAO.map(x=>[chaveArquivoMigradoVsk(x.raw),x]));
+    function codigoMigradoVsk(raw) {
+      const v = String(raw || '').trim();
+      const m = vskMigOld.get(v);
+      return m ? m.code : normalizarCodigoVsk(v);
+    }
+    function migracaoArquivoVsk(f, salvo, unico = false) {
+      const name = f.name || '', path = f.webkitRelativePath || f.path || name;
+      const explicit = (name.match(/^(\d{1,6})(?=\s|[-–—]|\.mp4$)/i)||[])[1] || '';
+      const k = chaveArquivoMigradoVsk(name);
+      const antigo = vskMigOld.get(explicit) || vskMigOld.get(String(salvo || ''));
+      if (antigo && (k === chaveArquivoMigradoVsk(antigo.raw) || /^\d+\.mp4$/i.test(name))) return antigo;
+      // Código curto existente não deve ser trocado pelo nome de uma cópia da mesma música.
+      if (normalizarCodigoVsk(explicit) || (normalizarCodigoVsk(salvo) && !vskMigNew.has(normalizarCodigoVsk(salvo)))) return null;
+      const byName = vskMigName.get(k);
+      if (byName && (unico || /\/(?:VIDEOS?|VÍDEOS?|MUSICAS?|MÚSICAS?)\//i.test('/'+path.replace(/\\/g,'/')) ||
+          normalizarCodigoVsk(salvo) === byName.code)) return byName;
+      return null;
+    }
     const VSK_CATALOG_BASE = 'https://raw.githubusercontent.com/jbonifacio13jb-commits/Karaoke-das-cores/main/catalogo/';
-    const VSK_REMOTE = { songs: new Map(), codes: new Map(), byCode: new Map(), singers: new Map(), covers: new Map() };
+    const VSK_REMOTE = { songs: new Map(), codes: new Map(), byCode: new Map(), singers: new Map(), covers: new Map(), coversByCode: new Map() };
     let vskSyncPromise = null, vskSyncAt = 0, vskRequestId = 0;
     const vskRequests = new Map();
     const vskCoverPromises = new Map();
@@ -1974,7 +2004,7 @@
     }
     function normalizarCodigoVsk(codigo) {
       const raw = String(codigo == null ? '' : codigo).trim();
-      if (!/^\d{1,6}$/.test(raw) || Number(raw) < 1) return '';
+      if (!/^\d{1,9}$/.test(raw) || Number(raw) < 1 || Number(raw) > 9999) return '';
       return String(Number(raw)).padStart(4, '0');
     }
     function chaveCaminhoVsk(caminho) {
@@ -1985,7 +2015,7 @@
       return parts.join('/');
     }
     function validarMusicasVsk(doc) {
-      if (!doc || doc.schemaVersion !== 1 || !Array.isArray(doc.songs)) return false;
+      if (!doc || doc.schemaVersion !== 1 || doc.catalogRevision !== VSK_REVISION || !Array.isArray(doc.songs)) return false;
       const codes = new Set(), paths = new Set();
       for (const s of doc.songs) {
         if (!s || typeof s.filePath !== 'string' || !/\.mp4$/i.test(s.filePath) ||
@@ -1997,7 +2027,7 @@
       return true;
     }
     function validarArtistasVsk(doc) {
-      return !!(doc && doc.schemaVersion === 1 && Array.isArray(doc.artists) &&
+      return !!(doc && doc.schemaVersion === 1 && doc.catalogRevision === VSK_REVISION && Array.isArray(doc.artists) &&
         doc.artists.every(a => a && typeof a.name === 'string' && Array.isArray(a.codes) &&
           a.codes.every(c => !!normalizarCodigoVsk(c))));
     }
@@ -2013,7 +2043,10 @@
     }
     function validarCapasVsk(doc) {
       return !!(doc && doc.schemaVersion === 1 && Array.isArray(doc.artists) &&
-        doc.artists.every(a => a && typeof a.name === 'string' && chaveArtistaVsk(a.name) && arquivoCapaValidoVsk(a.file)));
+        doc.artists.every(a => a && typeof a.name === 'string' && chaveArtistaVsk(a.name) && arquivoCapaValidoVsk(a.file) &&
+          (a.codes == null || (Array.isArray(a.codes) && a.codes.every(c => /^\d{1,6}$/.test(String(c)))))) &&
+        (doc.byCode == null || (Array.isArray(doc.byCode) && doc.byCode.every(a => a && /^\d{1,6}$/.test(String(a.code)) &&
+          typeof a.name === 'string' && arquivoCapaValidoVsk(a.file)))));
     }
     function lerCacheVsk(name, oldKey) {
       try {
@@ -2039,7 +2072,13 @@
       } catch (_) {}
     }
     async function carregarPublicoVsk(name, valid, oldKey) {
-      const saved = lerCacheVsk(name, oldKey);
+      let saved = lerCacheVsk(name, oldKey);
+      if (!valid(saved) && window.AndroidHost && typeof AndroidHost.readBundledCatalog === 'function') {
+        try { const bundled = JSON.parse(AndroidHost.readBundledCatalog(name) || 'null'); if (valid(bundled)) saved=bundled; } catch (_) {}
+      }
+      if (!valid(saved) && !window.AndroidHost && name==='musicas.json') {
+        try { const bundled=await (await fetch('catalogo/musicas.json')).json(); if (valid(bundled)) saved=bundled; } catch (_) {}
+      }
       try {
         // Primeiro tenta o Android. Se a ponte existir mas não responder,
         // não encerra a busca: usa o GitHub como fallback público.
@@ -2070,6 +2109,7 @@
       VSK_REMOTE.byCode = new Map();
       VSK_REMOTE.singers = new Map();
       VSK_REMOTE.covers = new Map();
+      VSK_REMOTE.coversByCode = new Map();
       vskCoverReady.clear();
       vskCoverPromises.clear();
       if (musicas) for (const s of musicas.songs) {
@@ -2090,7 +2130,23 @@
         }
       }
       conflicts.forEach(code => VSK_REMOTE.singers.delete(code));
-      if (capas) for (const a of capas.artists) VSK_REMOTE.covers.set(chaveArtistaVsk(a.name), a.file);
+      if (capas) {
+        const conflitos = new Set();
+        function addCode(raw, name, file) {
+          const c = codigoMigradoVsk(raw);
+          if (!c) return;
+          const k = chaveArtistaVsk(name);
+          const anterior = VSK_REMOTE.coversByCode.get(c);
+          if (anterior && anterior.name !== k && anterior.name && k) conflitos.add(c);
+          else if (!anterior || (!anterior.name && k)) VSK_REMOTE.coversByCode.set(c, {name:k, file});
+        }
+        for (const a of capas.artists) {
+          VSK_REMOTE.covers.set(chaveArtistaVsk(a.name), a.file);
+          for (const c of a.codes || []) addCode(c, a.name, a.file);
+        }
+        for (const a of capas.byCode || []) addCode(a.code, a.name, a.file);
+        conflitos.forEach(c => VSK_REMOTE.coversByCode.delete(c));
+      }
     }
     async function sincronizarCatalogoOnlineVsk(force = false) {
       if (vskSyncPromise) return vskSyncPromise;
@@ -2120,12 +2176,13 @@
       const mapa = new Map();
       state.list.forEach(x => {
         const nome = (x.artist || '').trim();
-        if (!nome) return;
-        if (!mapa.has(nome)) mapa.set(nome, []);
-        mapa.get(nome).push(String(x.code));
+        const chave = chaveCantorConhecidoVsk(nome);
+        if (!chave) return;
+        if (!mapa.has(chave)) mapa.set(chave, {name:nome,codes:[]});
+        mapa.get(chave).codes.push(String(x.code));
       });
-      return { schemaVersion: 1, updatedAt: new Date().toISOString(), artists: [...mapa]
-        .map(([name, codes]) => ({ name, codes: [...new Set(codes)].sort((a,b) => Number(a)-Number(b)) }))
+      return { schemaVersion: 1, catalogRevision: VSK_REVISION, updatedAt: new Date().toISOString(), artists: [...mapa.values()]
+        .map(({name, codes}) => ({ name, codes: [...new Set(codes)].sort((a,b) => Number(a)-Number(b)) }))
         .sort((a,b) => a.name.localeCompare(b.name, 'pt-BR')) };
     }
     function criarCatalogoLocalVsk() {
@@ -2133,6 +2190,7 @@
         schemaVersion: 1,
         updatedAt: new Date().toISOString(),
         source: 'Videoke Show',
+        catalogRevision: VSK_REVISION,
         songs: state.list.map(x => ({
           code: String(x.code), title: x.title || '', artist: x.artist || '',
           filePath: caminhoPublicoVsk(x.file)
@@ -2140,11 +2198,37 @@
         artists: criarCantoresLocalVsk().artists
       };
     }
+    function gerarDiagnosticoCapasVsk() {
+      const local = [], online = [], missing = [], high = [];
+      const musicaLinha = s => [s.code, s.artist || 'ARTISTA DESCONHECIDO', s.title, caminhoPublicoVsk(s.file)].join(' | ');
+      for (const song of state.list) {
+        const linha = musicaLinha(song);
+        if (buscarCapaArtista(song.artist, song.code)) local.push(linha);
+        else if (arquivoCapaOnlineVsk(song.artist, song.code)) online.push(linha);
+        else missing.push(linha);
+        if (String(song.code).length > 4 || /ROBERTA MIRANDA/i.test(song.artist || '')) high.push(linha);
+      }
+      const test = state.songs['2692'];
+      return [
+        'KARAOKÊ DAS CORES 5.4 - DIAGNÓSTICO DE CAPAS (somente nomes/caminhos relativos)',
+        'Capa indexada não significa que a imagem foi decodificada ou que o GitHub está acessível.',
+        'Vídeos: ' + state.list.length + ' | Imagens locais reconhecidas: ' + state.coverEntries.length,
+        'Com capa local: ' + local.length + ' | Só índice online: ' + online.length + ' | Sem associação: ' + missing.length,
+        'Capacidade: 9999 códigos; não cadastrados por lotação: ' + (state.limitSkipped || []).length,
+        'Código 2692 (antigo 276000): ' + (test ? musicaLinha(test) + ' | ' + (buscarCapaArtista(test.artist,test.code) ? 'CAPA LOCAL' : arquivoCapaOnlineVsk(test.artist,test.code) ? 'ÍNDICE ONLINE' : 'SEM CAPA') : 'não encontrado entre os vídeos locais'),
+        '', 'CÓDIGOS LONGOS E ROBERTA MIRANDA', ...high,
+        '', 'SEM ASSOCIAÇÃO DE CAPA', ...missing,
+        '', 'SÓ ÍNDICE ONLINE', ...online,
+        '', 'IMAGENS ENCONTRADAS NA PASTA', ...state.coverEntries.map(a => a.path + ' | ' + a.name + ' | ' + a.codes.join(', ')),
+        '', 'ZIPs ENCONTRADOS (extraia as imagens, o app não lê dentro do ZIP)', ...state.zipEntries, '', 'SEM CÓDIGO LIVRE', ...(state.limitSkipped || [])
+      ].join('\n');
+    }
     function salvarCatalogosPendentesVsk(exibir = false) {
       if (!state.list.length) { if (exibir) alert('Nenhum vídeo local reconhecido.'); return false; }
       gerarListaTXTAtualizada();
       const files = {
         'lista_atualizada.txt': state.generatedTxt,
+        'diagnostico_capas.txt': gerarDiagnosticoCapasVsk(),
         'catalogo_pendente.json': JSON.stringify(criarCatalogoLocalVsk(), null, 2),
         'cantores_pendente.json': JSON.stringify(criarCantoresLocalVsk(), null, 2)
       };
@@ -2178,7 +2262,7 @@
       if (!r || !r.legacy) return null;
       const base = String(r.filePath).split('/').pop();
       const canon = n => String(n).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase().replace(/\s+/g,' ').trim();
-      return canon(base) === canon(name) || /^\d{1,6}\.mp4$/i.test(name) ? r : null;
+      return canon(base) === canon(name) || chaveArquivoMigradoVsk(base) === chaveArquivoMigradoVsk(name) || /^\d{1,4}\.mp4$/i.test(name) ? r : null;
     }
     let vskPublishing = false, vskPublishSignature = '', vskRescanRequested = false;
     function statusOnlineVsk(txt) {
@@ -2205,12 +2289,12 @@
           if (oldPath !== path && !existing.legacy) throw new Error('Conflito de código');
           if (oldPath !== path && existing.legacy) {
             const oldFile = oldPath.split('/').pop(), newFile = path.split('/').pop();
-            if (oldFile !== newFile && !new RegExp('^0*'+Number(code)+'\\.MP4$').test(newFile)) throw new Error('Conflito de código legado');
+            if (oldFile !== newFile && chaveArquivoMigradoVsk(oldFile) !== chaveArquivoMigradoVsk(newFile) && !new RegExp('^0*'+Number(code)+'\\.MP4$').test(newFile)) throw new Error('Conflito de código legado');
           }
           if (existing.legacy) {
             byPath.delete(oldPath);
             Object.assign(existing,{filePath:item.filePath}); delete existing.legacy;
-            if (!existing.artist && item.artist) existing.artist = item.artist;
+            if (!chaveCantorConhecidoVsk(existing.artist) && chaveCantorConhecidoVsk(item.artist)) existing.artist = item.artist;
             byPath.set(path,existing); mudou = true;
           }
         } else {
@@ -2221,7 +2305,7 @@
       songs.sort((a,b)=>Number(a.code)-Number(b.code));
       const artists = new Map();
       for (const x of songs) {
-        const k = chaveArtistaVsk(x.artist); if (!k) continue;
+        const k = chaveCantorConhecidoVsk(x.artist); if (!k) continue;
         if (!artists.has(k)) artists.set(k,{name:x.artist,codes:[]});
         artists.get(k).codes.push(normalizarCodigoVsk(x.code));
       }
@@ -2343,7 +2427,7 @@
     window.onNativeFolderLoaded = async function(entries, silent = false) {
       const files = (entries || []).map(it => ({name:it.name,webkitRelativePath:it.path || it.name,contentUri:it.uri}));
       if (silent && !vskCanRefresh()) return;
-      const sig = JSON.stringify(files.map(f=>f.webkitRelativePath).filter(n=>!/(lista_atualizada\.txt|catalogo_pendente\.json|cantores_pendente\.json)$/i.test(n)).sort());
+      const sig = JSON.stringify(files.map(f=>f.webkitRelativePath).filter(n=>!/(lista_atualizada\.txt|diagnostico_capas\.txt|catalogo_pendente\.json|cantores_pendente\.json)$/i.test(n)).sort());
       if (silent && sig === vskLastFileSignature && !vskRescanRequested && ++vskTicks % 5 !== 0) { publicarCatalogoVsk(); return; }
       vskLastFileSignature = sig;
       vskLastFiles = files;
@@ -2376,24 +2460,62 @@
       return Math.max(total, 1);
     }
 
-    function buscarCapaArtista(artist) {
-      const chave = normalizarChave(artist);
-      if (!chave) return null;
-
-      if (state.covers[chave]) return state.covers[chave];
-
-      // Aceita sufixos no nome do arquivo (ex.: "ARTISTA 2026.jpg"),
-      // mas não escolhe capas por coincidência de palavras isoladas.
-      const keys = Object.keys(state.covers).filter(k => k !== '__CAPAOFICIAL__');
-      const correspondencia = keys.find(k =>
-        k === chave || k.startsWith(chave + ' ') ||
-        k.endsWith(' ' + chave) || k.includes(' ' + chave + ' ')
-      );
-      return correspondencia ? state.covers[correspondencia] : null;
+    // Uma capa por cantor. Códigos são lidos como tokens inteiros, nunca concatenados.
+    function interpretarNomeCapaVsk(name) {
+      const stem = String(name || '').replace(/\.(?:jpe?g|png|webp|gif)$/i, '').trim();
+      let artist = stem, codes = [];
+      const prefix = stem.match(/^(\d{1,6}(?:\s*[,;+_]\s*\d{1,6})*)\s*[-–—]\s*(.+)$/);
+      const suffix = stem.match(/^(.+?)\s*[-–—]\s*(\d{1,6}(?:\s*[,;+_]\s*\d{1,6})*)$/);
+      const only = stem.match(/^(\d{1,6}(?:\s*[,;+_]\s*\d{1,6})*)$/);
+      if (prefix) { codes = prefix[1].match(/\d+/g); artist = prefix[2]; }
+      else if (only) { codes = only[1].match(/\d+/g); artist = ''; }
+      else if (suffix) { codes = suffix[2].match(/\d+/g); artist = suffix[1]; }
+      return {name:chaveArtistaVsk(artist), codes:[...new Set(codes.map(codigoMigradoVsk).filter(Boolean))]};
     }
-
-    async function obterCapaOnlineVsk(artist) {
-      const file = VSK_REMOTE.covers.get(chaveArtistaVsk(artist));
+    function chaveCantorConhecidoVsk(artist) {
+      const k = chaveArtistaVsk(artist);
+      return /^(ARTISTA DESCONHECIDO|DESCONHECIDO|UNKNOWN|SEM ARTISTA|VIDEOS?|KARAOKE|MUSICAS?)$/.test(k) ? '' : k;
+    }
+    function selecionarCapaPorCodigoVsk(mapa, artist, code) {
+      const a = mapa instanceof Map ? mapa.get(normalizarCodigoVsk(code)) : mapa[normalizarCodigoVsk(code)];
+      const k = chaveCantorConhecidoVsk(artist);
+      // Código com artista diferente não substitui a capa de alguém conhecido.
+      return a && (!a.name || !k || a.name === k) ? a : null;
+    }
+    function buscarCapaArtista(artist, code) {
+      const k = chaveCantorConhecidoVsk(artist);
+      const a = selecionarCapaPorCodigoVsk(state.coversByCode, artist, code);
+      return (k && state.covers[k]) || (a && a.url) || null;
+    }
+    function arquivoCapaOnlineVsk(artist, code) {
+      const a = selecionarCapaPorCodigoVsk(VSK_REMOTE.coversByCode, artist, code);
+      return VSK_REMOTE.covers.get(chaveCantorConhecidoVsk(artist)) || (a && a.file) || null;
+    }
+    function imagemAbreVsk(candidate) {
+      if (!candidate) return Promise.resolve(null);
+      return new Promise(resolve => {
+        const img = new Image();
+        let done = false;
+        const finish = v => { if (done) return; done=true; clearTimeout(timer); resolve(v); };
+        const timer = setTimeout(() => finish(null), 4000);
+        img.onload = () => finish(candidate);
+        img.onerror = () => finish(null);
+        img.src = candidate;
+      });
+    }
+    async function obterCapaLocalVsk(artist, code) {
+      const url = buscarCapaArtista(artist, code);
+      if (!url) return null;
+      if (/^content:\/\//i.test(url) && window.AndroidHost && typeof AndroidHost.readLocalCover === 'function') {
+        try {
+          const data = AndroidHost.readLocalCover(url);
+          if (data) return await imagemAbreVsk(data);
+        } catch (_) {}
+      }
+      return imagemAbreVsk(url);
+    }
+    async function obterCapaOnlineVsk(artist, code) {
+      const file = arquivoCapaOnlineVsk(artist, code);
       if (!arquivoCapaValidoVsk(file)) return null;
       if (vskCoverReady.has(file)) return vskCoverReady.get(file);
       if (vskCoverPromises.has(file)) return vskCoverPromises.get(file);
@@ -2405,14 +2527,8 @@
         if (!url) url = publicUrl;
 
         // Confirma que a imagem realmente abre antes de guardar no cache.
-        const carregarImagem = candidate => new Promise(resolve => {
-          const img = new Image();
-          img.onload = () => resolve(candidate);
-          img.onerror = () => resolve(null);
-          img.src = candidate;
-        });
-        let validUrl = await carregarImagem(url);
-        if (!validUrl && url !== publicUrl) validUrl = await carregarImagem(publicUrl);
+        let validUrl = await imagemAbreVsk(url);
+        if (!validUrl && url !== publicUrl) validUrl = await imagemAbreVsk(publicUrl);
         if (!validUrl) {
           console.warn('[VIDEOKE] Capa não encontrada no Android nem no GitHub:', file);
           return null;
@@ -2434,7 +2550,7 @@
 
     function parseLinhaCatalogo(rawName) {
       const semExt = (rawName || '').replace(/\.mp4$/i, '').trim();
-      const m = semExt.match(/^(\d{1,6})\s*[-–—]\s*(.+)$/);
+      const m = semExt.match(/^(\d{1,4})(?:\s*[-–—]\s*|\s+)(.+)$/);
       if (!m) return null;
 
       const code = normalizarCodigoVsk(m[1]);
@@ -2531,13 +2647,14 @@
       state.txtMeta = {};
       state.txtArtistas = {};
       let proximoCodigo = 1;
+      const capasPorCodigo = {}, capasConflitantes = new Set(), coverEntries = [], zipEntries = [];
       const usados = new Set();
             let mapaCodigos = {};
 
       for (const f of files) {
         const name = f.name || '';
         const low = name.toLowerCase();
-        if (low.endsWith('.txt') && low !== 'lista_atualizada.txt') {
+        if (low.endsWith('.txt') && !['lista_atualizada.txt','diagnostico_capas.txt','mapa_codigos_antigo_novo.txt','originais_nao_presentes_na_exportacao.txt'].includes(low)) {
           try {
             let txt = '';
             if (f.contentUri && window.AndroidHost && AndroidHost.readText) {
@@ -2555,31 +2672,44 @@
 
       // Reserva códigos remotos, TXT e nomes explícitos para impedir colisões.
       try { mapaCodigos = JSON.parse(localStorage.getItem('vsk_codigos_auto') || '{}') || {}; } catch (_) { mapaCodigos = {}; }
+      VSK_RESERVADOS.forEach(c=>usados.add(c));
+      VSK_MIGRACAO.forEach(m=>usados.add(m.code));
+      usados.add('2612');
       Object.keys(state.txtMeta).forEach(c => { const code = normalizarCodigoVsk(c); if (code) usados.add(code); });
       Object.values(mapaCodigos).forEach(c => { const code = normalizarCodigoVsk(c); if (code) usados.add(code); });
       VSK_REMOTE.codes.forEach((path, code) => usados.add(code));
       const caminhosVistos = new Set();
-      const codigosExplicitos = new Map();
+      const codigosExplicitos = new Map(), migracoesPorPath = new Map();
+      state.limitSkipped = [];
+      const contagemNomes = new Map();
+      files.forEach(f=>{if (/\.mp4$/i.test(f.name||'')) { const k=chaveArquivoMigradoVsk(f.name); contagemNomes.set(k,(contagemNomes.get(k)||0)+1); }});
       files.forEach(f => {
         const n = f.name || '';
         if (!/\.mp4$/i.test(n) || /^(?:intro[1-5]?|intr2)\.mp4$/i.test(n)) return;
-        const p = parseLinhaCatalogo(n), m = n.match(/^(\d{1,6})\.mp4$/i);
+        const path = chaveCaminhoVsk(caminhoPublicoVsk(f));
+        const rel = String(f.webkitRelativePath || f.path || n).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase().replace(/\\/g,'/');
+        const migration = migracaoArquivoVsk(f,mapaCodigos[rel] || mapaCodigos[path],contagemNomes.get(chaveArquivoMigradoVsk(n))===1);
+        if (migration && !codigosExplicitos.has(migration.code)) {
+          migracoesPorPath.set(path,migration); codigosExplicitos.set(migration.code,path); return;
+        }
+        const p = parseLinhaCatalogo(n), m = n.match(/^(\d{1,4})\.mp4$/i);
         const c = normalizarCodigoVsk(p ? p.code : (m ? m[1] : ''));
         if (c) {
           usados.add(c);
-          const path = chaveCaminhoVsk(caminhoPublicoVsk(f));
           if (!codigosExplicitos.has(c)) codigosExplicitos.set(c, path);
         }
       });
-      for (const c of usados) proximoCodigo = Math.max(proximoCodigo, Number(c) + 1);
-      if (proximoCodigo > 999999) proximoCodigo = 1;
+      // Preserva códigos altos existentes sem deixar um código isolado de seis dígitos
+      // puxar todos os próximos códigos para a mesma faixa.
+      for (const c of usados) if (Number(c) <= 9999) proximoCodigo = Math.max(proximoCodigo, Number(c) + 1);
+      if (proximoCodigo > 9999) proximoCodigo = 1;
       function novoCodigoVsk() {
-        for (let i = 0; i < 999999; i++) {
+        for (let i = 0; i < 9999; i++) {
           const c = String(proximoCodigo).padStart(4, '0');
-          proximoCodigo = proximoCodigo === 999999 ? 1 : proximoCodigo + 1;
+          proximoCodigo = proximoCodigo === 9999 ? 1 : proximoCodigo + 1;
           if (!usados.has(c) && !novosSongs[c]) { usados.add(c); return c; }
         }
-        throw new Error('Não há códigos livres');
+        return '';
       }
 
       for (const f of files) {
@@ -2608,10 +2738,19 @@
           bgFallbackUrl = srcUrl;
         }
 
-        const ehCapa = /(^|\/)CAPAS?(\/|$)/i.test(relPathUpper) && /\.(jpe?g|png|webp|gif)$/i.test(low);
-        if (ehCapa || /^capaoficial\.(jpe?g|png)$/i.test(name)) {
-          const chaveCapa = /^capaoficial\./i.test(name) ? '__CAPAOFICIAL__' : normalizarChave(name);
-          if (chaveCapa) novasCapas[chaveCapa] = srcUrl;
+        const ehCapa = /(^|\/)(CAPAS?|COVERS?)(\/|$)/i.test(relPathUpper) && /\.(jpe?g|png|webp|gif)$/i.test(low);
+        if (/\.zip$/i.test(name)) zipEntries.push(f.webkitRelativePath || name);
+        if (ehCapa && srcUrl && !/^(?:vsk-[a-f0-9]{64}|logo|qrlista|capaoficial|bgpadrao)\./i.test(name)) {
+          const info = interpretarNomeCapaVsk(name);
+          coverEntries.push({path:f.webkitRelativePath || name, name:info.name, codes:info.codes, url:srcUrl});
+          if (info.name && !novasCapas[info.name]) novasCapas[info.name] = srcUrl;
+          for (const c of info.codes) {
+            const anterior = capasPorCodigo[c];
+            if (anterior && anterior.name && info.name && anterior.name !== info.name) capasConflitantes.add(c);
+            else if (!anterior || (!anterior.name && info.name)) capasPorCodigo[c] = {name:info.name,url:srcUrl};
+          }
+        } else if (/^capaoficial\.(jpe?g|png)$/i.test(name)) {
+          novasCapas.__CAPAOFICIAL__ = srcUrl;
         }
 
         const ehPastaRock = /(^|\/)(MODO\s*ROCKDOIDO|ROCKDOIDO|ROCK\s*DOIDO|SLIDES)(\/|$)/i.test(relPathUpper);
@@ -2641,25 +2780,35 @@
           const path = chaveCaminhoVsk(caminhoPublicoVsk(f));
           if (!path || caminhosVistos.has(path)) continue;
           caminhosVistos.add(path);
-          const remote = VSK_REMOTE.songs.get(path) || registroLegadoVsk(explicit,name);
-          const own = code => !!code && !novosSongs[code] &&
-            (!VSK_REMOTE.codes.has(code) || VSK_REMOTE.codes.get(code) === path) &&
-            (!codigosExplicitos.has(code) || codigosExplicitos.get(code) === path);
+          const mig = migracoesPorPath.get(path);
           const saved = normalizarCodigoVsk(mapaCodigos[relPathUpper] || mapaCodigos[path]);
-          let code = remote ? remote.code : (own(explicit) ? explicit : (own(saved) ? saved : novoCodigoVsk()));
+          const leg = VSK_REMOTE.byCode.get(explicit || saved);
+          let remote = VSK_REMOTE.songs.get(path) || registroLegadoVsk(explicit,name);
+          if (!remote && leg && leg.legacy && !vskMigNew.has(leg.code) && (explicit === leg.code || saved === leg.code)) remote = leg;
+          const own = code => !!code && !novosSongs[code] &&
+            (!vskMigNew.has(code) || !!(mig && mig.code===code) || (remote && remote.code===code)) &&
+            (!VSK_REMOTE.codes.has(code) || VSK_REMOTE.codes.get(code) === path || (remote && remote.code===code)) &&
+            (!codigosExplicitos.has(code) || codigosExplicitos.get(code) === path);
+          let code = mig && !novosSongs[mig.code] ? mig.code :
+            (remote && own(remote.code) ? remote.code : (own(explicit) ? explicit : (own(saved) ? saved : novoCodigoVsk())));
+          if (!code) { state.limitSkipped.push(caminhoPublicoVsk(f)); continue; }
           if (novosSongs[code]) code = novoCodigoVsk();
+          if (!code) { state.limitSkipped.push(caminhoPublicoVsk(f)); continue; }
           usados.add(code);
           mapaCodigos[relPathUpper] = code;
           mapaCodigos[path] = code;
           const fromTxt = (code === explicit || (!explicit && code === saved)) ? state.txtMeta[code] : null;
           const infoNome = interpretarNomeVideo(name);
           const artistaPasta = artistaPeloCaminhoVsk(caminhoRelativo);
-          const title = (remote && limparTextoExibicao(remote.title)) || (fromTxt && fromTxt.title) ||
+          // Só use metadados remotos quando pertencem ao código escolhido.
+          if (remote && remote.code !== code) remote=null;
+          const title = (mig && mig.title) || (remote && limparTextoExibicao(remote.title)) || (fromTxt && fromTxt.title) ||
             (parsedFile && parsedFile.title) || (!explicit && artistaPasta ? limparTextoExibicao(name.replace(/\.mp4$/i,'')) : (infoNome && infoNome.title)) || code;
-          const artist = (remote && limparTextoExibicao(remote.artist)) || (remote && VSK_REMOTE.singers.get(code)) ||
+          let artist = (mig && mig.artist) || (remote && limparTextoExibicao(remote.artist)) || (remote && VSK_REMOTE.singers.get(code)) ||
             (fromTxt && fromTxt.artist) || (parsedFile && parsedFile.artist) ||
             (code === explicit && !VSK_REMOTE.codes.has(code) && VSK_REMOTE.singers.get(code)) ||
             (code === explicit && state.txtArtistas[code]) || artistaPasta || (infoNome && infoNome.artist) || '';
+          if (/^(VIDEOS?|KARAOKE|MUSICAS?)$/.test(chaveArtistaVsk(artist))) artist = '';
           const item = { code, title, artist, file: f, url: srcUrl };
           novosSongs[code] = item;
           novaLista.push(item);
@@ -2681,7 +2830,17 @@
 
       state.songs = novosSongs;
       state.list = novaLista;
+      for (const c of capasConflitantes) delete capasPorCodigo[c];
+      // Uma capa exclusivamente numérica pode ser compartilhada pelas outras músicas
+      // do mesmo cantor, desde que exista uma faixa local com esse código.
+      for (const song of novaLista) {
+        const k = chaveCantorConhecidoVsk(song.artist), a = capasPorCodigo[song.code];
+        if (k && !novasCapas[k] && a && !a.name) novasCapas[k] = a.url;
+      }
       state.covers = novasCapas;
+      state.coversByCode = capasPorCodigo;
+      state.coverEntries = coverEntries;
+      state.zipEntries = zipEntries;
       try { localStorage.setItem('vsk_codigos_auto', JSON.stringify(mapaCodigos)); } catch (_) {}
       salvarCatalogosPendentesVsk(false);
       publicarCatalogoVsk();
@@ -2770,7 +2929,7 @@
     }
 
     function buscarMusicaPorCodigo(rawDigits) {
-      const code = normalizarCodigoVsk(rawDigits);
+      const code = codigoMigradoVsk(rawDigits);
       // Catálogo de reprodução contém apenas vídeos existentes nesta unidade.
       return code && state.songs[code] ? { ...state.songs[code] } : null;
     }
@@ -2778,7 +2937,7 @@
     function adicionarMusicaNaFila(song) {
       if (!song || state.loadingSongs) return;
       state.queue.push({ ...song });
-      obterCapaOnlineVsk(song.artist).catch(() => {});
+      if (!buscarCapaArtista(song.artist, song.code)) obterCapaOnlineVsk(song.artist, song.code).catch(() => {});
       atualizarFilaVsk();
     }
 
@@ -3029,41 +3188,34 @@
       const splashImg = document.getElementById('vsk-splash-logo');
       const coverImg = document.getElementById('vsk-artist-cover');
 
-      const qtdCantor = contarMusicasArtista(cur.artist);
-      const coverFile = VSK_REMOTE.covers.get(chaveArtistaVsk(cur.artist));
-      let cachedCover = '';
-      if (coverFile && window.AndroidHost && typeof AndroidHost.readCachedCover === 'function') {
-        try { cachedCover = AndroidHost.readCachedCover(coverFile) || ''; } catch (_) {}
-      }
-      const coverUrl = vskCoverReady.get(coverFile) || cachedCover || buscarCapaArtista(cur.artist);
-      if (coverUrl && qtdCantor >= 1) {
-        coverImg.src = coverUrl;
-        coverImg.style.display = 'block';
-        /* Capa do cantor como fundo da tela de contagem. */
-        cd.style.backgroundImage = `linear-gradient(rgba(5, 8, 18, 0.45), rgba(5, 8, 18, 0.45)), url("${coverUrl}")`;
-        cd.style.backgroundSize = 'cover';
-        cd.style.backgroundPosition = 'center center';
-        cd.style.backgroundRepeat = 'no-repeat';
-      } else {
-        coverImg.removeAttribute('src');
-        coverImg.style.display = 'none';
-        cd.style.backgroundImage = '';
-      }
-
+      // Prefere a imagem local e confirma que abriu antes de mostrar.
+      coverImg.removeAttribute('src');
+      coverImg.style.display = 'none';
+      cd.style.backgroundImage = '';
       document.getElementById('vsk-count-info').textContent = formatarLinhaFila(cur);
       cd.classList.add('active');
-      obterCapaOnlineVsk(cur.artist).then(url => {
-        if (!url || !state.songActive || state.queue[0] !== cur || !cd.classList.contains('active')) return;
-        const img = new Image();
-        img.onload = () => {
-          if (!state.songActive || state.queue[0] !== cur || !cd.classList.contains('active')) return;
-          coverImg.src = url;
-          coverImg.style.display = 'block';
-          cd.style.backgroundImage = 'linear-gradient(rgba(5,8,18,.45),rgba(5,8,18,.45)), url("' + url + '")';
-          cd.style.backgroundSize = 'cover'; cd.style.backgroundPosition = 'center center';
-        };
-        img.src = url;
-      }).catch(() => {});
+      const aindaAtual = () => state.songActive && state.queue[0] === cur && cd.classList.contains('active');
+      const mostrar = url => {
+        if (!url || !aindaAtual()) return;
+        coverImg.src = url;
+        coverImg.style.display = 'block';
+        cd.style.backgroundImage = 'linear-gradient(rgba(5,8,18,.45),rgba(5,8,18,.45)), url("' + url + '")';
+        cd.style.backgroundSize = 'cover'; cd.style.backgroundPosition = 'center center';
+        cd.style.backgroundRepeat = 'no-repeat';
+      };
+      (async () => {
+        let url = await obterCapaLocalVsk(cur.artist, cur.code);
+        if (!aindaAtual()) return;
+        if (!url) {
+          const coverFile = arquivoCapaOnlineVsk(cur.artist, cur.code);
+          if (coverFile && window.AndroidHost && typeof AndroidHost.readCachedCover === 'function') {
+            try { url = await imagemAbreVsk(AndroidHost.readCachedCover(coverFile)); } catch (_) {}
+          }
+          if (!url) url = await obterCapaOnlineVsk(cur.artist, cur.code);
+        }
+        if (!url && state.covers.__CAPAOFICIAL__) url = await imagemAbreVsk(state.covers.__CAPAOFICIAL__);
+        mostrar(url);
+      })().catch(() => {});
       for (let i = 5; i >= 1; i--) {
         if (!state.songActive || state.rockdoidoActive) {
           cd.classList.remove('active');
@@ -3184,34 +3336,49 @@
       if (s) adicionarMusicaNaFila(s);
     }
 
-    // Botão power (só ícone) na barra de comandos, ao lado de FILA: fecha o aplicativo.
-    function sairDoApp() {
+    // Toque curto: confirmação. Pressão de 5 s: fecha direto (proteção contra cliques acidentais).
+    let vskExiting = false, vskExitTimer = null;
+    window.vskPrepareExit = function() {
+      vskExiting = true;
+      state.rockdoidoActive = false;
+      state.songActive = false;
+      state.introRunning = false;
+      state.queue = [];
+      clearTimeout(idleIntroTimer);
+      pararAudioRockdoido();
+      try { video.pause(); video.loop = false; video.removeAttribute('src'); video.load(); } catch (_) {}
+    };
+    function sairDoApp(confirmar = false) {
+      if (vskExiting) return;
       try {
         if (window.AndroidHost) {
-          const metodos = ['exitApp', 'finishApp', 'closeApp', 'exit'];
-          for (const m of metodos) {
-            if (typeof AndroidHost[m] === 'function') { AndroidHost[m](); return; }
-          }
+          if (confirmar && typeof AndroidHost.askExitApp === 'function') { AndroidHost.askExitApp(); return; }
+          if (confirmar && !window.confirm('Sair do Karaokê?')) return;
+          if (typeof AndroidHost.exitApp === 'function') { window.vskPrepareExit(); AndroidHost.exitApp(); return; }
         }
-      } catch (_) {}
-      try { window.close(); } catch (_) {}
+        if (confirmar && !window.confirm('Sair do Karaokê?')) return;
+        window.vskPrepareExit();
+        window.close();
+      } catch (_) { vskExiting = false; }
     }
     const powerButton = document.getElementById('vsk-btn-exit');
-    powerButton.title = 'SAIR';
-    powerButton.setAttribute('aria-label', 'SAIR');
-    let vskExitTimer = null;
+    powerButton.title = 'Sair (toque para confirmar ou segure 5 segundos)';
+    powerButton.setAttribute('aria-label', 'Sair');
     const iniciarSaida = () => {
-      if(vskExitTimer) return;
-      powerButton.title = 'Segure por 5 segundos para sair';
-      vskExitTimer = setTimeout(()=>{vskExitTimer=null; pararAudioRockdoido(); sairDoApp();},5000);
+      if(vskExitTimer || vskExiting) return;
+      vskExitTimer = setTimeout(() => { vskExitTimer=null; sairDoApp(false); }, 5000);
     };
     const cancelarSaida = () => {clearTimeout(vskExitTimer);vskExitTimer=null;};
-    powerButton.onclick = e => e.preventDefault();
-    powerButton.addEventListener('pointerdown',iniciarSaida);
-    for (const evt of ['pointerup','pointercancel','pointerleave','blur']) powerButton.addEventListener(evt,cancelarSaida);
-    powerButton.addEventListener('keydown',e=>{if(['Enter',' ','Select','OK'].includes(e.key)||e.keyCode===23){e.preventDefault();e.stopPropagation();iniciarSaida();}});
-    powerButton.addEventListener('keyup',cancelarSaida);
-
+    powerButton.onclick = e => { e.preventDefault(); if (!vskExiting) sairDoApp(true); };
+    powerButton.addEventListener('pointerdown', e => {
+      try { powerButton.setPointerCapture(e.pointerId); } catch (_) {}
+      iniciarSaida();
+    });
+    for (const evt of ['pointerup','pointercancel','lostpointercapture','blur']) powerButton.addEventListener(evt,cancelarSaida);
+    powerButton.addEventListener('contextmenu', e => e.preventDefault());
+    const teclaSaida = e => ['Enter',' ','Select','OK'].includes(e.key) || e.keyCode===23;
+    powerButton.addEventListener('keydown',e=>{if(teclaSaida(e)){e.preventDefault();e.stopPropagation();iniciarSaida();}});
+    powerButton.addEventListener('keyup',e=>{if(teclaSaida(e)){e.preventDefault();e.stopPropagation();cancelarSaida();if(!vskExiting)sairDoApp(true);}});
     // Modo Rockdoido: tocar na tela abre o teclado numérico para digitar o código e sair.
     document.addEventListener('click', (e) => {
       if (!state.rockdoidoActive) return;
