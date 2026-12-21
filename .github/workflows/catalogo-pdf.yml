@@ -1,26 +1,26 @@
-name: Gerar catálogo PDF do Karaokê
+name: Gerar catálogo PDF para impressão
 
 on:
-  push:
+  workflow_run:
+    workflows: ["Atualizar listas online, capas e relatórios"]
+    types: [completed]
     branches: [main]
-    paths:
-      - 'catalogo/musicas.json'
-      - '.github/workflows/catalogo-pdf.yml'
   workflow_dispatch:
 
 permissions:
   contents: write
 
 concurrency:
-  group: gerar-catalogo-pdf
+  group: catalogo-pdf-impressao
   cancel-in-progress: false
 
 jobs:
   pdf:
+    if: ${{ github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success' }}
     runs-on: ubuntu-latest
     steps:
       - name: Baixar repositório
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
         with:
           ref: main
 
@@ -30,20 +30,18 @@ jobs:
           python-version: '3.12'
       - run: pip install reportlab
 
-      - name: Gerar catálogo PDF completo
+      - name: Gerar catálogo compacto para impressão
         run: |
           python3 - <<'PY'
           import json, re
           from pathlib import Path
-          from collections import defaultdict
-          from datetime import datetime, timezone
+          from datetime import datetime
           from xml.sax.saxutils import escape
           from reportlab.lib import colors
-          from reportlab.lib.enums import TA_CENTER
-          from reportlab.lib.pagesizes import A4
+          from reportlab.lib.pagesizes import A4, landscape
           from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
           from reportlab.lib.units import mm
-          from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle, PageBreak, KeepTogether
+          from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle
           from reportlab.pdfbase import pdfmetrics
           from reportlab.pdfbase.ttfonts import TTFont
 
@@ -53,132 +51,132 @@ jobs:
           doc = json.loads(src.read_text(encoding="utf-8"))
           songs = doc.get("songs", [])
           if not isinstance(songs, list) or not songs:
-              raise SystemExit("O catálogo está vazio ou não contém a lista songs.")
+              raise SystemExit("O catálogo está vazio ou não contém songs.")
 
           def clean(v):
-              return re.sub(r"\s+", " ", str(v or "")).strip()
+              return re.sub(r"\\s+", " ", str(v or "")).strip()
 
-          grouped = defaultdict(list)
-          for s in songs:
-              if not isinstance(s, dict):
+          rows = []
+          seen = set()
+          for song in songs:
+              if not isinstance(song, dict):
                   continue
-              code = clean(s.get("code"))
-              artist = clean(s.get("artist")) or "ARTISTA NÃO IDENTIFICADO"
-              title = clean(s.get("title")) or "MÚSICA SEM TÍTULO"
-              if code:
-                  grouped[artist].append((code.zfill(4), title))
+              raw_code = clean(song.get("code"))
+              if not raw_code.isdigit():
+                  continue
+              code = raw_code.zfill(4)
+              artist = clean(song.get("artist")) or "ARTISTA NÃO IDENTIFICADO"
+              title = clean(song.get("title")) or "MÚSICA SEM TÍTULO"
+              key = (code, artist.casefold(), title.casefold())
+              if key in seen:
+                  continue
+              seen.add(key)
+              rows.append((artist, code, title))
 
-          if not grouped:
-              raise SystemExit("Nenhuma música válida para gerar o PDF.")
+          if not rows:
+              raise SystemExit("Nenhuma faixa válida para imprimir.")
 
-          out = Path("catalogo/CATALOGO_KARAOKE_ATUALIZADO.pdf")
-          out.parent.mkdir(parents=True, exist_ok=True)
+          rows.sort(key=lambda r: (r[0].casefold(), int(r[1]), r[2].casefold()))
+          artists = {r[0] for r in rows}
+          generated = datetime.now().strftime("%d/%m/%Y")
+          output = Path("catalogo/CATALOGO_KARAOKE_IMPRESSAO.pdf")
+          output.parent.mkdir(parents=True, exist_ok=True)
 
-          regular_font, bold_font = "Helvetica", "Helvetica-Bold"
-          font_candidates = [
+          regular, bold = "Helvetica", "Helvetica-Bold"
+          font_pairs = [
               ("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf", "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"),
               ("/usr/share/fonts/truetype/liberation2/LiberationSans-Regular.ttf", "/usr/share/fonts/truetype/liberation2/LiberationSans-Bold.ttf")
           ]
-          for regular, bold in font_candidates:
-              if Path(regular).exists() and Path(bold).exists():
-                  pdfmetrics.registerFont(TTFont("KaraokeSans", regular))
-                  pdfmetrics.registerFont(TTFont("KaraokeSans-Bold", bold))
-                  regular_font, bold_font = "KaraokeSans", "KaraokeSans-Bold"
+          for r, b in font_pairs:
+              if Path(r).exists() and Path(b).exists():
+                  pdfmetrics.registerFont(TTFont("PrintSans", r))
+                  pdfmetrics.registerFont(TTFont("PrintSans-Bold", b))
+                  regular, bold = "PrintSans", "PrintSans-Bold"
                   break
 
           styles = getSampleStyleSheet()
-          title_style = ParagraphStyle("CatalogTitle", parent=styles["Title"], fontName=bold_font,
-              fontSize=20, leading=25, alignment=TA_CENTER, textColor=colors.HexColor("#20243A"), spaceAfter=5*mm)
-          sub_style = ParagraphStyle("CatalogSub", parent=styles["Normal"], fontName=regular_font,
-              fontSize=9, leading=13, alignment=TA_CENTER, textColor=colors.HexColor("#555555"))
-          artist_style = ParagraphStyle("Artist", parent=styles["Heading2"], fontName=bold_font,
-              fontSize=11, leading=14, textColor=colors.HexColor("#25345A"), spaceBefore=4*mm, spaceAfter=1.5*mm, keepWithNext=True)
-          cell_style = ParagraphStyle("Cell", parent=styles["Normal"], fontName=regular_font, fontSize=8.5, leading=11)
-          code_style = ParagraphStyle("Code", parent=cell_style, fontName=bold_font, alignment=TA_CENTER)
+          title_style = ParagraphStyle("PrintTitle", parent=styles["Title"], fontName=bold,
+              fontSize=16, leading=19, alignment=1, textColor=colors.HexColor("#20243A"), spaceAfter=2*mm)
+          info_style = ParagraphStyle("PrintInfo", parent=styles["Normal"], fontName=regular,
+              fontSize=8.5, leading=10, alignment=1, textColor=colors.HexColor("#555555"), spaceAfter=3*mm)
+          cell = ParagraphStyle("PrintCell", parent=styles["Normal"], fontName=regular,
+              fontSize=8.2, leading=9.4, spaceAfter=0, spaceBefore=0)
+          code_cell = ParagraphStyle("PrintCode", parent=cell, fontName=bold, alignment=1)
+          header = ParagraphStyle("PrintHeader", parent=cell, fontName=bold, textColor=colors.white)
 
-          def footer(canvas, pdfdoc):
+          page_size = landscape(A4)
+          page_w, page_h = page_size
+          left = right = 9*mm
+          top = 17*mm
+          bottom = 15*mm
+          usable = page_w - left - right
+          col_widths = [48*mm, 17*mm, usable - 65*mm]
+
+          def page_header(canvas, pdfdoc):
               canvas.saveState()
-              canvas.setStrokeColor(colors.HexColor("#D9DDE7"))
-              canvas.line(18*mm, 15*mm, 192*mm, 15*mm)
-              canvas.setFont(regular_font, 8)
-              canvas.setFillColor(colors.HexColor("#666666"))
-              canvas.drawString(18*mm, 10*mm, "Karaokê das Cores")
-              canvas.drawRightString(192*mm, 10*mm, f"Página {pdfdoc.page}")
+              canvas.setFillColor(colors.HexColor("#20243A"))
+              canvas.setFont(bold, 7.5)
+              canvas.drawString(left, page_h - 8*mm, "KARAOKÊ DAS CORES  |  CATÁLOGO DE IMPRESSÃO")
+              canvas.setFont(regular, 7)
+              canvas.drawRightString(page_w-right, page_h - 8*mm, f"Atualizado em {generated}")
+              canvas.setStrokeColor(colors.HexColor("#C9CED8"))
+              canvas.line(left, page_h - 10*mm, page_w-right, page_h - 10*mm)
+              canvas.line(left, 10*mm, page_w-right, 10*mm)
+              canvas.setFont(regular, 7)
+              canvas.setFillColor(colors.HexColor("#555555"))
+              canvas.drawString(left, 6*mm, f"{len(rows)} músicas • {len(artists)} artistas")
+              canvas.drawRightString(page_w-right, 6*mm, f"Página {pdfdoc.page}")
               canvas.restoreState()
 
-          # Divide a lista ordenada em duas metades contíguas:
-          # cada coluna fica alfabeticamente correta de cima para baixo.
-          artist_names = sorted(grouped, key=lambda x: x.casefold())
-          midpoint = (len(artist_names) + 1) // 2
-          left_names, right_names = artist_names[:midpoint], artist_names[midpoint:]
-          index_rows = []
-          for i in range(midpoint):
-              left = Paragraph(escape(left_names[i]), cell_style)
-              right = Paragraph(escape(right_names[i]) if i < len(right_names) else "", cell_style)
-              index_rows.append([left, right])
+          pdf = SimpleDocTemplate(str(output), pagesize=page_size,
+              leftMargin=left, rightMargin=right, topMargin=top, bottomMargin=bottom,
+              title="Catálogo Karaokê das Cores - Impressão", author="Karaokê das Cores")
 
-          total = sum(len(v) for v in grouped.values())
-          generated_date = datetime.now(timezone.utc).strftime("%d/%m/%Y")
-          pdf = SimpleDocTemplate(str(out), pagesize=A4, rightMargin=18*mm, leftMargin=18*mm,
-              topMargin=17*mm, bottomMargin=21*mm, title="Catálogo Karaokê das Cores", author="Karaokê das Cores")
+          data = [[Paragraph("ARTISTA", header), Paragraph("CÓDIGO", header), Paragraph("MÚSICA", header)]]
+          for artist, code, title in rows:
+              data.append([
+                  Paragraph(escape(artist), cell),
+                  Paragraph(escape(code), code_cell),
+                  Paragraph(escape(title), cell)
+              ])
+
+          table = Table(data, colWidths=col_widths, repeatRows=1, hAlign="LEFT")
+          table.setStyle(TableStyle([
+              ("BACKGROUND", (0,0), (-1,0), colors.HexColor("#263653")),
+              ("ROWBACKGROUNDS", (0,1), (-1,-1), [colors.white, colors.HexColor("#F3F5F8")]),
+              ("GRID", (0,0), (-1,-1), 0.22, colors.HexColor("#D6DAE2")),
+              ("VALIGN", (0,0), (-1,-1), "MIDDLE"),
+              ("LEFTPADDING", (0,0), (-1,-1), 4),
+              ("RIGHTPADDING", (0,0), (-1,-1), 4),
+              ("TOPPADDING", (0,0), (-1,-1), 2.2),
+              ("BOTTOMPADDING", (0,0), (-1,-1), 2.2),
+          ]))
 
           story = [
-              Spacer(1, 18*mm),
               Paragraph("CATÁLOGO DE MÚSICAS", title_style),
-              Paragraph("KARAOKÊ DAS CORES", sub_style),
-              Spacer(1, 4*mm),
-              Paragraph(f"{total} músicas • {len(grouped)} artistas • Atualizado em {generated_date}", sub_style),
-              Spacer(1, 12*mm),
-              Paragraph("ÍNDICE ALFABÉTICO DE ARTISTAS", styles["Heading2"]),
-              Spacer(1, 2*mm)
+              Paragraph(f"KARAOKÊ DAS CORES  •  {len(rows)} músicas  •  {len(artists)} artistas  •  {generated}", info_style),
+              table
           ]
-          index = Table(index_rows, colWidths=[87*mm, 87*mm])
-          index.setStyle(TableStyle([
-              ("VALIGN", (0,0), (-1,-1), "TOP"),
-              ("LEFTPADDING", (0,0), (-1,-1), 3),
-              ("RIGHTPADDING", (0,0), (-1,-1), 8),
-              ("TOPPADDING", (0,0), (-1,-1), 2),
-              ("BOTTOMPADDING", (0,0), (-1,-1), 2),
-          ]))
-          story += [index, PageBreak()]
-
-          for artist in artist_names:
-              entries = sorted(grouped[artist], key=lambda x: (int(x[0]), x[1].casefold()))
-              rows = [[Paragraph("<b>CÓDIGO</b>", code_style), Paragraph("<b>MÚSICA</b>", cell_style)]]
-              for code, title in entries:
-                  rows.append([Paragraph(escape(code), code_style), Paragraph(escape(title), cell_style)])
-              table = Table(rows, colWidths=[23*mm, 151*mm], repeatRows=1, hAlign="LEFT")
-              table.setStyle(TableStyle([
-                  ("BACKGROUND", (0,0), (-1,0), colors.HexColor("#E9EDF5")),
-                  ("GRID", (0,0), (-1,-1), 0.35, colors.HexColor("#D9DDE7")),
-                  ("VALIGN", (0,0), (-1,-1), "MIDDLE"),
-                  ("LEFTPADDING", (0,0), (-1,-1), 5),
-                  ("RIGHTPADDING", (0,0), (-1,-1), 5),
-                  ("TOPPADDING", (0,0), (-1,-1), 3),
-                  ("BOTTOMPADDING", (0,0), (-1,-1), 3),
-              ]))
-              story.append(KeepTogether([Paragraph(escape(artist), artist_style), table]))
-
-          pdf.build(story, onFirstPage=footer, onLaterPages=footer)
-          print(f"PDF gerado: {out} ({total} músicas, {len(grouped)} artistas, {generated_date})")
+          pdf.build(story, onFirstPage=page_header, onLaterPages=page_header)
+          print(f"PDF pronto para impressão: {output} | {len(rows)} músicas | {len(artists)} artistas")
           PY
 
       - name: Publicar PDF no repositório
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -f catalogo/CATALOGO_KARAOKE_ATUALIZADO.pdf
+          git add -f catalogo/CATALOGO_KARAOKE_IMPRESSAO.pdf
           if git diff --cached --quiet; then
             echo "PDF sem alterações."
           else
-            git commit -m "Atualiza catálogo completo em PDF"
+            git commit -m "Atualiza catálogo compacto para impressão"
             git push origin HEAD:main
           fi
 
       - name: Disponibilizar PDF para baixar
         uses: actions/upload-artifact@v4
         with:
-          name: Catalogo-Karaoke-PDF
-          path: catalogo/CATALOGO_KARAOKE_ATUALIZADO.pdf
+          name: Catalogo-Karaoke-Impressao
+          path: catalogo/CATALOGO_KARAOKE_IMPRESSAO.pdf
           if-no-files-found: error
           retention-days: 30
