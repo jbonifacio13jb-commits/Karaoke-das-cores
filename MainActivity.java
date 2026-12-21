@@ -8,6 +8,9 @@ import android.widget.EditText;
 import android.security.keystore.KeyGenParameterSpec;
 import android.security.keystore.KeyProperties;
 import java.security.KeyStore;
+import java.security.MessageDigest;
+import android.os.Handler;
+import android.os.Looper;
 import javax.crypto.Cipher;
 import javax.crypto.KeyGenerator;
 import javax.crypto.SecretKey;
@@ -54,7 +57,6 @@ import java.nio.charset.StandardCharsets;
 
 public class MainActivity extends Activity {
     private static final int REQ_FOLDER = 1001;
-    private static final String CATALOG_EXPORT_DIR = "catalogo atualizados";
     private WebView webView;
     private volatile Uri rootTreeUri;
     private final ExecutorService remotePool = Executors.newFixedThreadPool(4);
@@ -64,6 +66,17 @@ public class MainActivity extends Activity {
     private static final int COVER_LIMIT = 2 * 1024 * 1024;
     private boolean rockDoidoActive = false;
     private boolean initialLoaded = false;
+    private boolean interfaceInjected = false;
+    private boolean interfaceReady = false;
+    private boolean recoveryShown = false;
+    private boolean directFallback = false;
+    private String bootHash = "";
+    private final Handler ui = new Handler(Looper.getMainLooper());
+    private final AtomicBoolean uiChecking = new AtomicBoolean(false);
+    private static final String UI_BASE = "https://raw.githubusercontent.com/jbonifacio13jb-commits/Karaoke-das-cores/main/interface/";
+    private static final String BOOT_URL = "file:///android_asset/index.html";
+    private static final int UI_LIMIT = 300 * 1024;
+    private static final String REPORT_DIR = "Catálogo Atualizados";
     private AlertDialog exitDialog;
     private volatile boolean foreground = false;
     private static final String TOKEN_KEY = "vsk-github-catalog-token";
@@ -86,7 +99,11 @@ public class MainActivity extends Activity {
         WebSettings ws = webView.getSettings();
         ws.setJavaScriptEnabled(true);
         ws.setDomStorageEnabled(true);
-        ws.setAllowFileAccess(true);
+        // Os assets internos e content:// da pasta selecionada continuam acessíveis.
+        // Arquivos file:// arbitrários e acesso universal por scripts ficam bloqueados.
+        ws.setAllowFileAccess(false);
+        ws.setAllowFileAccessFromFileURLs(false);
+        ws.setAllowUniversalAccessFromFileURLs(false);
         ws.setAllowContentAccess(true);
         ws.setMediaPlaybackRequiresUserGesture(false);
         ws.setCacheMode(WebSettings.LOAD_DEFAULT);
@@ -102,38 +119,25 @@ public class MainActivity extends Activity {
             @Override
             public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
                 // Não permite abrir páginas externas dentro do WebView com a ponte Android.
-                return !request.getUrl().toString().equals("file:///android_asset/index.html");
+                return true;
             }
             @Override
             public boolean shouldOverrideUrlLoading(WebView view, String url) {
-                return !"file:///android_asset/index.html".equals(url);
+                return true;
             }
             @Override
             public void onPageFinished(WebView view, String url) {
-                if (initialLoaded) return;
-                initialLoaded = true;
-                SharedPreferences prefs = getSharedPreferences("karaoke_prefs", MODE_PRIVATE);
-                String savedUri = prefs.getString("tree_uri", null);
-                if (savedUri != null) {
-                    Uri candidate = Uri.parse(savedUri);
-                    try {
-                        DocumentFile doc = DocumentFile.fromTreeUri(MainActivity.this, candidate);
-                        if (doc != null && doc.exists() && doc.canRead()) {
-                            rootTreeUri = candidate;
-                            scanFolderAsync(false);
-                            return;
-                        }
-                    } catch (Exception ignored) {}
-                }
-                openFolderPicker();
+                if (BOOT_URL.equals(url) && !interfaceInjected) injectInterface();
             }
         });
         webView.addJavascriptInterface(new HostBridge(), "AndroidHost");
-        webView.loadUrl("file:///android_asset/index.html");
+        prepareInterfaceBoot();
+        webView.loadUrl(BOOT_URL);
     }
 
     @Override
     protected void onDestroy() {
+        ui.removeCallbacksAndMessages(null);
         remotePool.shutdownNow();
         publishPool.shutdownNow();
         if (exitDialog != null) { exitDialog.dismiss(); exitDialog = null; }
@@ -200,6 +204,14 @@ public class MainActivity extends Activity {
 
     @Override
     public boolean dispatchKeyEvent(KeyEvent event) {
+        if (event.getKeyCode() == KeyEvent.KEYCODE_BACK) {
+            if (event.getAction() == KeyEvent.ACTION_DOWN && event.getRepeatCount() > 0 &&
+                (event.isLongPress() || event.getEventTime() - event.getDownTime() >= 2000)) {
+                if (!recoveryShown) { recoveryShown = true; showInterfaceRestore(); }
+                return true;
+            }
+            if (event.getAction() == KeyEvent.ACTION_UP && recoveryShown) { recoveryShown = false; return true; }
+        }
         if (event.getAction() == KeyEvent.ACTION_DOWN) {
             int kc = event.getKeyCode();
             if (kc == KeyEvent.KEYCODE_MEDIA_NEXT) {
@@ -269,6 +281,7 @@ public class MainActivity extends Activity {
             if (name == null) continue;
             String curPath = path + "/" + name;
             if (f.isDirectory()) {
+                if (isReportDirectory(name)) continue;
                 traverse(f, curPath, out, silent);
             } else {
                 JSONObject o = new JSONObject();
@@ -289,6 +302,230 @@ public class MainActivity extends Activity {
         if (webView != null) webView.evaluateJavascript("if(window.vskNativeBack) window.vskNativeBack();", null);
     }
 
+    // Interface remota: somente o repositório fixo, HTTPS, SHA-256 e aprovação nativa.
+    // A origem da página permanece o asset index.html, preservando o localStorage antigo.
+    private SharedPreferences interfacePrefs() { return getSharedPreferences("vsk_interface_v6", MODE_PRIVATE); }
+    private static boolean validHash(String hash) { return hash != null && hash.matches("[a-f0-9]{64}"); }
+    private static String sha256(byte[] bytes) throws Exception {
+        byte[] digest = MessageDigest.getInstance("SHA-256").digest(bytes);
+        StringBuilder hex = new StringBuilder();
+        for (byte b : digest) hex.append(String.format(java.util.Locale.ROOT,"%02x",b & 0xff));
+        return hex.toString();
+    }
+    private File interfaceFile(String hash) {
+        if (!validHash(hash)) throw new IllegalArgumentException("Hash inválido");
+        File dir = new File(getFilesDir(), "vsk-interface"); dir.mkdirs();
+        return new File(dir, hash + ".html");
+    }
+    private byte[] verifiedInterface(String hash) throws Exception {
+        byte[] bytes = readCache(interfaceFile(hash), UI_LIMIT);
+        if (!hash.equals(sha256(bytes))) throw new IllegalStateException("Arquivo danificado");
+        return bytes;
+    }
+    private byte[] downloadInterface(String relative, int limit) throws Exception {
+        if (!("manifest.json".equals(relative) || relative.matches("releases/[a-f0-9]{64}\\.html")))
+            throw new IllegalArgumentException("Caminho inválido");
+        HttpsURLConnection c = (HttpsURLConnection)new URL(UI_BASE + relative).openConnection();
+        c.setConnectTimeout(6000); c.setReadTimeout(10000); c.setInstanceFollowRedirects(false);
+        c.setUseCaches(false); c.setRequestProperty("Cache-Control","no-cache");
+        try {
+            if (c.getResponseCode()!=200) throw new IllegalStateException("HTTP "+c.getResponseCode());
+            return readLimited(c.getInputStream(),limit);
+        } finally { c.disconnect(); }
+    }
+    private void rollbackInterface(String badHash) {
+        SharedPreferences p = interfacePrefs();
+        String previous = p.getString("previous", "");
+        if (previous.equals(badHash)) previous = "";
+        try { if (!previous.isEmpty()) verifiedInterface(previous); } catch(Exception e) { previous=""; }
+        p.edit().putString("active",previous).putString("previous", "")
+            .putString("blocked",badHash).remove("trial").remove("attempted").commit();
+    }
+    private void prepareInterfaceBoot() {
+        SharedPreferences p=interfacePrefs();
+        bootHash=p.getString("active", "");
+        if (!bootHash.isEmpty()) {
+            try {
+                verifiedInterface(bootHash);
+                if (bootHash.equals(p.getString("trial",""))) {
+                    if (bootHash.equals(p.getString("attempted",""))) throw new IllegalStateException("Inicialização interrompida");
+                    if (!p.edit().putString("attempted",bootHash).commit()) throw new IllegalStateException("Falha ao registrar teste");
+                }
+            } catch(Exception e) {
+                rollbackInterface(bootHash); bootHash=p.getString("active", "");
+                Toast.makeText(this,"Interface restaurada automaticamente.",Toast.LENGTH_LONG).show();
+            }
+        }
+    }
+    private String secureHtml(byte[] raw) throws Exception {
+        String html=new String(raw,StandardCharsets.UTF_8);
+        java.util.regex.Matcher head=java.util.regex.Pattern.compile("(?i)<head\\s*>").matcher(html);
+        if (!head.find()) throw new IllegalArgumentException("HTML sem cabeçalho");
+        // Nenhuma página externa, iframe, script remoto ou objeto pode compartilhar a ponte.
+        String csp="<meta http-equiv=\"Content-Security-Policy\" content=\"default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' file: content: data: blob: https://raw.githubusercontent.com; media-src 'self' file: content: data: blob:; font-src 'self' file: data:; connect-src https://raw.githubusercontent.com; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'\">";
+        String marker="<script>window.__vskBootErrors=0;window.addEventListener('error',function(e){if(e instanceof ErrorEvent)window.__vskBootErrors++;});</script>";
+        return html.substring(0,head.end())+csp+marker+html.substring(head.end());
+    }
+    private void injectInterface() {
+        if (interfaceInjected || webView==null) return;
+        interfaceInjected=true;
+        try {
+            byte[] raw = bootHash.isEmpty() ? readLimited(getAssets().open("interface_bundled.html"), UI_LIMIT) : verifiedInterface(bootHash);
+            String html=secureHtml(raw);
+            // Escreve apenas bytes previamente validados na origem local original; não navega ao GitHub.
+            webView.evaluateJavascript("document.open();document.write("+JSONObject.quote(html)+");document.close();",null);
+            final String expected=bootHash;
+            ui.postDelayed(() -> { if(!interfaceReady && expected.equals(bootHash)) recoverFailedBoot(); }, 16000);
+        } catch(Exception e) { recoverFailedBoot(); }
+    }
+    private void recoverFailedBoot() {
+        if (isFinishing() || interfaceReady) return;
+        if (!bootHash.isEmpty()) {
+            rollbackInterface(bootHash);
+            Toast.makeText(this,"Falha na interface. Restaurando a cópia de segurança.",Toast.LENGTH_LONG).show();
+            recreate();
+        } else if (!directFallback && webView != null) {
+            // Último recurso: abre diretamente a cópia do APK, sem document.write.
+            directFallback=true;
+            webView.loadUrl("file:///android_asset/interface_bundled.html");
+            ui.postDelayed(() -> { if(!interfaceReady) recoverFailedBoot(); },16000);
+        } else {
+            new AlertDialog.Builder(this).setTitle("Falha ao iniciar a interface")
+                .setMessage("A cópia interna não iniciou. Seus vídeos e listas não foram apagados.")
+                .setPositiveButton("Tentar novamente", (d,w)->recreate()).setNegativeButton("Sair", (d,w)->finish()).show();
+        }
+    }
+    private void onInterfaceReady() {
+        if (interfaceReady || webView==null) return;
+        interfaceReady=true;
+        SharedPreferences p=interfacePrefs();
+        if (bootHash.equals(p.getString("trial","-"))) p.edit().remove("trial").remove("attempted").commit();
+        checkInterfaceUpdate(false);
+        if (initialLoaded) return;
+        initialLoaded=true;
+        String savedUri=getSharedPreferences("karaoke_prefs", MODE_PRIVATE).getString("tree_uri",null);
+        if (savedUri!=null) try {
+            Uri candidate=Uri.parse(savedUri);
+            DocumentFile doc=DocumentFile.fromTreeUri(this,candidate);
+            if (doc!=null && doc.exists() && doc.canRead()) { rootTreeUri=candidate; scanFolderAsync(false); return; }
+        } catch(Exception ignored) {}
+        openFolderPicker();
+    }
+    private void notifyInterface(String message) {
+        runOnUiThread(() -> { if(!isFinishing() && !isDestroyed()) Toast.makeText(this,message,Toast.LENGTH_LONG).show(); });
+    }
+    private void checkInterfaceUpdate(boolean manual) {
+        if (!uiChecking.compareAndSet(false,true)) { if(manual) notifyInterface("Já verificando a interface…"); return; }
+        if(manual) notifyInterface("Verificando atualização da interface…");
+        remotePool.execute(() -> {
+            try {
+                JSONObject manifest=new JSONObject(new String(downloadInterface("manifest.json",8192),StandardCharsets.UTF_8));
+                String hash=manifest.getString("sha256"), version=manifest.getString("version");
+                int size=manifest.getInt("size");
+                if (manifest.getInt("nativeApi")!=1 || !validHash(hash) || size<=0 || size>UI_LIMIT ||
+                    !version.matches("[A-Za-z0-9 ._:+-]{1,80}")) throw new IllegalArgumentException("Manifesto incompatível");
+                // O hash é de integridade; a autenticidade depende do repositório HTTPS controlado pelo proprietário.
+                if (hash.equals(interfacePrefs().getString("active",""))) { if(manual) notifyInterface("Interface já atualizada."); return; }
+                if (hash.equals(interfacePrefs().getString("blocked",""))) { if(manual) notifyInterface("Versão revertida. Publique uma versão corrigida no GitHub."); return; }
+                // Não oferece instalar a mesma interface interna.
+                if (hash.equals(sha256(readLimited(getAssets().open("interface_bundled.html"),UI_LIMIT)))) {
+                    if(manual) notifyInterface("A interface interna já corresponde à publicação."); return;
+                }
+                byte[] raw=downloadInterface("releases/"+hash+".html",UI_LIMIT);
+                if (raw.length!=size || !hash.equals(sha256(raw))) throw new IllegalStateException("Integridade inválida");
+                secureHtml(raw); // valida a estrutura mínima antes de gravar.
+                saveAtomic(interfaceFile(hash),raw);
+                if (!manual) { notifyInterface("Nova interface disponível. Use Menu > ATUALIZAR INTERFACE."); return; }
+                runOnUiThread(() -> {
+                    if (isFinishing() || isDestroyed()) return;
+                    new AlertDialog.Builder(this).setTitle("Nova interface: "+version)
+                        .setMessage("Baixada do seu repositório GitHub. A versão atual será guardada. Instalar na próxima abertura? Nenhum vídeo será alterado.")
+                        .setNegativeButton("Agora não",null).setPositiveButton("Instalar",(d,w)->{
+                            try {
+                                verifiedInterface(hash);
+                                SharedPreferences p=interfacePrefs();
+                                String active=p.getString("active", "");
+                                if(!p.edit().putString("previous",active).putString("active",hash).putString("trial",hash).remove("attempted").commit()) throw new IllegalStateException();
+                                notifyInterface("Atualização preparada. Feche e abra o Karaokê.");
+                            } catch(Exception e) { notifyInterface("Não foi possível preparar a atualização."); }
+                        }).show();
+                });
+            } catch(Exception e) { if(manual) notifyInterface("Sem atualização válida ou sem conexão. A interface atual foi preservada."); }
+            finally { uiChecking.set(false); }
+        });
+    }
+    private void showInterfaceRestore() {
+        if(isFinishing() || isDestroyed()) return;
+        new AlertDialog.Builder(this).setTitle("Recuperar interface")
+            .setMessage("A mudança vale na próxima abertura. Seus vídeos, códigos e relatórios permanecem.")
+            .setNegativeButton("Cancelar",null)
+            .setNeutralButton("Versão interna", (d,w)->{
+                SharedPreferences p=interfacePrefs();
+                p.edit().putString("blocked",p.getString("active", "")).putString("active", "").putString("previous", "").remove("trial").remove("attempted").commit();
+                notifyInterface("Interface interna preparada. Feche e abra o Karaokê.");
+            }).setPositiveButton("Versão anterior",(d,w)->{
+                rollbackInterface(interfacePrefs().getString("active", ""));
+                notifyInterface("Versão anterior preparada. Feche e abra o Karaokê.");
+            }).show();
+    }
+    private static boolean isReportDirectory(String name) {
+        if(name==null) return false;
+        String n=java.text.Normalizer.normalize(name,java.text.Normalizer.Form.NFD).replaceAll("\\p{M}+", "");
+        return n.equalsIgnoreCase("Catalogo Atualizados") || n.equalsIgnoreCase("Catalogos Atualizados");
+    }
+    private DocumentFile reportFolder(DocumentFile root, boolean create) {
+        if(root==null) return null;
+        for(DocumentFile f:root.listFiles()) if(f.isDirectory() && isReportDirectory(f.getName())) return f;
+        return create ? root.createDirectory(REPORT_DIR) : null;
+    }
+    private boolean reportName(String name) {
+        return "capas_faltando.txt".equals(name) || "musicas_novas.txt".equals(name) || "historico_atualizacoes.txt".equals(name) || "estado_relatorios.json".equals(name);
+    }
+    private String readSelectedReport(String name) {
+        if(rootTreeUri==null || !(reportName(name) || "catalogo_pendente.json".equals(name))) return "";
+        try {
+            DocumentFile root=DocumentFile.fromTreeUri(this,rootTreeUri);
+            DocumentFile dir="catalogo_pendente.json".equals(name) ? root : reportFolder(root,false);
+            DocumentFile f=dir==null?null:dir.findFile(name);
+            if(f==null) {
+                if("estado_relatorios.json".equals(name)) return reportStateBackup();
+                return "";
+            }
+            String raw=new String(readLimited(getContentResolver().openInputStream(f.getUri()),JSON_LIMIT),StandardCharsets.UTF_8);
+            if("estado_relatorios.json".equals(name)) {
+                try { new JSONObject(raw); } catch(Exception e) { String backup=reportStateBackup(); return backup.isEmpty()?raw:backup; }
+            }
+            return raw;
+        } catch(Exception e) { return "estado_relatorios.json".equals(name)?reportStateBackup():""; }
+    }
+    private File reportStateFile() throws Exception {
+        return new File(codeMapFile().getParentFile(),codeMapFile().getName()+".reports");
+    }
+    private String reportStateBackup() {
+        try { return new String(readCache(reportStateFile(),JSON_LIMIT),StandardCharsets.UTF_8); } catch(Exception e) { return ""; }
+    }
+    private boolean writeSelectedReport(String name,String raw) {
+        if(rootTreeUri==null || !reportName(name) || raw==null) return false;
+        try {
+            DocumentFile dir=reportFolder(DocumentFile.fromTreeUri(this,rootTreeUri),true);
+            if(dir==null || !dir.canWrite()) return false;
+            byte[] data=raw.getBytes(StandardCharsets.UTF_8);
+            if(data.length>JSON_LIMIT) return false;
+            if("estado_relatorios.json".equals(name)) {
+                new JSONObject(raw); saveAtomic(reportStateFile(),data);
+            }
+            DocumentFile f=dir.findFile(name);
+            if(f==null) f=dir.createFile(name.endsWith(".json")?"application/json":"text/plain",name);
+            if(f==null || f.isDirectory()) return false;
+            try(OutputStream os=getContentResolver().openOutputStream(f.getUri(),"wt")) { if(os==null) return false; os.write(data); os.flush(); }
+            return true;
+        } catch(Exception e) { return false; }
+    }
+    private File codeMapFile() throws Exception {
+        Uri uri=rootTreeUri; if(uri==null) throw new IllegalStateException();
+        File dir=new File(getFilesDir(),"vsk-code-maps");dir.mkdirs();
+        return new File(dir,sha256(uri.toString().getBytes(StandardCharsets.UTF_8))+".json");
+    }
     private static boolean jsonName(String name) {
         return "musicas.json".equals(name) || "cantores.json".equals(name) ||
                "capas.json".equals(name) || "versao.json".equals(name);
@@ -454,6 +691,17 @@ public class MainActivity extends Activity {
     }
 
     public class HostBridge {
+        @JavascriptInterface public void interfaceReady() { runOnUiThread(() -> onInterfaceReady()); }
+        @JavascriptInterface public void checkInterfaceUpdate() { checkInterfaceUpdate(true); }
+        @JavascriptInterface public void restoreInterface() { runOnUiThread(() -> showInterfaceRestore()); }
+        @JavascriptInterface public String readReport(String name) { return readSelectedReport(name); }
+        @JavascriptInterface public boolean saveReport(String name,String content) { return writeSelectedReport(name,content); }
+        @JavascriptInterface public String readCodeMap() {
+            try { return new String(readCache(codeMapFile(),JSON_LIMIT),StandardCharsets.UTF_8); } catch(Exception e) { return ""; }
+        }
+        @JavascriptInterface public boolean saveCodeMap(String raw) {
+            try { byte[] data=raw.getBytes(StandardCharsets.UTF_8); if(data.length>JSON_LIMIT)return false; new JSONObject(raw); saveAtomic(codeMapFile(),data); return true; } catch(Exception e) { return false; }
+        }
         @JavascriptInterface public void configureGitHub() { showGitHubSettings(); }
         @JavascriptInterface public boolean hasGitHubToken() { return !githubToken().isEmpty(); }
         @JavascriptInterface public String readBundledCatalog(String name) {
@@ -543,52 +791,24 @@ public class MainActivity extends Activity {
             } catch (Exception e) { return ""; }
         }
         @JavascriptInterface
-        public synchronized boolean saveText(String filename, String content) {
-            // Aceita os arquivos de exportação do catálogo e a lista exclusiva de capas faltantes.
-            final Uri selected = rootTreeUri;
-            if (content == null || selected == null ||
-                !("lista_atualizada.txt".equals(filename) || "diagnostico_capas.txt".equals(filename) ||
-                  "CAPAS_FALTANDO.txt".equals(filename) || "catalogo_pendente.json".equals(filename) ||
-                  "cantores_pendente.json".equals(filename))) {
-                return false;
-            }
+        public boolean saveText(String filename, String content) {
+            if (content == null || rootTreeUri == null ||
+                !("lista_atualizada.txt".equals(filename) || "catalogo_pendente.json".equals(filename) ||
+                  "cantores_pendente.json".equals(filename) || "diagnostico_capas.txt".equals(filename))) return false;
             try {
-                final byte[] bytes = content.getBytes(StandardCharsets.UTF_8);
+                DocumentFile root = DocumentFile.fromTreeUri(MainActivity.this, rootTreeUri);
+                if (root == null || !root.canWrite()) return false;
+                byte[] bytes = content.getBytes(StandardCharsets.UTF_8);
                 if (bytes.length > JSON_LIMIT) return false;
-                DocumentFile root = DocumentFile.fromTreeUri(MainActivity.this, selected);
-                if (root == null || !root.exists() || !root.isDirectory() || !root.canWrite()) return false;
-
-                // A pasta é sempre filha da pasta KARAOKÊ escolhida pelo usuário.
-                // Reutiliza a pasta e os arquivos existentes, sem duplicações.
-                DocumentFile folder = root.findFile(CATALOG_EXPORT_DIR);
-                if (folder == null) folder = root.createDirectory(CATALOG_EXPORT_DIR);
-                if (folder == null || !folder.isDirectory() || !folder.canWrite()) return false;
-
-                DocumentFile target = folder.findFile(filename);
-                if (target == null) target = folder.createFile(filename.endsWith(".json") ?
+                DocumentFile target = root.findFile(filename);
+                if (target == null) target = root.createFile(filename.endsWith(".json") ?
                     "application/json" : "text/plain", filename);
-                if (target == null || !target.isFile() || !target.canWrite()) return false;
-                // Não escreve em outro armazenamento se o usuário trocou a pasta.
-                if (!selected.equals(rootTreeUri)) return false;
-
-                // "wt" trunca o arquivo antigo. Se o provedor não aceitar a abertura
-                // nesse modo, tenta "rwt"; nunca repete uma escrita parcialmente feita.
-                OutputStream stream;
-                try {
-                    stream = getContentResolver().openOutputStream(target.getUri(), "wt");
-                } catch (Exception unsupportedMode) {
-                    stream = getContentResolver().openOutputStream(target.getUri(), "rwt");
+                if (target == null || target.isDirectory()) return false;
+                try (OutputStream os = getContentResolver().openOutputStream(target.getUri(), "wt")) {
+                    if (os == null) return false;
+                    os.write(bytes); os.flush(); return true;
                 }
-                if (stream == null) return false;
-                try (OutputStream os = stream) {
-                    os.write(bytes);
-                    os.flush();
-                }
-                return true;
-            } catch (Exception e) {
-                android.util.Log.w("VideokeShow", "Falha ao exportar " + filename, e);
-                return false;
-            }
+            } catch (Exception e) { return false; }
         }
 
         @JavascriptInterface
@@ -658,14 +878,6 @@ public class MainActivity extends Activity {
                     os.flush();
                     return true;
                 }
-            } catch (Exception e) { return false; }
-        }
-
-        @JavascriptInterface
-        public boolean deleteFile(String uriStr) {
-            try {
-                DocumentFile df = DocumentFile.fromSingleUri(MainActivity.this, Uri.parse(uriStr));
-                return df != null && df.delete();
             } catch (Exception e) { return false; }
         }
 
