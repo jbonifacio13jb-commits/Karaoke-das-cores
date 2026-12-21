@@ -1,18 +1,7 @@
 name: Build APK Videoke Show
 
+# Só execute quando houver mudança nativa ou para instalar a base 6.0.
 on:
-  push:
-    branches: [ main, master ]
-    paths:
-      - 'index.html'
-      - 'MainActivity.java'
-      - 'AndroidManifest.xml'
-      - 'qrlista.png'
-      - 'intro.mp4'
-      - 'logo.png'
-      - 'ic_launcher.png'
-      - 'fontes/**'
-      - '.github/workflows/build.yml' 
   workflow_dispatch:
 
 jobs:
@@ -30,7 +19,6 @@ jobs:
         with:
           java-version: '17'
           distribution: 'temurin'
-          cache: gradle
 
       - name: Gerar APK Debug (VIDEOKE SHOW)
         run: |
@@ -45,13 +33,14 @@ jobs:
             rm -f /tmp/cmdline-tools.zip
           fi
 
-          yes | sdkmanager --licenses >/dev/null
+          yes | sdkmanager --licenses >/dev/null || true
           sdkmanager "platform-tools" "platforms;android-34" "build-tools;34.0.0"
 
           mkdir -p app/src/main/java/br/com/ursoplayer/karaoke
           mkdir -p app/src/main/assets
 
-          cp index.html app/src/main/assets/index.html
+          cp boot.html app/src/main/assets/index.html
+          cp index.html app/src/main/assets/interface_bundled.html
           mkdir -p app/src/main/assets/catalogo
           cp catalogo/musicas.json app/src/main/assets/catalogo/musicas.json
           cp catalogo/cantores.json app/src/main/assets/catalogo/cantores.json
@@ -76,9 +65,6 @@ jobs:
           cat << 'EOF' > gradle.properties
           android.useAndroidX=true
           android.enableJetifier=true
-          org.gradle.caching=true
-          org.gradle.parallel=false
-          org.gradle.workers.max=2
           EOF
 
           cat << 'EOF' > build.gradle
@@ -100,8 +86,8 @@ jobs:
                   applicationId "br.com.ursoplayer.karaoke"
                   minSdk 21
                   targetSdk 34
-                  versionCode 13
-                  versionName "5.4"
+                  versionCode 14
+                  versionName "6.0"
               }
               buildTypes {
                   debug {
@@ -164,27 +150,7 @@ jobs:
             chmod +x gradlew
           fi
 
-          # Maven Central pode responder HTTP 429 (Too Many Requests).
-          # O cache do Gradle evita baixar novamente dependências já obtidas.
-          # Se o repositório limitar as requisições, aguarda e tenta novamente.
-          build_ok=false
-          for attempt in 1 2 3; do
-            echo "Tentativa de compilação $attempt de 3"
-            if ./gradlew --no-daemon --max-workers=2 assembleDebug; then
-              build_ok=true
-              break
-            fi
-            if [ "$attempt" -lt 3 ]; then
-              wait_seconds=$((attempt * 30))
-              echo "Compilação falhou. Aguardando ${wait_seconds}s antes de tentar novamente..."
-              sleep "$wait_seconds"
-            fi
-          done
-
-          if [ "$build_ok" != "true" ]; then
-            echo "Não foi possível compilar após 3 tentativas."
-            exit 1
-          fi
+          ./gradlew assembleDebug
 
       - name: Publicar APK Debug como Artefato
         uses: actions/upload-artifact@v4

@@ -1,41 +1,8 @@
-name: Atualizar índice de capas
-
+name: Atualizar índice de capas (manual)
 on:
-  push:
-    branches: [main]
-    paths:
-      - 'catalogo/capas/**'
-      - 'atualizar_capas.py'
-      - 'catalogo/musicas.json'
-      - '.github/workflows/catalogo-capas.yml'
   workflow_dispatch:
-
 permissions:
   contents: write
-
-concurrency:
-  group: catalogo-capas
-  cancel-in-progress: false
-
 jobs:
-  atualizar:
-    runs-on: ubuntu-latest
-
-    steps:
-      - uses: actions/checkout@v4
-
-      - name: Indexar imagens e gerar capas compatíveis com Android
-        run: python3 atualizar_capas.py
-
-      - name: Publicar índice e capas compatíveis
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add catalogo/capas.json
-          if find catalogo/capas -maxdepth 1 -type f -name 'vsk-*' -print -quit | grep -q .; then
-            git add -f -- 'catalogo/capas/vsk-*'
-          fi
-          if ! git diff --cached --quiet; then
-            git commit -m "Atualiza índice público e capas compatíveis com Android"
-            git push
-          fi
+  capas:
+    uses: ./.github/workflows/catalogo-musicas.yml

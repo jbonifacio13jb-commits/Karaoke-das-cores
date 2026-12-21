@@ -1,16 +1,20 @@
-name: Atualizar listas online de músicas e artistas
+name: Atualizar listas online, capas e relatórios
 on:
   push:
     branches: [main]
     paths:
       - 'catalogo/musicas.json'
+      - 'catalogo/capas/**'
       - 'gerar_lista_online.py'
+      - 'gerar_relatorios.py'
+      - 'atualizar_capas.py'
       - '.github/workflows/catalogo-musicas.yml'
   workflow_dispatch:
+  workflow_call:
 permissions:
   contents: write
 concurrency:
-  group: catalogo-listas
+  group: catalogo-derivados-v6
   cancel-in-progress: false
 jobs:
   listas:
@@ -19,17 +23,25 @@ jobs:
       - uses: actions/checkout@v5
         with:
           ref: main
-      - name: Gerar e publicar listas derivadas
+      - name: Gerar e publicar listas, capas e relatórios
         run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          set -e
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           for attempt in 1 2 3; do
             git fetch origin main
             git reset --hard origin/main
+            if [ -d catalogo/capas ]; then
+              if ! python3 atualizar_capas.py; then echo "::warning::Índice de capas não regenerado; a lista de músicas será atualizada."; fi
+            fi
+            # O relatório usa a lista anterior como base no primeiro processamento.
+            python3 gerar_relatorios.py
             python3 gerar_lista_online.py
-            git add -f catalogo/lista.txt catalogo/cantores-atualizado.txt catalogo/cantores.json
+            git add -f catalogo/lista.txt catalogo/cantores-atualizado.txt catalogo/cantores.json catalogo/capas_faltando.txt catalogo/musicas_novas.txt catalogo/historico_atualizacoes.txt catalogo/estado_relatorios.json
+            if [ -f catalogo/capas.json ]; then git add -f catalogo/capas.json; fi
+            if find catalogo/capas -maxdepth 1 -type f -name 'vsk-*' -print -quit 2>/dev/null | grep -q .; then git add -f -- 'catalogo/capas/vsk-*'; fi
             if git diff --cached --quiet; then exit 0; fi
-            git commit -m "Atualiza lista pública e artistas"
+            git commit -m 'Atualiza lista pública, capas e relatórios'
             if git push origin HEAD:main; then exit 0; fi
             sleep 2
           done
