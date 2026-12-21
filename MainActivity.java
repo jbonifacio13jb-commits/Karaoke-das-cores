@@ -692,7 +692,7 @@ public class MainActivity extends Activity {
 
     public class HostBridge {
         @JavascriptInterface public void interfaceReady() { runOnUiThread(() -> onInterfaceReady()); }
-        @JavascriptInterface public void checkInterfaceUpdate() { checkInterfaceUpdate(true); }
+        @JavascriptInterface public void checkInterfaceUpdate() { MainActivity.this.checkInterfaceUpdate(true); }
         @JavascriptInterface public void restoreInterface() { runOnUiThread(() -> showInterfaceRestore()); }
         @JavascriptInterface public String readReport(String name) { return readSelectedReport(name); }
         @JavascriptInterface public boolean saveReport(String name,String content) { return writeSelectedReport(name,content); }
