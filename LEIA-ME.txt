@@ -1,0 +1,23 @@
+CORREÇÃO: CATÁLOGO PDF AUTOMÁTICO — KARAOKÊ DAS CORES
+
+O que foi alterado:
+1. A exportação do catálogo continua gerando os TXT e JSON existentes.
+2. No Android, também gera/atualiza CATALOGO_KARAOKE_IMPRESSAO.pdf.
+3. O PDF usa a mesma lista state.list que alimenta a tela do APK, incluindo os códigos e músicas recém-identificados.
+4. O PDF é salvo dentro da pasta "Catálogo Atualizados" na pasta selecionada.
+
+IMPORTANTE:
+- Esta correção adiciona uma ponte nativa ao Android (saveCatalogPdf).
+- Portanto, é necessário substituir o MainActivity.java no projeto Android e recompilar o APK uma única vez.
+- O index.html deve ser publicado/instalado como a interface atualizada.
+- Não substitua outros arquivos do projeto.
+- Faça backup dos arquivos originais antes de aplicar.
+
+Teste recomendado:
+1. Instale a versão recompilada.
+2. Selecione a pasta principal KARAOKÊ.
+3. Adicione alguns vídeos de teste.
+4. Aguarde a atualização terminar.
+5. Abra Menu > EXPORTAR LISTAS.
+6. Confira "Catálogo Atualizados/CATALOGO_KARAOKE_IMPRESSAO.pdf".
+7. Compare os códigos no PDF com a busca do catálogo dentro do APK.

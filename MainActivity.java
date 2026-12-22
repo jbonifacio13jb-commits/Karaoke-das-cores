@@ -22,7 +22,7 @@ import android.content.SharedPreferences;
 import android.content.pm.ActivityInfo;
 import android.content.res.Configuration;
 import android.graphics.Bitmap;
-import android.graphics.BitmapFactory;
+import android.graphics.BitmapFactory;\nimport android.graphics.Canvas;\nimport android.graphics.Paint;\nimport android.graphics.Typeface;\nimport android.graphics.pdf.PdfDocument;
 import android.net.Uri;
 import android.os.Bundle;
 import android.util.Base64;
@@ -688,6 +688,105 @@ public class MainActivity extends Activity {
         JSONObject doc = new JSONObject(new String(decoded, StandardCharsets.UTF_8));
         if (doc.optInt("schemaVersion") != 1 || doc.optJSONArray("songs") == null) throw new IllegalArgumentException("Catálogo inválido");
         return new JSONObject().put("sha",sha).put("doc",doc);
+    }
+
+
+    // Gera o catálogo PDF diretamente da lista atual do APK (mesma fonte da tela).
+    private boolean writeCatalogPdf(String raw) {
+        if (rootTreeUri == null || raw == null) return false;
+        PdfDocument pdf = null;
+        try {
+            JSONObject data = new JSONObject(raw);
+            JSONArray songs = data.optJSONArray("songs");
+            if (songs == null || songs.length() == 0 || songs.length() > 20000) return false;
+            java.util.ArrayList<JSONObject> rows = new java.util.ArrayList<>();
+            for (int i = 0; i < songs.length(); i++) {
+                JSONObject s = songs.optJSONObject(i);
+                if (s == null) continue;
+                String code = s.optString("code", "").trim();
+                String title = s.optString("title", "").trim();
+                String artist = s.optString("artist", "ARTISTA DESCONHECIDO").trim();
+                if (code.isEmpty() || title.isEmpty()) continue;
+                rows.add(new JSONObject().put("code", code).put("title", title)
+                    .put("artist", artist.isEmpty() ? "ARTISTA DESCONHECIDO" : artist));
+            }
+            if (rows.isEmpty()) return false;
+            java.util.Collections.sort(rows, (a,b) -> {
+                try { return Integer.compare(Integer.parseInt(a.optString("code")), Integer.parseInt(b.optString("code"))); }
+                catch (Exception e) { return a.optString("code").compareTo(b.optString("code")); }
+            });
+
+            final int pageW = 842, pageH = 595;
+            final int margin = 24, gap = 18, colW = (pageW - margin * 2 - gap) / 2;
+            final int top = 92, rowH = 18, rowsPerColumn = 26;
+            final int perPage = rowsPerColumn * 2;
+            Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
+            p.setColor(android.graphics.Color.BLACK);
+            pdf = new PdfDocument();
+            int pageCount = (rows.size() + perPage - 1) / perPage;
+            for (int pageNo = 0; pageNo < pageCount; pageNo++) {
+                PdfDocument.PageInfo info = new PdfDocument.PageInfo.Builder(pageW, pageH, pageNo + 1).create();
+                PdfDocument.Page page = pdf.startPage(info);
+                Canvas c = page.getCanvas();
+                p.setTypeface(Typeface.create("sans-serif", Typeface.BOLD));
+                p.setTextSize(15f);
+                c.drawText("KARAOKÊ DAS CORES  |  CATÁLOGO DE IMPRESSÃO", margin, 28, p);
+                p.setTypeface(Typeface.create("sans-serif", Typeface.NORMAL));
+                p.setTextSize(8f);
+                c.drawText("Atualizado em " + data.optString("updatedAt", new java.text.SimpleDateFormat("dd/MM/yyyy", new java.util.Locale("pt", "BR")).format(new java.util.Date())), margin, 43, p);
+                c.drawText(rows.size() + " músicas • " + pageCount + " páginas", margin, 56, p);
+                c.drawText("Página " + (pageNo + 1), pageW - 65, 28, p);
+
+                for (int side = 0; side < 2; side++) {
+                    int x = margin + side * (colW + gap);
+                    p.setTypeface(Typeface.create("sans-serif", Typeface.BOLD));
+                    p.setTextSize(7.2f);
+                    c.drawText("CÓDIGO", x, 76, p);
+                    c.drawText("MÚSICA", x + 38, 76, p);
+                    c.drawText("ARTISTA", x + colW - 112, 76, p);
+                    p.setTypeface(Typeface.create("sans-serif", Typeface.NORMAL));
+                    p.setTextSize(6.7f);
+                    for (int r = 0; r < rowsPerColumn; r++) {
+                        int index = pageNo * perPage + side * rowsPerColumn + r;
+                        if (index >= rows.size()) break;
+                        JSONObject song = rows.get(index);
+                        float y = top + r * rowH;
+                        c.drawText(song.optString("code"), x, y, p);
+                        drawCatalogCell(c, song.optString("title"), x + 38, y, colW - 158, p);
+                        drawCatalogCell(c, song.optString("artist"), x + colW - 112, y, 110, p);
+                        if (r % 2 == 1) {
+                            p.setColor(0xFFE6E6E6);
+                            c.drawLine(x, y + 4, x + colW, y + 4, p);
+                            p.setColor(android.graphics.Color.BLACK);
+                        }
+                    }
+                }
+                pdf.finishPage(page);
+            }
+            DocumentFile root = DocumentFile.fromTreeUri(this, rootTreeUri);
+            DocumentFile dir = reportFolder(root, true);
+            if (dir == null || !dir.canWrite()) return false;
+            DocumentFile target = dir.findFile("CATALOGO_KARAOKE_IMPRESSAO.pdf");
+            if (target == null) target = dir.createFile("application/pdf", "CATALOGO_KARAOKE_IMPRESSAO.pdf");
+            if (target == null || target.isDirectory()) return false;
+            try (OutputStream out = getContentResolver().openOutputStream(target.getUri(), "wt")) {
+                if (out == null) return false;
+                pdf.writeTo(out);
+                out.flush();
+            }
+            return true;
+        } catch (Exception e) {
+            return false;
+        } finally {
+            if (pdf != null) try { pdf.close(); } catch (Exception ignored) {}
+        }
+    }
+
+    private static void drawCatalogCell(Canvas canvas, String value, float x, float y, float maxWidth, Paint paint) {
+        String text = value == null ? "" : value.replaceAll("\\s+", " ").trim().toUpperCase(java.util.Locale.ROOT);
+        if (paint.measureText(text) <= maxWidth) { canvas.drawText(text, x, y, paint); return; }
+        while (!text.isEmpty() && paint.measureText(text + "…") > maxWidth) text = text.substring(0, text.length() - 1);
+        canvas.drawText(text.isEmpty() ? "" : text + "…", x, y, paint);
     }
 
     public class HostBridge {

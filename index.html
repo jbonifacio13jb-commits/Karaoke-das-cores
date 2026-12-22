@@ -2313,7 +2313,22 @@
           try { if (name==='catalogo_pendente.json' && !ok && AndroidHost.saveReport) continue; if (!AndroidHost.saveText(name, files[name])) ok = false; }
           catch (_) { ok = false; }
         }
-        if (exibir) alert(ok ? 'Listas exportadas na pasta selecionada.' :
+        // O PDF é gerado da MESMA state.list usada pela tela do APK.
+        // Assim, toda música recém-identificada entra no catálogo impresso.
+        try {
+          const pdfCatalog = {
+            title: 'KARAOKÊ DAS CORES',
+            updatedAt: new Date().toLocaleDateString('pt-BR'),
+            songs: state.list.map(x => ({
+              code: String(x.code || ''),
+              title: String(x.title || ''),
+              artist: String(x.artist || 'ARTISTA DESCONHECIDO')
+            })).sort((a,b) => Number(a.code) - Number(b.code))
+          };
+          if (typeof AndroidHost.saveCatalogPdf !== 'function' ||
+              !AndroidHost.saveCatalogPdf(JSON.stringify(pdfCatalog))) ok = false;
+        } catch (_) { ok = false; }
+        if (exibir) alert(ok ? 'Listas e catálogo PDF atualizados na pasta selecionada.' :
           'Não foi possível gravar todos os arquivos. Selecione uma pasta de mídia com permissão de escrita.');
       } else if (exibir) {
         for (const name of Object.keys(files)) {
