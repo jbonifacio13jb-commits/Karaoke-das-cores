@@ -22,7 +22,11 @@ import android.content.SharedPreferences;
 import android.content.pm.ActivityInfo;
 import android.content.res.Configuration;
 import android.graphics.Bitmap;
-import android.graphics.BitmapFactory;\nimport android.graphics.Canvas;\nimport android.graphics.Paint;\nimport android.graphics.Typeface;\nimport android.graphics.pdf.PdfDocument;
+import android.graphics.BitmapFactory;
+import android.graphics.Canvas;
+import android.graphics.Paint;
+import android.graphics.Typeface;
+import android.graphics.pdf.PdfDocument;
 import android.net.Uri;
 import android.os.Bundle;
 import android.util.Base64;
@@ -798,6 +802,8 @@ public class MainActivity extends Activity {
         @JavascriptInterface public String readCodeMap() {
             try { return new String(readCache(codeMapFile(),JSON_LIMIT),StandardCharsets.UTF_8); } catch(Exception e) { return ""; }
         }
+        @JavascriptInterface public boolean saveCatalogPdf(String raw) { return writeCatalogPdf(raw); }
+
         @JavascriptInterface public boolean saveCodeMap(String raw) {
             try { byte[] data=raw.getBytes(StandardCharsets.UTF_8); if(data.length>JSON_LIMIT)return false; new JSONObject(raw); saveAtomic(codeMapFile(),data); return true; } catch(Exception e) { return false; }
         }
@@ -892,8 +898,7 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public boolean saveText(String filename, String content) {
             if (content == null || rootTreeUri == null ||
-                !("lista_atualizada.txt".equals(filename) || "catalogo_pendente.json".equals(filename) ||
-                  "cantores_pendente.json".equals(filename) || "diagnostico_capas.txt".equals(filename))) return false;
+                !("lista_atualizada.txt".equals(filename) || "catalogo_atualizado.txt".equals(filename) || "catalogo_pendente.json".equals(filename) || "cantores_pendente.json".equals(filename) || "diagnostico_capas.txt".equals(filename))) return false;
             try {
                 DocumentFile root = DocumentFile.fromTreeUri(MainActivity.this, rootTreeUri);
                 if (root == null || !root.canWrite()) return false;
