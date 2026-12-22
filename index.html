@@ -2227,7 +2227,7 @@
       ].join('\n');
     }
     // Relatórios separados e histórico persistente por pasta selecionada.
-    const VSK_REPORTS = ['capas_faltando.txt','musicas_novas.txt','catalogo_atualizado.txt','historico_atualizacoes.txt','estado_relatorios.json'];
+    const VSK_REPORTS = ['capas_faltando.txt','musicas_novas.txt','historico_atualizacoes.txt','estado_relatorios.json'];
     function abrirAtualizacaoInterfaceVsk() {
       if (!window.AndroidHost || !AndroidHost.checkInterfaceUpdate) { alert('Disponível no APK 6.0 ou superior.'); return; }
       if (!vskCanRefresh()) { alert('Pare a reprodução e esvazie a fila primeiro.'); return; }
@@ -2288,7 +2288,6 @@
         const report={
           'capas_faltando.txt':gerarCapasFaltandoVsk(current),
           'musicas_novas.txt':last ? ['MÚSICAS NOVAS — ÚLTIMA INCLUSÃO: '+data(last),'Total: '+last.songs.length,'',...linhasRelatorioVsk(last.songs)].join('\n')+'\n' : 'MÚSICAS NOVAS\nBase registrada em '+new Date(next.initialized).toLocaleString('pt-BR')+'. Nenhuma inclusão registrada ainda.\n',
-          'catalogo_atualizado.txt':linhasRelatorioVsk(current).join('\n')+'\n',
           'historico_atualizacoes.txt':['HISTÓRICO DE INCLUSÕES','Base: '+new Date(next.initialized).toLocaleString('pt-BR'),'Total de inclusões: '+batches.reduce((n,b)=>n+b.songs.length,0),'',...batches.flatMap(b=>[data(b)+' — '+b.songs.length+' novas',...linhasRelatorioVsk(b.songs),''])].join('\n')+'\n',
           'estado_relatorios.json':JSON.stringify(next)
         };
@@ -2302,7 +2301,7 @@
       gerarListaTXTAtualizada();
       const files = {
         'lista_atualizada.txt': state.generatedTxt,
-        'catalogo_atualizado.txt': state.generatedTxt + '\n',
+        'catalogo_atualizado.txt': state.generatedTxt,
         'diagnostico_capas.txt': gerarDiagnosticoCapasVsk(),
         'catalogo_pendente.json': JSON.stringify(criarCatalogoLocalVsk(), null, 2),
         'cantores_pendente.json': JSON.stringify(criarCantoresLocalVsk(), null, 2)
@@ -2502,7 +2501,7 @@
     window.onNativeFolderLoaded = async function(entries, silent = false) {
       const files = (entries || []).map(it => ({name:it.name,webkitRelativePath:it.path || it.name,contentUri:it.uri}));
       if (silent && !vskCanRefresh()) return;
-      const sig = JSON.stringify(files.map(f=>f.webkitRelativePath).filter(n=>!/(lista_atualizada\.txt|diagnostico_capas\.txt|catalogo_pendente\.json|cantores_pendente\.json|capas_faltando\.txt|musicas_novas\.txt|historico_atualizacoes\.txt|estado_relatorios\.json)$/i.test(n)).sort());
+      const sig = JSON.stringify(files.map(f=>f.webkitRelativePath).filter(n=>!/(lista_atualizada\.txt|catalogo_atualizado\.txt|diagnostico_capas\.txt|catalogo_pendente\.json|cantores_pendente\.json|capas_faltando\.txt|musicas_novas\.txt|historico_atualizacoes\.txt|estado_relatorios\.json)$/i.test(n)).sort());
       if (silent && sig === vskLastFileSignature && !vskRescanRequested && ++vskTicks % 5 !== 0) { publicarCatalogoVsk(); return; }
       vskLastFileSignature = sig;
       vskLastFiles = files;
