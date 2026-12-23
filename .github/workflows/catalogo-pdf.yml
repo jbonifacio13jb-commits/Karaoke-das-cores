@@ -56,6 +56,22 @@ jobs:
           def clean(v):
               return re.sub(r"\s+", " ", str(v or "")).strip()
 
+          def resolve_artist_title(title, artist):
+              title = clean(title)
+              artist = clean(artist)
+              generic = (not artist or artist.upper() in {"ARTISTA DESCONHECIDO", "ARTISTA NÃO IDENTIFICADO", "DESCONHECIDO", "UNKNOWN", "SEM ARTISTA"}
+                         or bool(re.match(r"^(KARAOKÊ?|FLASH KARAOKE|PLAYBACK|TOM BAIXO|TOM ORIGINAL|720P|1080P)", artist, re.I)))
+              if not generic:
+                  return title, artist
+              title = re.sub(r"^ARTISTA DESCONHECIDO\s*[-–—:]\s*", "", title, flags=re.I).strip()
+              match = re.match(r"^([A-ZÀ-Ú][A-ZÀ-Ú0-9 '&.]{1,45}?)\s*[-–—:]\s*(.+)$", title, flags=re.I)
+              if match:
+                  candidate = clean(match.group(1))
+                  if candidate.upper() not in {"KARAOKÊ", "KARAOKE", "FLASH", "PLAYBACK", "TOM BAIXO", "TOM ORIGINAL", "720P", "1080P"}:
+                      return clean(match.group(2)), candidate
+              return title, ""
+
+
           entries, seen = [], set()
           for item in songs:
               if not isinstance(item, dict):
@@ -64,8 +80,10 @@ jobs:
               if not raw.isdigit():
                   continue
               code = raw.zfill(4)
-              artist = clean(item.get("artist")) or "ARTISTA NÃO IDENTIFICADO"
+              artist = clean(item.get("artist"))
               title = clean(item.get("title")) or "MÚSICA SEM TÍTULO"
+              title, artist = resolve_artist_title(title, artist)
+              artist = artist or "ARTISTA NÃO IDENTIFICADO"
               key = (code, title.casefold(), artist.casefold())
               if key in seen:
                   continue
@@ -75,7 +93,7 @@ jobs:
           if not entries:
               raise SystemExit("Nenhuma música válida para imprimir.")
 
-          entries.sort(key=lambda x: (int(x[0]), x[1].casefold()))
+          entries.sort(key=lambda x: (int(x[0]), x[1].casefold(), x[2].casefold()))
           artists = {x[2] for x in entries}
           generated = datetime.now().strftime("%d/%m/%Y")
           output = Path("catalogo/CATALOGO_KARAOKE_IMPRESSAO.pdf")
@@ -158,8 +176,8 @@ jobs:
               table.setStyle(TableStyle([
                   ("BACKGROUND", (0,0), (2,0), colors.HexColor("#263653")),
                   ("BACKGROUND", (3,0), (5,0), colors.HexColor("#263653")),
-                  ("ROWBACKGROUNDS", (0,1), (2,-1), [colors.white, colors.HexColor("#F1F3F6")]),
-                  ("ROWBACKGROUNDS", (3,1), (5,-1), [colors.white, colors.HexColor("#F1F3F6")]),
+                  ("ROWBACKGROUNDS", (0,1), (2,-1), [colors.white, colors.HexColor("#F2F2F2")]),
+                  ("ROWBACKGROUNDS", (3,1), (5,-1), [colors.white, colors.HexColor("#F2F2F2")]),
                   ("GRID", (0,0), (2,-1), 0.22, colors.HexColor("#D6DAE2")),
                   ("GRID", (3,0), (5,-1), 0.22, colors.HexColor("#D6DAE2")),
                   ("LINEBEFORE", (3,0), (3,-1), 1.0, colors.HexColor("#AEB7C6")),
