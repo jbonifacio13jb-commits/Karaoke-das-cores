@@ -1,5 +1,11 @@
-Envie aqui o JSON fixo catalogo_pendente.json exportado pelo APK.
-O GitHub Actions importa novas músicas mantendo os códigos e o catálogo anterior,
-gera lista.txt e cantores, e remove este JSON pendente após concluir.
-Em caso de conflito, a execução falha sem alterar os códigos.
-As imagens vão em catalogo/capas/ (JPG/PNG/WebP, fora de ZIP).
+KARAOKE DAS CORES — CATÁLOGO ONLINE
+
+Envie estes arquivos para a pasta catalogo do repositório GitHub Pages.
+
+1. index.html: página interativa com a base de 2.515 músicas e PDF incorporado.
+2. CATALOGO_KARAOKE_IMPRESSAO.pdf: cópia separada para abrir/baixar/imprimir.
+
+O HTML é independente e não exige servidor, banco de dados, APK ou compilação.
+Compatível com navegador Android, Android TV e celular.
+
+Após enviar, acesse: https://jbonifacio13jb-commits.github.io/Karaoke-das-cores/catalogo/
