@@ -1933,14 +1933,36 @@
       };
     }
 
+    function artistaGenericoVsk(nome) {
+      const k = chaveArtistaVsk(nome || '');
+      return !k || /^(ARTISTA DESCONHECIDO|DESCONHECIDO|UNKNOWN|SEM ARTISTA|ARTISTA NAO IDENTIFICADO|KARAOKE|VIDEOS?|MUSICAS?)$/.test(k) ||
+        /^(KARAOKE|FLASH KARAOKE|PLAYBACK|TOM BAIXO|TOM ORIGINAL|720P|1080P)/.test(k);
+    }
+
+    // Recupera o cantor do início do título quando o campo artista é genérico.
+    function recuperarArtistaDoTituloVsk(titulo, artista) {
+      let title = limparTextoExibicao(titulo || '');
+      let artist = limparTextoExibicao(artista || '');
+      if (!artistaGenericoVsk(artist)) return { title, artist };
+      title = title.replace(/^ARTISTA DESCONHECIDO\s*[-–—:]\s*/i, '').trim();
+      const m = title.match(/^([A-ZÀ-Ú][A-ZÀ-Ú0-9 '&.]{1,45}?)\s*[-–—:]\s*(.+)$/i);
+      if (m) {
+        const candidato = limparTextoExibicao(m[1]);
+        if (!artistaGenericoVsk(candidato) && !/^(KARAOKE|FLASH|PLAYBACK|TOM BAIXO|TOM ORIGINAL|720P|1080P)$/i.test(candidato)) {
+          artist = candidato;
+          title = limparTextoExibicao(m[2]);
+        }
+      }
+      return { title, artist };
+    }
+
     function interpretarNomeVideo(nome) {
       const base = (nome || '').replace(/\.mp4$/i, '').replace(/[_]+/g, ' ').trim();
       const partes = base.split(/\s*[-–—]\s*/).map(x => x.trim()).filter(Boolean);
       if (partes.length >= 2) {
-        return { title: limparTextoExibicao(partes.slice(0, -1).join(' - ')),
-                 artist: limparTextoExibicao(partes[partes.length - 1]) };
+        return recuperarArtistaDoTituloVsk(partes.slice(0, -1).join(' - '), partes[partes.length - 1]);
       }
-      return { title: limparTextoExibicao(base), artist: '' };
+      return recuperarArtistaDoTituloVsk(limparTextoExibicao(base), '');
     }
 
     // Estrutura preferencial: KARAOKE/A/ARTISTA/NOME DA MUSICA.mp4.
@@ -2320,7 +2342,10 @@
         const last = report && Array.isArray(report.batches) ? report.batches[report.batches.length-1] : null;
         if (last && Array.isArray(last.songs)) recent = last.songs;
       } catch (_) {}
-      const rows = list => list.map(song => `<tr><td class="code">${escaparHtmlCatalogoVsk(song.code)}</td><td>${escaparHtmlCatalogoVsk(song.title)}</td><td>${escaparHtmlCatalogoVsk(song.artist || 'Artista não identificado')}</td></tr>`).join('');
+      const rows = list => list.map(song => {
+        const resolved = recuperarArtistaDoTituloVsk(song.title, song.artist);
+        return `<tr><td class="code">${escaparHtmlCatalogoVsk(song.code)}</td><td>${escaparHtmlCatalogoVsk(resolved.title)}</td><td>${escaparHtmlCatalogoVsk(resolved.artist || 'Artista não identificado')}</td></tr>`;
+      }).join('');
       const letters = Object.keys(byLetter).sort((a,b)=>a.localeCompare(b,'pt-BR'));
       const toc = letters.map(letter=>`<a href="#letra-${encodeURIComponent(letter)}">${escaparHtmlCatalogoVsk(letter)}</a>`).join('');
       const sections = letters.map(letter=>`<section class="letter-section" id="letra-${encodeURIComponent(letter)}"><h2><span>${escaparHtmlCatalogoVsk(letter)}</span> ${letter===' #'?'': 'ARTISTAS'}</h2><table><thead><tr><th>CÓDIGO</th><th>MÚSICA</th><th>ARTISTA</th></tr></thead><tbody>${rows(byLetter[letter])}</tbody></table></section>`).join('');
@@ -2685,20 +2710,6 @@
       const resto = m[2].trim();
       const partes = resto.split(/\s*[-–—]\s*/).map(p => p.trim()).filter(Boolean);
 
-      // Correções confirmadas para os primeiros arquivos recém-incluídos.
-      // Evita classificar "KARAOKÊ", resolução e termos de produção como cantor.
-      const correcoesRecentes = {
-        '2705': { artist: 'MILIONÁRIO E JOSÉ RICO', title: 'ESTRADA DA VIDA' },
-        '2706': { artist: 'TIM MAIA', title: 'NÃO QUERO DINHEIRO' },
-        '2707': { artist: 'COMPANHIA DO CALYPSO', title: 'SE MANCOL' },
-        '2708': { artist: 'FERRUGEM', title: 'NÃO DEIXE O SAMBA MORRER' },
-        '2709': { artist: 'FERRUGEM', title: 'O QUE EU FAÇO AMANHÃ' },
-        '2710': { artist: 'FERRUGEM', title: 'VOCÊ ME VIRA A CABEÇA' },
-        '2712': { artist: 'SANDRA DE SÁ', title: 'RETRATOS E CANÇÕES' },
-        '2713': { artist: 'BANDA XEIRO VERDE', title: 'BEBA DOIDA' }
-      };
-      if (correcoesRecentes[code]) return { code, ...correcoesRecentes[code] };
-
       let artist = '';
       let title = '';
 
@@ -2714,9 +2725,9 @@
         title = partes[0] || resto;
       }
 
-      if (/^artista desconhecido$/i.test(artist)) artist = '';
-      title = limparTextoExibicao(title);
-      artist = limparTextoExibicao(artist);
+      const resolvido = recuperarArtistaDoTituloVsk(title || resto, artist);
+      title = resolvido.title;
+      artist = resolvido.artist;
 
       return { code, title: title || code, artist };
     }
