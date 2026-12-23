@@ -75,7 +75,7 @@ jobs:
           if not entries:
               raise SystemExit("Nenhuma música válida para imprimir.")
 
-          entries.sort(key=lambda x: (x[2].casefold(), int(x[0]), x[1].casefold()))
+          entries.sort(key=lambda x: (int(x[0]), x[1].casefold()))
           artists = {x[2] for x in entries}
           generated = datetime.now().strftime("%d/%m/%Y")
           output = Path("catalogo/CATALOGO_KARAOKE_IMPRESSAO.pdf")
