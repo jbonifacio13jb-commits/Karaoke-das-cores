@@ -2685,6 +2685,20 @@
       const resto = m[2].trim();
       const partes = resto.split(/\s*[-–—]\s*/).map(p => p.trim()).filter(Boolean);
 
+      // Correções confirmadas para os primeiros arquivos recém-incluídos.
+      // Evita classificar "KARAOKÊ", resolução e termos de produção como cantor.
+      const correcoesRecentes = {
+        '2705': { artist: 'MILIONÁRIO E JOSÉ RICO', title: 'ESTRADA DA VIDA' },
+        '2706': { artist: 'TIM MAIA', title: 'NÃO QUERO DINHEIRO' },
+        '2707': { artist: 'COMPANHIA DO CALYPSO', title: 'SE MANCOL' },
+        '2708': { artist: 'FERRUGEM', title: 'NÃO DEIXE O SAMBA MORRER' },
+        '2709': { artist: 'FERRUGEM', title: 'O QUE EU FAÇO AMANHÃ' },
+        '2710': { artist: 'FERRUGEM', title: 'VOCÊ ME VIRA A CABEÇA' },
+        '2712': { artist: 'SANDRA DE SÁ', title: 'RETRATOS E CANÇÕES' },
+        '2713': { artist: 'BANDA XEIRO VERDE', title: 'BEBA DOIDA' }
+      };
+      if (correcoesRecentes[code]) return { code, ...correcoesRecentes[code] };
+
       let artist = '';
       let title = '';
 
