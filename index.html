@@ -2296,6 +2296,58 @@
         return true;
       } catch(e) {console.warn('[VIDEOKE] Relatórios não gravados',e); return false;}
     }
+    function escaparHtmlCatalogoVsk(valor) {
+      return String(valor == null ? '' : valor).replace(/[&<>"']/g, c => ({
+        '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+      }[c]));
+    }
+    function gerarCatalogoProfissionalHtmlVsk(current) {
+      const songs = (current || []).slice().sort((a,b) =>
+        String(a.artist||'').localeCompare(String(b.artist||''),'pt-BR') ||
+        String(a.title||'').localeCompare(String(b.title||''),'pt-BR') ||
+        String(a.code||'').localeCompare(String(b.code||''),'pt-BR'));
+      const artists = new Set(songs.map(x=>String(x.artist||'').trim()).filter(Boolean));
+      const byLetter = {};
+      for (const song of songs) {
+        const artist = String(song.artist||'Artista não identificado').trim();
+        const letter = (artist.normalize('NFD').replace(/[\u0300-\u036f]/g,'')[0]||'#').toUpperCase();
+        (byLetter[letter] ||= []).push(song);
+      }
+      let recent = [];
+      try {
+        const raw = window.AndroidHost && AndroidHost.readReport ? AndroidHost.readReport('estado_relatorios.json') : localStorage.getItem('vsk_estado_relatorios');
+        const report = raw ? JSON.parse(raw) : null;
+        const last = report && Array.isArray(report.batches) ? report.batches[report.batches.length-1] : null;
+        if (last && Array.isArray(last.songs)) recent = last.songs;
+      } catch (_) {}
+      const rows = list => list.map(song => `<tr><td class="code">${escaparHtmlCatalogoVsk(song.code)}</td><td>${escaparHtmlCatalogoVsk(song.title)}</td><td>${escaparHtmlCatalogoVsk(song.artist || 'Artista não identificado')}</td></tr>`).join('');
+      const letters = Object.keys(byLetter).sort((a,b)=>a.localeCompare(b,'pt-BR'));
+      const toc = letters.map(letter=>`<a href="#letra-${encodeURIComponent(letter)}">${escaparHtmlCatalogoVsk(letter)}</a>`).join('');
+      const sections = letters.map(letter=>`<section class="letter-section" id="letra-${encodeURIComponent(letter)}"><h2><span>${escaparHtmlCatalogoVsk(letter)}</span> ${letter===' #'?'': 'ARTISTAS'}</h2><table><thead><tr><th>CÓDIGO</th><th>MÚSICA</th><th>ARTISTA</th></tr></thead><tbody>${rows(byLetter[letter])}</tbody></table></section>`).join('');
+      const now = new Date().toLocaleString('pt-BR');
+      const recentBlock = recent.length ? `<section class="new-section"><h2>ADICIONADAS NA ÚLTIMA ATUALIZAÇÃO</h2><p>${recent.length} música(s) nova(s)</p><table><thead><tr><th>CÓDIGO</th><th>MÚSICA</th><th>ARTISTA</th></tr></thead><tbody>${rows(recent)}</tbody></table></section>` : '';
+      return `<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Catálogo — Karaokê das Cores</title><style>
+      :root{--bg:#080b18;--panel:#11182b;--cyan:#22d3ee;--pink:#e879f9;--ink:#172033;--muted:#64748b}
+      *{box-sizing:border-box}body{margin:0;background:#eef2f8;color:var(--ink);font:14px/1.45 Arial,Helvetica,sans-serif}
+      .toolbar{position:sticky;top:0;z-index:5;background:#080b18;color:white;padding:12px 18px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+      .toolbar strong{letter-spacing:1.5px}.toolbar button{border:0;border-radius:8px;background:linear-gradient(100deg,var(--cyan),var(--pink));color:#07111d;font-weight:800;padding:11px 18px}
+      .cover{min-height:330px;padding:42px 7%;background:radial-gradient(circle at 80% 15%,#263c72 0,transparent 32%),linear-gradient(135deg,#080b18,#15152f 65%,#24143b);color:#fff;display:flex;flex-direction:column;justify-content:center;position:relative;overflow:hidden}
+      .cover:after{content:"";position:absolute;width:280px;height:280px;border:1px solid #22d3ee66;border-radius:50%;right:7%;top:30px;box-shadow:0 0 0 22px #22d3ee0d,0 0 0 48px #e879f90d}
+      .eyebrow{color:#67e8f9;letter-spacing:4px;font-size:11px;font-weight:800}.cover h1{font-size:clamp(34px,7vw,64px);line-height:1;margin:16px 0 12px;max-width:700px}.cover h1 em{font-style:normal;color:#e879f9}.cover p{color:#cbd5e1;max-width:540px}
+      .stats{display:flex;gap:12px;flex-wrap:wrap;margin-top:28px}.stat{background:#ffffff12;border:1px solid #ffffff24;border-radius:12px;padding:12px 18px;min-width:120px}.stat b{display:block;font-size:25px;color:#67e8f9}.stat small{color:#cbd5e1;letter-spacing:1px}
+      main{max-width:1100px;margin:0 auto;padding:26px 22px 60px}.intro{display:flex;justify-content:space-between;gap:16px;align-items:end;border-bottom:2px solid #dce3ef;padding-bottom:16px}.intro h2{margin:0;font-size:22px}.intro p{margin:5px 0 0;color:var(--muted)}
+      .index{display:flex;gap:7px;flex-wrap:wrap;padding:16px 0 24px}.index a{color:#0e7490;text-decoration:none;font-weight:800;border:1px solid #a5f3fc;background:#ecfeff;border-radius:7px;padding:5px 9px}
+      .letter-section,.new-section{margin:22px 0 30px;break-inside:auto}.letter-section h2,.new-section h2{display:flex;align-items:center;gap:10px;color:#25304a;font-size:17px;letter-spacing:1px;border-bottom:2px solid #dbe4f0;padding-bottom:9px}.letter-section h2 span{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:9px;background:linear-gradient(135deg,#22d3ee,#e879f9);color:#07111d;font-size:20px}
+      table{width:100%;border-collapse:collapse;background:#fff;border-radius:9px;overflow:hidden}thead{background:#11182b;color:#fff}th{text-align:left;font-size:10px;letter-spacing:1px;padding:10px 9px}td{padding:8px 9px;border-bottom:1px solid #e8edf4}tbody tr:nth-child(even){background:#f5f8fc}.code{font-weight:900;color:#087e9b;white-space:nowrap;font-size:14px;font-variant-numeric:tabular-nums}
+      .new-section{padding:16px;border:1px solid #c4b5fd;background:#faf8ff;border-radius:12px}.new-section h2{color:#6d28d9}.foot{margin-top:36px;padding-top:14px;border-top:1px solid #dbe4f0;color:#64748b;font-size:11px;text-align:center}
+      @media(max-width:600px){main{padding:18px 10px}.cover{min-height:280px;padding:30px 22px}.intro{display:block}td{padding:7px 5px;font-size:12px}th{padding:8px 5px;font-size:9px}.code{font-size:12px}}
+      @page{size:A4;margin:12mm}
+      @media print{body{background:#fff;font-size:10pt}.toolbar{display:none}.cover{min-height:245px;print-color-adjust:exact;-webkit-print-color-adjust:exact}.cover:after{print-color-adjust:exact;-webkit-print-color-adjust:exact}main{max-width:none;padding:18px 0}.index a{print-color-adjust:exact;-webkit-print-color-adjust:exact}.letter-section h2 span,thead,.cover,.stat{print-color-adjust:exact;-webkit-print-color-adjust:exact}.letter-section{break-inside:auto}tr{break-inside:avoid;page-break-inside:avoid}thead{display:table-header-group}.new-section{break-before:page;break-inside:avoid}.foot{margin-top:20px}}
+      </style></head><body><div class="toolbar"><strong>KARAOKÊ DAS CORES · CATÁLOGO DIGITAL</strong><button onclick="window.print()">SALVAR / IMPRIMIR PDF</button></div>
+      <header class="cover"><div class="eyebrow">GUIA OFICIAL DE MÚSICAS</div><h1>KARAOKÊ <em>DAS CORES</em></h1><p>Encontre sua música pelo código, título ou artista. Catálogo organizado para consulta digital e impressão.</p><div class="stats"><div class="stat"><b>${songs.length.toLocaleString('pt-BR')}</b><small>MÚSICAS</small></div><div class="stat"><b>${artists.size.toLocaleString('pt-BR')}</b><small>ARTISTAS</small></div><div class="stat"><b>${letters.length}</b><small>SEÇÕES</small></div></div></header>
+      <main><div class="intro"><div><h2>ÍNDICE MUSICAL</h2><p>Organizado alfabeticamente por artista · códigos em destaque</p></div><p>Atualizado em ${escaparHtmlCatalogoVsk(now)}</p></div><nav class="index">${toc}</nav>${recentBlock}${sections}<div class="foot">KARAOKÊ DAS CORES · Catálogo gerado automaticamente · ${songs.length} músicas cadastradas</div></main></body></html>`;
+    }
+
     function salvarCatalogosPendentesVsk(exibir = false) {
       if (!state.list.length) { if (exibir) alert('Nenhum vídeo local reconhecido.'); return false; }
       gerarListaTXTAtualizada();
@@ -2304,7 +2356,8 @@
         'catalogo_atualizado.txt': state.generatedTxt,
         'diagnostico_capas.txt': gerarDiagnosticoCapasVsk(),
         'catalogo_pendente.json': JSON.stringify(criarCatalogoLocalVsk(), null, 2),
-        'cantores_pendente.json': JSON.stringify(criarCantoresLocalVsk(), null, 2)
+        'cantores_pendente.json': JSON.stringify(criarCantoresLocalVsk(), null, 2),
+        'catalogo_profissional.html': gerarCatalogoProfissionalHtmlVsk(state.list)
       };
       try { localStorage.setItem('vsk_catalogo_pendente', files['catalogo_pendente.json']); } catch (_) {}
       let ok = escreverRelatoriosVsk(state.list);
@@ -2313,22 +2366,7 @@
           try { if (name==='catalogo_pendente.json' && !ok && AndroidHost.saveReport) continue; if (!AndroidHost.saveText(name, files[name])) ok = false; }
           catch (_) { ok = false; }
         }
-        // O PDF é gerado da MESMA state.list usada pela tela do APK.
-        // Assim, toda música recém-identificada entra no catálogo impresso.
-        try {
-          const pdfCatalog = {
-            title: 'KARAOKÊ DAS CORES',
-            updatedAt: new Date().toLocaleDateString('pt-BR'),
-            songs: state.list.map(x => ({
-              code: String(x.code || ''),
-              title: String(x.title || ''),
-              artist: String(x.artist || 'ARTISTA DESCONHECIDO')
-            })).sort((a,b) => Number(a.code) - Number(b.code))
-          };
-          if (typeof AndroidHost.saveCatalogPdf !== 'function' ||
-              !AndroidHost.saveCatalogPdf(JSON.stringify(pdfCatalog))) ok = false;
-        } catch (_) { ok = false; }
-        if (exibir) alert(ok ? 'Listas e catálogo PDF atualizados na pasta selecionada.' :
+        if (exibir) alert(ok ? 'Listas e catálogo profissional exportados na pasta selecionada. Abra catalogo_profissional.html no navegador e escolha SALVAR / IMPRIMIR PDF.' :
           'Não foi possível gravar todos os arquivos. Selecione uma pasta de mídia com permissão de escrita.');
       } else if (exibir) {
         for (const name of Object.keys(files)) {
