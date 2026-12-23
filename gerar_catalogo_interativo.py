@@ -26,7 +26,7 @@ for item in songs:
     code = str(item.get("code", "")).strip()
     if not code:
         continue
-    digits = re.sub(r"\\D", "", code)
+    digits = re.sub(r"\D", "", code)
     if not digits:
         continue
     code = digits.zfill(4)
