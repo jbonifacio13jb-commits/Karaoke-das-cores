@@ -1,0 +1,3696 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' file: content: data: blob: https://raw.githubusercontent.com; media-src 'self' file: content: data: blob:; font-src 'self' file: data:; connect-src 'self' https://raw.githubusercontent.com; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'" />
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>VIDEOKE SHOW</title>
+  <style>
+    :root {
+      --bg-dark: #070913;
+      --panel-bg: rgba(12, 16, 32, 0.20);
+      --gold: #ffd43b;
+      --cyan: #38bdf8;
+      --neon: #00ffff;
+      --magenta: #ff00ff;
+      --green: #22c55e;
+      --orange: #f97316;
+      --pink: #ec4899;
+      --purple: #a855f7;
+      --blue: #3b82f6;
+      --red: #ef4444;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --zoom-duration: 2.4s;
+      --zoom-start: 0.44;
+      --zoom-end: 1.05;
+    }
+
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--bg-dark);
+      color: var(--text);
+      font-family: Consolas, "Courier New", monospace, sans-serif;
+    }
+
+    #vsk-bg {
+      position: fixed;
+      inset: 0;
+      background-color: var(--bg-dark);
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+      transition: background-image 0.35s ease-in-out;
+      z-index: 1;
+    }
+
+    #vsk-video {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      background: #000;
+      display: none;
+      z-index: 5;
+    }
+
+    #vsk-video.song-mode {
+      object-fit: contain;
+    }
+
+
+    /* QR de espera: sobre o BG, centralizado e no padrão visual das capas. */
+    #vsk-stage-qr {
+      position: fixed;
+      inset: 0;
+      z-index: 7;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+      padding: 16px;
+    }
+    #vsk-stage-qr.visible { display: flex; }
+    #vsk-stage-qr img {
+      display: block;
+      width: auto;
+      height: auto;
+      max-width: min(85vw, 900px);
+      max-height: min(85vh, 720px);
+      aspect-ratio: 1 / 1;
+      object-fit: contain;
+      background: #fff;
+      border: 3px solid var(--gold);
+      border-radius: 16px;
+      padding: 5px;
+      box-shadow: 0 10px 32px rgba(0,0,0,.85);
+    }
+
+    body.intro-fullscreen #vsk-hud,
+    body.intro-fullscreen #vsk-dots-btn,
+    body.intro-fullscreen #vsk-dots-menu,
+    body.intro-fullscreen #vsk-queue-dropdown {
+      display: none !important;
+      opacity: 0 !important;
+      pointer-events: none !important;
+    }
+
+    @keyframes vskSpinDiscreto {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+
+    #vsk-load-status {
+      position: fixed;
+      top: 10px;
+      left: 12px;
+      z-index: 50;
+      display: none;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: rgba(7, 9, 19, 0.22);
+      color: rgba(248, 250, 252, 0.72);
+      opacity: 0.28;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+    }
+
+    #vsk-load-status.visible {
+      display: inline-flex;
+    }
+
+    #vsk-load-spinner {
+      width: 10px;
+      height: 10px;
+      border: 2px solid rgba(255, 255, 255, 0.25);
+      border-top-color: rgba(255, 255, 255, 0.85);
+      border-radius: 50%;
+      animation: vskSpinDiscreto 0.9s linear infinite;
+    }
+
+    #vsk-load-status.ready #vsk-load-spinner {
+      display: none;
+    }
+
+    #vsk-load-status.ready {
+      opacity: 0.34;
+      color: rgba(134, 239, 172, 0.85);
+    }
+
+    #vsk-hud {
+      position: fixed;
+      inset: 0;
+      z-index: 10;
+      pointer-events: none;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 8px 10px;
+      transition: opacity 0.2s ease;
+    }
+
+    .hud-interactive {
+      pointer-events: auto;
+    }
+
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 5px;
+      width: 100%;
+      position: relative;
+    }
+
+    .btn {
+      background: var(--panel-bg);
+      color: var(--text);
+      border: 2px solid rgba(255, 255, 255, 0.3);
+      border-radius: 8px;
+      height: 36px;
+      padding: 0 6px;
+      font-family: inherit;
+      font-size: clamp(9px, 1.35vw, 12px);
+      font-weight: bold;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      flex: 1 1 0;
+      min-width: 0;
+    }
+
+    .btn:hover, .btn:focus {
+      outline: 2px solid #fff;
+      filter: brightness(1.15);
+    }
+
+    .btn-code   { background: linear-gradient(180deg, #7ef29d 0%, #22c55e 45%, #15803d 100%); color: #04290f; }
+    .btn-cat    { background: linear-gradient(180deg, #a5e8ff 0%, #38bdf8 45%, #0369a1 100%); color: #032b42; }
+    .btn-start  { background: linear-gradient(180deg, #fff3a0 0%, #ffd43b 45%, #d97706 100%); color: #3a2500; }
+    .btn-skip   { background: linear-gradient(180deg, #ffc896 0%, #f97316 45%, #c2410c 100%); color: #3d1502; }
+    .btn-stop   { background: linear-gradient(180deg, #ffb3e2 0%, #ec4899 45%, #be185d 100%); color: #42071f; }
+    .btn-clear  { background: linear-gradient(180deg, #e6c9ff 0%, #a855f7 45%, #7e22ce 100%); color: #2c0a4d; }
+    .btn-queue  { background: linear-gradient(180deg, #b3ccff 0%, #3b82f6 45%, #1d4ed8 100%); color: #ffffff; flex: 1.45 1 0; }
+    .btn-exit   { background: linear-gradient(180deg, #ffb0b0 0%, #ef4444 45%, #b91c1c 100%); color: #ffffff; flex: 0 0 44px; width: 44px; padding: 0; font-size: 18px; }
+
+    .top-bar .btn {
+      border: 2px solid rgba(255, 255, 255, 0.9);
+      border-radius: 10px;
+      text-shadow: 0 2px 3px rgba(0, 0, 0, 0.45);
+      box-shadow:
+        inset 0 2px 1px rgba(255, 255, 255, 0.65),
+        inset 0 -5px 4px rgba(0, 0, 0, 0.38),
+        0 5px 0 rgba(0, 0, 0, 0.6),
+        0 7px 14px rgba(0, 0, 0, 0.65),
+        0 0 12px currentColor;
+      transition: transform 0.06s ease, box-shadow 0.06s ease, filter 0.15s ease;
+    }
+
+    .top-bar .btn:hover, .top-bar .btn:focus {
+      filter: brightness(1.12) saturate(1.15);
+    }
+
+    .top-bar .btn:active {
+      transform: translateY(4px);
+      box-shadow:
+        inset 0 3px 7px rgba(0, 0, 0, 0.55),
+        0 1px 0 rgba(0, 0, 0, 0.6),
+        0 0 10px currentColor;
+    }
+
+    #vsk-dots-btn {
+      position: fixed;
+      top: 10px;
+      right: 12px;
+      z-index: 35;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      width: 38px;
+      height: 38px;
+      border-radius: 999px;
+      border: 2px solid rgba(255, 212, 59, 0.75);
+      background: rgba(10, 14, 28, 0.72);
+      color: var(--gold);
+      font-family: inherit;
+      font-size: 20px;
+      font-weight: 900;
+      line-height: 1;
+      cursor: pointer;
+      pointer-events: auto;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.65);
+    }
+
+    #vsk-dots-btn.visible {
+      display: inline-flex;
+    }
+
+    #vsk-dots-btn:hover, #vsk-dots-btn:focus {
+      outline: 2px solid #fff;
+      background: rgba(18, 25, 48, 0.92);
+    }
+
+    #vsk-dots-menu {
+      position: fixed;
+      top: 54px;
+      right: 12px;
+      z-index: 36;
+      display: none;
+      flex-direction: column;
+      gap: 6px;
+      min-width: 190px;
+      max-height: calc(100vh - 66px);
+      overflow-y: auto;
+      padding: 8px;
+      border-radius: 10px;
+      background: rgba(10, 14, 28, 0.95);
+      border: 2px solid var(--gold);
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.85);
+      pointer-events: auto;
+    }
+
+    #vsk-dots-menu.open {
+      display: flex;
+    }
+
+    #vsk-dots-menu .btn {
+      flex: none;
+      width: 100%;
+      justify-content: flex-start;
+      padding: 0 12px;
+      height: 34px;
+    }
+
+    body.hud-collapsed .top-bar,
+    body.hud-collapsed .bottom-bar {
+      display: none;
+    }
+
+    body.hud-collapsed #vsk-queue-dropdown {
+      top: 54px;
+      right: 206px;
+      z-index: 37;
+    }
+
+    #vsk-queue-dropdown {
+      display: none;
+      position: absolute;
+      top: 42px;
+      right: 40px;
+      width: 400px;
+      max-width: 82vw;
+      max-height: 58vh;
+      overflow-y: auto;
+      background: var(--panel-bg);
+      border: 2px solid var(--blue);
+      border-radius: 10px;
+      padding: 8px;
+      z-index: 25;
+      pointer-events: auto;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.7);
+    }
+
+    #vsk-queue-dropdown.open {
+      display: block;
+    }
+
+    .q-item {
+      background: rgba(255, 255, 255, 0.06);
+      border-left: 3px solid var(--blue);
+      border-radius: 6px;
+      padding: 6px 8px;
+      margin-bottom: 5px;
+      font-size: 11px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .q-item.playing {
+      border-left-color: var(--gold);
+      background: rgba(255, 212, 59, 0.16);
+      color: var(--gold);
+      font-weight: bold;
+    }
+
+    .q-empty {
+      font-size: 11px;
+      color: var(--muted);
+      text-align: center;
+      padding: 8px 4px;
+    }
+
+    #vsk-qr-box {
+      display: none;
+      text-align: center;
+      padding: 6px 0 2px;
+    }
+
+    #vsk-qr-box.visible { display: block; }
+
+    #vsk-qr-img {
+      width: min(32vw, 240px);
+      height: auto;
+      max-height: 42vh;
+      aspect-ratio: 1 / 1;
+      object-fit: contain;
+      border-radius: 8px;
+      background: #fff;
+      padding: 4px;
+    }
+
+    .bottom-bar {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      min-height: 30px;
+      background: transparent;
+      border: none;
+      padding: 2px 4px;
+    }
+
+    .marquee-wrap {
+      flex: 1;
+      overflow: hidden;
+      white-space: nowrap;
+      text-align: center;
+      background: transparent;
+      border: none;
+      padding: 4px 8px;
+    }
+
+    #vsk-marquee {
+      display: inline-block;
+      margin: 0 auto;
+      text-align: center;
+      font-size: 13px;
+      font-weight: bold;
+      color: var(--gold);
+      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.95);
+    }
+
+    #vsk-mini-count {
+      display: none;
+      position: relative;
+      z-index: 2;
+      margin-left: 10px;
+      font-family: "Segoe UI", Roboto, "Arial Black", sans-serif;
+      font-size: 15px;
+      font-weight: 900;
+      font-variant-numeric: tabular-nums;
+      color: var(--cyan);
+      text-shadow: 0 1px 5px rgba(0, 0, 0, 0.95);
+      pointer-events: none;
+    }
+
+    #vsk-mini-count.visible {
+      display: inline-flex;
+      align-items: center;
+    }
+
+    #vsk-countdown, #vsk-logo-splash {
+      position: fixed;
+      inset: 0;
+      z-index: 20;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: rgba(5, 8, 18, 0.18);
+      text-align: center;
+      padding: 16px 24px;
+    }
+
+    /* Durante a contagem, a capa ocupa o centro sem competir com os números. */
+    #vsk-countdown {
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    #vsk-countdown #vsk-artist-cover {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      max-width: min(85vw, 900px);
+      max-height: min(85vh, 720px);
+      margin: 0;
+      z-index: 1;
+    }
+
+    #vsk-countdown #vsk-count-num {
+      position: absolute;
+      right: clamp(18px, 5vw, 72px);
+      top: 50%;
+      transform: translateY(-50%);
+      z-index: 3;
+      text-align: right;
+    }
+
+    #vsk-countdown #vsk-count-info {
+      position: absolute;
+      left: 5%;
+      right: 5%;
+      bottom: clamp(18px, 5vh, 54px);
+      z-index: 4;
+      margin: 0;
+      max-width: 90vw;
+      padding: 7px 16px;
+      border-radius: 8px;
+      background: rgba(3, 7, 18, 0.28);
+      font-size: clamp(13px, 2.2vw, 22px);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    #vsk-logo-splash {
+      background: rgba(5, 8, 18, 0.92);
+    }
+
+    #vsk-countdown.active, #vsk-logo-splash.active {
+      display: flex;
+    }
+
+    @keyframes vskCountPulse {
+      0% {
+        transform: translateY(-50%) scale(0.84);
+        opacity: 0.65;
+        filter: drop-shadow(0 0 6px rgba(56, 189, 248, 0.35));
+      }
+      50% {
+        transform: translateY(-50%) scale(1.16);
+        opacity: 1;
+        filter: drop-shadow(0 0 26px rgba(56, 189, 248, 0.9));
+      }
+      100% {
+        transform: translateY(-50%) scale(0.96);
+        opacity: 0.85;
+        filter: drop-shadow(0 0 12px rgba(255, 212, 59, 0.55));
+      }
+    }
+
+    @keyframes vskCoverPulse {
+      0%, 100% {
+        transform: translate(-50%, -50%) scale(1);
+        filter: drop-shadow(0 12px 32px rgba(0, 0, 0, 0.9));
+      }
+      50% {
+        transform: translate(-50%, -50%) scale(1.03);
+        filter: drop-shadow(0 16px 40px rgba(56, 189, 248, 0.5));
+      }
+    }
+
+    #vsk-artist-cover {
+      width: auto;
+      height: auto;
+      max-width: min(88vw, 760px);
+      max-height: min(60vh, 500px);
+      object-fit: contain;
+      border-radius: 16px;
+      border: 3px solid var(--gold);
+      background: rgba(7, 9, 19, 0.88);
+      box-shadow: 0 10px 32px rgba(0, 0, 0, 0.85);
+      margin-bottom: 14px;
+      display: none;
+      animation: vskCoverPulse 1.4s ease-in-out infinite;
+    }
+
+    #vsk-count-num {
+      font-family: "Segoe UI", Roboto, "Arial Black", sans-serif;
+      font-size: clamp(64px, 13vw, 128px);
+      font-weight: 900;
+      font-variant-numeric: tabular-nums;
+      color: var(--cyan);
+      line-height: 1;
+      text-align: center;
+      text-shadow: 0 4px 16px rgba(0, 0, 0, 0.95), 0 0 28px rgba(56, 189, 248, 0.65);
+    }
+
+    #vsk-count-num.ticking {
+      animation: vskCountPulse 0.96s ease-in-out infinite;
+    }
+
+    #vsk-count-info {
+      font-family: "Segoe UI", Roboto, sans-serif;
+      font-size: clamp(16px, 2.5vw, 24px);
+      font-weight: 700;
+      margin-top: 10px;
+      color: var(--text);
+      text-align: center;
+      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.95);
+      max-width: 88vw;
+    }
+
+    @keyframes vskLogoZoomIn {
+      0% {
+        transform: scale(var(--zoom-start));
+        opacity: 0;
+        filter: drop-shadow(0 0 0 rgba(255, 212, 59, 0));
+      }
+      78% {
+        transform: scale(var(--zoom-end));
+        opacity: 1;
+        filter: drop-shadow(0 0 22px rgba(56, 189, 248, 0.42));
+      }
+      100% {
+        transform: scale(1);
+        opacity: 1;
+        filter: drop-shadow(0 0 12px rgba(255, 212, 59, 0.25));
+      }
+    }
+
+    .logo-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      max-width: 82vw;
+      max-height: 72vh;
+    }
+
+    .logo-wrap.animating #logo-target {
+      animation: vskLogoZoomIn var(--zoom-duration) cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    .logo-wrap.dissolving #logo-target {
+      opacity: 0.92;
+      transition: opacity 0.2s ease-out;
+    }
+
+    #logo-target {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    #vsk-splash-logo {
+      max-width: 78vw;
+      max-height: 68vh;
+      object-fit: contain;
+    }
+
+    .modal {
+      position: fixed;
+      inset: 0;
+      z-index: 40;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      background: rgba(0, 0, 0, 0.82);
+      padding: 8px;
+    }
+
+    .modal.active { display: flex; }
+
+    .modal-card {
+      width: 100%;
+      max-width: 520px;
+      max-height: 94vh;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      background: #0d1326;
+      border: 2px solid var(--cyan);
+      border-radius: 12px;
+      padding: 10px 12px;
+      gap: 8px;
+    }
+
+    .modal-title {
+      font-size: 14px;
+      font-weight: bold;
+      color: var(--gold);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .numpad-display {
+      background: #060913;
+      border: 1px solid var(--green);
+      border-radius: 8px;
+      padding: 6px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .numpad-code {
+      font-size: clamp(20px, 4.5vh, 26px);
+      font-weight: bold;
+      color: var(--gold);
+      letter-spacing: 3px;
+    }
+
+    .numpad-preview {
+      font-size: 11px;
+      color: var(--cyan);
+      min-height: 15px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .numpad-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+
+    .numpad-key {
+      height: clamp(32px, 8.8vh, 44px);
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      background: #121b34;
+      color: var(--text);
+      font-family: inherit;
+      font-size: clamp(13px, 2.8vh, 17px);
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .numpad-key:hover, .numpad-key:focus {
+      border-color: var(--gold);
+      color: var(--gold);
+      outline: 2px solid var(--gold);
+    }
+
+    .input {
+      width: 100%;
+      padding: 9px 10px;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      background: #060913;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 13px;
+    }
+
+    .input:focus {
+      outline: 2px solid var(--gold);
+      border-color: var(--gold);
+    }
+
+    #cat-results {
+      min-height: 0;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      max-height: 55vh;
+    }
+
+    .cat-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      width: 100%;
+      text-align: left;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid transparent;
+      border-radius: 8px;
+      padding: 7px 9px;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 12px;
+      cursor: pointer;
+    }
+
+    .cat-row:hover, .cat-row:focus, .cat-row.selected {
+      background: rgba(56, 189, 248, 0.18);
+      border-color: var(--gold);
+      outline: none;
+    }
+
+    .modal-actions {
+      display: flex;
+      flex-wrap: wrap;
+      flex-shrink: 0;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+
+    #vsk-catalog-actions .btn { flex: 1 1 100px; min-width: 0; font-size: 12px; }
+
+    .beat-impact {
+      transform: scale(1.05) translateZ(0) !important;
+      filter: none !important;
+    }
+
+    #tornado-layer {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      z-index: 28;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      pointer-events: none;
+      background: radial-gradient(ellipse at center,
+        rgba(30, 5, 50, 0.5) 0%,
+        rgba(10, 0, 20, 0.85) 50%,
+        rgba(0, 0, 0, 0.95) 100%);
+      will-change: transform;
+    }
+
+    body.modo-jb #tornado-layer {
+      display: flex;
+    }
+
+    body.modo-jb #vsk-hud {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    #ceu-rockdoido {
+      position: absolute;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      background: linear-gradient(180deg,
+        rgba(10, 0, 20, 0.85) 0%,
+        rgba(21, 0, 37, 0.75) 25%,
+        rgba(32, 0, 48, 0.7) 50%,
+        rgba(21, 0, 37, 0.75) 75%,
+        rgba(10, 0, 20, 0.85) 100%);
+      z-index: 1001;
+      pointer-events: none;
+      transition: opacity 0.3s ease;
+    }
+
+    body.modo-jb.tem-slide #ceu-rockdoido {
+      opacity: 0.15;
+    }
+
+    #bg-singer-layer-rock {
+      position: absolute;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      background-size: contain;
+      background-position: center center;
+      background-repeat: no-repeat;
+      background-color: transparent !important;
+      z-index: 1005;
+      opacity: 0;
+      transition: opacity 0.25s ease-in-out;
+      will-change: opacity, background-image, transform;
+      pointer-events: none;
+      filter: none !important;
+      -webkit-filter: none !important;
+    }
+
+    #bg-singer-layer-rock.ativo {
+      opacity: 1 !important;
+    }
+
+    #raio-flash {
+      position: absolute;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      background: radial-gradient(ellipse at 30% 20%,
+        rgba(255, 255, 255, 0.58) 0%,
+        rgba(220, 240, 255, 0.48) 20%,
+        rgba(80, 160, 255, 0.34) 40%,
+        rgba(100, 100, 200, 0.10) 70%,
+        rgba(0, 0, 0, 0) 100%);
+      opacity: 0;
+      pointer-events: none;
+      z-index: 1100;
+      mix-blend-mode: screen;
+    }
+
+    #raio-flash.ativo { animation: flashRaio 0.6s ease-out; }
+
+    @keyframes flashRaio {
+      0% { opacity: 0; }
+      3% { opacity: 1; }
+      8% { opacity: 0.2; }
+      12% { opacity: 0.95; }
+      18% { opacity: 0.3; }
+      25% { opacity: 0.7; }
+      40% { opacity: 0.1; }
+      100% { opacity: 0; }
+    }
+
+    #raio-svg {
+      position: absolute; top: 0; left: 0;
+      width: 100%; height: 100%;
+      z-index: 1105;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    #raio-svg.ativo { animation: relampago 0.5s ease-out; }
+
+    @keyframes relampago {
+      0% { opacity: 0; }
+      5% { opacity: 1; }
+      10% { opacity: 0.3; }
+      15% { opacity: 1; }
+      25% { opacity: 0.4; }
+      35% { opacity: 0.9; }
+      50% { opacity: 0.2; }
+      100% { opacity: 0; }
+    }
+
+    .relampago-fundo {
+      position: absolute;
+      width: 200%;
+      height: 100px;
+      background: radial-gradient(ellipse at center,
+        rgba(200, 220, 255, 0.4) 0%,
+        rgba(150, 180, 255, 0.2) 30%,
+        transparent 70%);
+      filter: blur(20px);
+      opacity: 0;
+      pointer-events: none;
+      z-index: 1020;
+    }
+
+    .relampago-fundo.ativo {
+      animation: relampagoFundo 0.8s ease-out;
+    }
+
+    @keyframes relampagoFundo {
+      0% { opacity: 0; transform: scaleY(0.5); }
+      20% { opacity: 0.8; transform: scaleY(1.2); }
+      40% { opacity: 0.3; }
+      60% { opacity: 0.6; }
+      100% { opacity: 0; transform: scaleY(1); }
+    }
+
+    .chuva-zona {
+      position: absolute; top: 0; left: 0;
+      width: 100%; height: 100%;
+      overflow: hidden;
+      pointer-events: none;
+    }
+    .chuva-zona:nth-child(1) { z-index: 1040; }
+    .chuva-zona:nth-child(2) { z-index: 1045; }
+    .chuva-zona:nth-child(3) { z-index: 1050; }
+    .chuva-zona:nth-child(4) { z-index: 1055; }
+    .chuva-zona:nth-child(5) { z-index: 1060; }
+
+    .gota {
+      position: absolute;
+      top: -30px;
+      background: linear-gradient(180deg,
+        rgba(200, 220, 255, 0) 0%,
+        rgba(200, 220, 255, 0.5) 40%,
+        rgba(200, 220, 255, 0.8) 60%,
+        rgba(255, 255, 255, 0.95) 100%);
+      border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+      animation: cairGota linear infinite;
+      will-change: transform;
+      filter: drop-shadow(0 0 2px rgba(200, 220, 255, 0.7));
+    }
+
+    @keyframes cairGota {
+      0% { transform: translateY(-30px) translateX(0) scaleY(1); opacity: 0; }
+      5% { opacity: 1; }
+      95% { opacity: 1; }
+      100% { transform: translateY(110vh) translateX(-40px) scaleY(1.8); opacity: 0.2; }
+    }
+
+    .gota.gigante {
+      width: 4px; height: 35px;
+      background: linear-gradient(180deg,
+        rgba(220, 235, 255, 0) 0%,
+        rgba(220, 235, 255, 0.9) 50%,
+        rgba(255, 255, 255, 1) 100%);
+      filter: drop-shadow(0 0 4px rgba(200, 220, 255, 1));
+      z-index: 1060;
+    }
+    .gota.grande {
+      width: 3px; height: 28px;
+      background: linear-gradient(180deg,
+        rgba(220, 235, 255, 0) 0%,
+        rgba(220, 235, 255, 0.85) 60%,
+        rgba(255, 255, 255, 1) 100%);
+      filter: drop-shadow(0 0 3px rgba(200, 220, 255, 0.9));
+      z-index: 1055;
+    }
+    .gota.media { width: 2px; height: 20px; z-index: 1050; }
+    .gota.fina { width: 1px; height: 14px; opacity: 0.6; z-index: 1045; }
+    .gota.ultra-fina { width: 1px; height: 10px; opacity: 0.4; z-index: 1040; }
+
+    @keyframes tremorTela {
+      0% { transform: translate(0, 0) rotate(0deg); }
+      10% { transform: translate(-3px, 2px) rotate(-0.3deg); }
+      20% { transform: translate(3px, -2px) rotate(0.3deg); }
+      30% { transform: translate(-2px, -3px) rotate(-0.2deg); }
+      40% { transform: translate(2px, 3px) rotate(0.2deg); }
+      50% { transform: translate(-3px, -1px) rotate(-0.3deg); }
+      60% { transform: translate(3px, 1px) rotate(0.3deg); }
+      70% { transform: translate(-1px, 2px) rotate(-0.1deg); }
+      80% { transform: translate(1px, -2px) rotate(0.1deg); }
+      90% { transform: translate(-2px, 1px) rotate(-0.2deg); }
+      100% { transform: translate(0, 0) rotate(0deg); }
+    }
+
+    #tornado-layer.tremendo {
+      animation: tremorTela 0.4s ease-out;
+    }
+
+    #tornado-layer::after {
+      content: '';
+      position: absolute;
+      bottom: 0; left: 0;
+      width: 100%; height: 120px;
+      background: linear-gradient(0deg,
+        rgba(150, 180, 255, 0.25) 0%,
+        rgba(100, 130, 200, 0.1) 50%,
+        rgba(0, 0, 0, 0) 100%);
+      z-index: 1065;
+      pointer-events: none;
+      filter: blur(8px);
+    }
+
+    #jorge-voador {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      min-height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 3vw;
+      z-index: 1200;
+      pointer-events: none;
+      text-align: center;
+      font-family: Impact, Haettenschweiler, "Arial Black", sans-serif;
+      font-size: clamp(24px, 6.75vw, 110px);
+      line-height: 0.92;
+      font-weight: 900;
+      letter-spacing: clamp(1px, 1.1vw, 14px);      white-space: normal;
+      overflow-wrap: anywhere;
+      color: #eaf6ff;
+      -webkit-text-fill-color: transparent;
+      background: linear-gradient(180deg, #ffffff 0%, #b9e7ff 28%, #268bff 58%, #061c72 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      filter: drop-shadow(0 0 12px #42a5ff) drop-shadow(0 0 34px #075dff);
+      text-shadow: 0 0 22px rgba(70, 160, 255, .95), 0 0 55px rgba(0, 75, 255, .9);
+      animation: twisterMove 12s ease-in-out infinite;
+    }
+
+    @keyframes twisterMove {
+      0% { transform: scale(0.72) rotate(-8deg); opacity: 0.25; filter: blur(3px) drop-shadow(0 0 12px #42a5ff); }
+      25% { transform: scale(1) rotate(0deg); opacity: 1; filter: blur(0) drop-shadow(0 0 32px #168bff); }
+      50% { transform: scale(1.08) rotate(4deg); opacity: 1; filter: blur(0) drop-shadow(0 0 48px #ffffff); }
+      75% { transform: scale(1) rotate(0deg); opacity: 1; filter: blur(0) drop-shadow(0 0 32px #168bff); }
+      100% { transform: scale(0.72) rotate(-8deg); opacity: 0.25; filter: blur(3px) drop-shadow(0 0 12px #42a5ff); }
+    }
+
+    #clarao-geral {
+      position: absolute; top: 0; left: 0;
+      width: 100%; height: 100%;
+      background: #fff;
+      opacity: 0;
+      z-index: 1090;
+      pointer-events: none;
+      mix-blend-mode: overlay;
+    }
+
+    #clarao-geral.ativo { animation: claraoOnda 0.4s ease-out; }
+
+    @keyframes claraoOnda {
+      0% { opacity: 0; }
+      15% { opacity: 0.9; }
+      30% { opacity: 0.3; }
+      50% { opacity: 0.7; }
+      100% { opacity: 0; }
+    }
+
+    #vsk-folder-input { display: none; }
+
+    /* Ajustes pontuais solicitados */
+    #vsk-load-status { opacity: .95; color: #ffdf32; background: rgba(5,8,18,.72); }
+    #vsk-load-status:not(.ready) { color: #ffdf32; text-shadow: 0 0 8px rgba(255,212,59,.75); }
+    #vsk-load-status:not(.ready) #vsk-load-spinner { border-color: rgba(255,212,59,.28); border-top-color: #ffdf32; }
+    #vsk-load-status.ready {
+      color: #39ff75;
+      opacity: 1;
+      text-shadow: 0 0 7px rgba(57,255,117,.9), 0 0 16px rgba(57,255,117,.55);
+      animation: vskReadyPulse 1.15s ease-in-out infinite;
+    }
+    @keyframes vskReadyPulse {
+      0%,100% { filter: brightness(.88); transform: scale(1); }
+      50% { filter: brightness(1.35); transform: scale(1.06); }
+    }
+    #vsk-queue-dropdown {
+      background: rgba(10, 16, 34, .58);
+      -webkit-backdrop-filter: blur(18px) saturate(145%);
+      backdrop-filter: blur(18px) saturate(145%);
+      border: 1px solid rgba(255,255,255,.36);
+      box-shadow: 0 12px 32px rgba(0,0,0,.55), inset 0 1px 0 rgba(255,255,255,.18);
+    }
+    .q-item { background: rgba(255,255,255,.10); border-bottom: 1px solid rgba(255,255,255,.08); }
+    .bottom-bar { position: fixed; left: 10px; right: 10px; bottom: 8px; width: auto; z-index: 32; }
+    .marquee-wrap {
+      background: rgba(8, 13, 28, .58);
+      border: 1px solid rgba(255,255,255,.30);
+      border-radius: 10px;
+      -webkit-backdrop-filter: blur(14px) saturate(140%);
+      backdrop-filter: blur(14px) saturate(140%);
+      box-shadow: 0 5px 18px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.16);
+      text-align: left;
+    }
+    #vsk-marquee {
+      white-space: nowrap;
+      min-width: 100%;
+      width: max-content;
+      animation: vskMarquee 18s linear infinite;
+    }
+    @keyframes vskMarquee {
+      0% { transform: translateX(100%); }
+      100% { transform: translateX(-100%); }
+    }
+    #jorge-voador {
+      -webkit-text-fill-color: transparent;
+      background: linear-gradient(90deg,
+        #7ef29d 0%, #22c55e 14%, #a5e8ff 28%, #38bdf8 42%,
+        #fff3a0 56%, #ffd43b 70%, #ffc896 82%, #e6c9ff 100%);
+      background-size: 300% 100%;
+      -webkit-background-clip: text;
+      background-clip: text;
+      animation: rockTwister 7s linear infinite, twisterMove 12s ease-in-out infinite;
+      filter: drop-shadow(0 0 12px rgba(255,255,255,.8)) drop-shadow(0 0 34px rgba(56,189,248,.8));
+    }
+    @keyframes rockTwister {
+      0% { background-position: 0% 50%; }
+      100% { background-position: 300% 50%; }
+    }
+
+  </style>
+</head>
+<body>
+  <div id="vsk-bg"></div>
+  <video id="vsk-video" playsinline preload="auto" poster="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"></video>
+  <div id="vsk-stage-qr" aria-hidden="true"><img id="vsk-stage-qr-img" alt="QR Code para acessar a lista" /></div>
+
+  <div id="vsk-load-status" aria-hidden="true">
+    <span id="vsk-load-spinner"></span>
+    <span id="vsk-load-label">CARREGANDO</span>
+  </div>
+
+  <div id="tornado-layer">
+    <div id="bg-singer-layer-rock"></div>
+    <div id="ceu-rockdoido"></div>
+
+    <div class="relampago-fundo" id="relampago-fundo-1" style="top: 10%; left: -50%;"></div>
+    <div class="relampago-fundo" id="relampago-fundo-2" style="top: 25%; left: 0%;"></div>
+    <div class="relampago-fundo" id="relampago-fundo-3" style="top: 15%; left: -30%;"></div>
+
+    <div id="raio-flash"></div>
+    <div id="clarao-geral"></div>
+
+    <svg id="raio-svg" viewBox="0 0 1000 1000" preserveAspectRatio="none">
+      <defs>
+        <filter id="glow">
+          <feGaussianBlur stdDeviation="4" result="coloredBlur"/>
+          <feMerge>
+            <feMergeNode in="coloredBlur"/>
+            <feMergeNode in="SourceGraphic"/>
+          </feMerge>
+        </filter>
+        <filter id="glow-forte">
+          <feGaussianBlur stdDeviation="8" result="coloredBlur"/>
+          <feMerge>
+            <feMergeNode in="coloredBlur"/>
+            <feMergeNode in="SourceGraphic"/>
+          </feMerge>
+        </filter>
+      </defs>
+      <g id="grupo-raios"></g>
+    </svg>
+
+    <div class="chuva-zona" id="chuva-zona-1"></div>
+    <div class="chuva-zona" id="chuva-zona-2"></div>
+    <div class="chuva-zona" id="chuva-zona-3"></div>
+    <div class="chuva-zona" id="chuva-zona-4"></div>
+    <div class="chuva-zona" id="chuva-zona-5"></div>
+  </div>
+
+  <div id="vsk-hud">
+    <div class="top-bar hud-interactive">
+      <button class="btn btn-code" onclick="abrirTecladoCodigo()">CÓDIGO</button>
+      <button class="btn btn-cat" onclick="abrirCatalogoVsk()">CATÁLOGO</button>
+      <button class="btn btn-start" onclick="vskStart()">INICIAR</button>
+      <button class="btn btn-skip" onclick="vskSkip()">PULAR</button>
+      <button class="btn btn-stop" onclick="vskStop()">PARAR</button>
+      <button class="btn btn-clear" onclick="vskClear()">LIMPAR</button>
+      <button id="vsk-btn-queue" class="btn btn-queue" onclick="alternarFilaDropdown()">FILA (<span id="vsk-q-count">0</span>)</button>
+      <button id="vsk-btn-exit" class="btn btn-exit" title="SAIR" aria-label="SAIR">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" style="display:block;pointer-events:none;filter:drop-shadow(0 1px 1.5px rgba(0,0,0,.5))">
+          <path d="M12 3v8.5"/>
+          <path d="M7.2 6.3a8 8 0 1 0 9.6 0"/>
+        </svg>
+      </button>
+    </div>
+
+    <div class="bottom-bar hud-interactive">
+      <div class="marquee-wrap">
+        <div id="vsk-marquee">★ VIDEOKE SHOW ★ AGUARDANDO SELEÇÃO DE MÚSICAS ★</div>
+      </div>
+      <div id="vsk-mini-count"></div>
+    </div>
+  </div>
+
+  <button id="vsk-dots-btn" type="button" title="Menu" aria-label="Menu" onclick="alternarMenuPontinhos(event)">⋮</button>
+  <div id="vsk-dots-menu" class="hud-interactive">
+    <button class="btn btn-code" type="button" onclick="acaoMenuPontinhos('codigo')">CÓDIGO</button>
+    <button class="btn btn-cat" type="button" onclick="acaoMenuPontinhos('catalogo')">CATÁLOGO</button>
+    <button class="btn btn-queue" type="button" onclick="acaoMenuPontinhos('fila')">VER FILA (<span id="vsk-dots-q-count">0</span>)</button>
+    <button class="btn btn-skip" type="button" onclick="acaoMenuPontinhos('pular')">PULAR</button>
+    <button class="btn btn-stop" type="button" onclick="acaoMenuPontinhos('parar')">PARAR</button>
+    <button class="btn btn-start" type="button" onclick="acaoMenuPontinhos('barra')">MOSTRAR BARRA</button>
+    <button class="btn btn-start" type="button" onclick="atualizarTudoVsk()">ATUALIZAR</button>
+    <button class="btn btn-start" type="button" onclick="exportarCatalogoPendenteVsk()">EXPORTAR LISTAS</button>
+    <button class="btn btn-start" type="button" onclick="configurarOnlineVsk()">SINCRONIZAÇÃO GITHUB</button>
+    <button class="btn btn-start" type="button" onclick="abrirAtualizacaoInterfaceVsk()">ATUALIZAR INTERFACE</button>
+    <button class="btn btn-start" type="button" onclick="restaurarInterfaceVsk()">RESTAURAR INTERFACE</button>
+    <div id="vsk-sync-status" role="status" style="font-size:12px; padding:6px; color:#fff">ONLINE: verificando</div>
+    <button class="btn btn-start" type="button" onclick="escolherPastaVsk()">ESCOLHER PASTA</button>
+  </div>
+
+  <div id="vsk-queue-dropdown">
+    <div id="vsk-queue-items"></div>
+    <div id="vsk-qr-box">
+      <img id="vsk-qr-img" alt="QR Lista" />
+    </div>
+  </div>
+
+  <div id="vsk-countdown">
+    <img id="vsk-artist-cover" alt="Capa do Artista" />
+    <div id="vsk-count-num">5</div>
+    <div id="vsk-count-info"></div>
+  </div>
+
+  <div id="vsk-logo-splash">
+    <div id="vsk-logo-wrap" class="logo-wrap">
+      <div id="logo-target">
+        <img id="vsk-splash-logo" alt="" />
+      </div>
+    </div>
+  </div>
+
+  <div id="modal-numpad" class="modal">
+    <div class="modal-card">
+      <div class="modal-title">
+        <span>DIGITAR CÓDIGO</span>
+        <button class="btn btn-stop" style="flex:0 0 auto;height:28px;padding:0 10px;" onclick="fecharTecladoCodigo()">FECHAR</button>
+      </div>
+      <div class="numpad-display">
+        <div id="numpad-code" class="numpad-code">----</div>
+        <div id="numpad-preview" class="numpad-preview">Digite os números do código</div>
+      </div>
+      <div class="numpad-grid">
+        <button class="numpad-key" onclick="teclaNumpad('1')">1</button>
+        <button class="numpad-key" onclick="teclaNumpad('2')">2</button>
+        <button class="numpad-key" onclick="teclaNumpad('3')">3</button>
+        <button class="numpad-key" onclick="teclaNumpad('4')">4</button>
+        <button class="numpad-key" onclick="teclaNumpad('5')">5</button>
+        <button class="numpad-key" onclick="teclaNumpad('6')">6</button>
+        <button class="numpad-key" onclick="teclaNumpad('7')">7</button>
+        <button class="numpad-key" onclick="teclaNumpad('8')">8</button>
+        <button class="numpad-key" onclick="teclaNumpad('9')">9</button>
+        <button class="numpad-key" style="color:var(--orange);border-color:var(--orange)" onclick="limparNumpad()">LIMPAR</button>
+        <button class="numpad-key" onclick="teclaNumpad('0')">0</button>
+        <button class="numpad-key" style="color:var(--green);border-color:var(--green)" onclick="confirmarNumpad()">OK</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="modal-cat" class="modal">
+    <div class="modal-card">
+      <div class="modal-title">CATÁLOGO DE MÚSICAS</div>
+      <input id="cat-search" class="input" type="text" placeholder="Buscar por código, música ou artista..." oninput="filtrarCatalogoVsk(this.value)" />
+      <div id="cat-results"></div>
+      <div class="modal-actions" id="vsk-catalog-actions">
+        <button class="btn btn-start vsk-catalog-action" onclick="atualizarTudoVsk()">ATUALIZAR</button>
+        <button class="btn btn-start vsk-catalog-action" onclick="exportarCatalogoPendenteVsk()">EXPORTAR</button>
+        <button class="btn btn-start vsk-catalog-action" onclick="escolherPastaVsk()">PASTA</button>
+        <button class="btn btn-stop vsk-catalog-action" onclick="fecharCatalogoVsk()">FECHAR</button>
+      </div>
+    </div>
+  </div>
+
+  <input id="vsk-folder-input" type="file" webkitdirectory directory multiple />
+
+  <script>
+    const ROCKDOIDO_CODE = '1308801393';
+
+    const state = {
+      songs: {}, list: [], queue: [], covers: {}, coversByCode: {}, coverEntries: [], zipEntries: [], intros: [], txtMeta: {}, txtArtistas: {},
+      bgSlides: [], bgIndex: 0,
+      rockSlides: [], rockAudioFile: null, rockAudioUrl: '',
+      defaultIntroUrl: 'intro.mp4',
+      logoUrl: '', qrUrl: 'qrlista.png', qrHidden: false, qrStageVisible: false,
+      buffer: '', numpadBuffer: '', bufTimer: null,
+      introRunning: false, introDone: false, folderPicking: false, loadingSongs: false,
+      generatedTxt: '', idleIntroActive: false,
+      songActive: false, hudCollapsed: false, rockdoidoActive: false
+    };
+
+    const video = document.getElementById('vsk-video');
+    let audioRockDoido = null;
+    let rockAudioGeneration = 0;
+    let bgSlideInterval = null;
+    let rockSlideInterval = null;
+    let rockRaioInterval = null;
+    let rockRaioMultiploInterval = null;
+    let encerrarIntroAtual = null;
+
+    function aplicarFundoAtual() {
+      const bgEl = document.getElementById('vsk-bg');
+      if (!bgEl) return;
+      const lista = state.bgSlides || [];
+      if (!lista.length) return;
+      const idx = state.bgIndex % lista.length;
+      const url = lista[idx];
+      if (url) {
+        bgEl.style.backgroundImage = `url("${url}")`;
+      }
+    }
+
+    function iniciarRotacaoFundo() {
+      if (bgSlideInterval) {
+        clearInterval(bgSlideInterval);
+        bgSlideInterval = null;
+      }
+      state.bgIndex = 0;
+      aplicarFundoAtual();
+      if (state.bgSlides && state.bgSlides.length > 1) {
+        bgSlideInterval = setInterval(() => {
+          state.bgIndex = (state.bgIndex + 1) % state.bgSlides.length;
+          aplicarFundoAtual();
+        }, 2000);
+      }
+    }
+
+    function atualizarIndicadorLoad(modo) {
+      const box = document.getElementById('vsk-load-status');
+      const label = document.getElementById('vsk-load-label');
+      if (!box || !label) return;
+      if (modo === 'load') {
+        label.textContent = 'CARREGANDO';
+        box.classList.remove('ready');
+        box.classList.add('visible');
+      } else if (modo === 'ok') {
+        label.textContent = 'OK';
+        box.classList.add('ready');
+        box.classList.add('visible');
+      } else {
+        box.classList.remove('visible', 'ready');
+      }
+    }
+
+    async function forcarTelaCheiaPaisagemIntro() {
+      try { if (window.AndroidHost && AndroidHost.setOrientation) AndroidHost.setOrientation(0); } catch (_) {}
+      try {
+        if (!document.fullscreenElement && document.documentElement.requestFullscreen) {
+          await Promise.race([
+            document.documentElement.requestFullscreen({ navigationUI: 'hide' }),
+            new Promise(resolve => setTimeout(resolve, 1000))
+          ]);
+        }
+      } catch (_) {}
+      try {
+        if (screen.orientation && screen.orientation.lock) {
+          await Promise.race([
+            screen.orientation.lock('landscape'),
+            new Promise(resolve => setTimeout(resolve, 1000))
+          ]);
+        }
+      } catch (_) {}
+    }
+
+    function aplicarEstadoTelaIntro() {
+      if (state.introRunning && !state.songActive && state.queue.length === 0) {
+        document.body.classList.add('intro-fullscreen');
+        video.classList.remove('song-mode');
+      } else {
+        document.body.classList.remove('intro-fullscreen');
+      }
+    }
+
+    function resolverLogoPadrao() {
+      if (window.AndroidHost) {
+        return 'file:///android_asset/logo.png';
+      }
+      return 'logo.png';
+    }
+
+    function resolverUrlIntroPadrao() {
+      if (window.AndroidHost) {
+        return 'file:///android_asset/intro.mp4';
+      }
+      return state.defaultIntroUrl || 'intro.mp4';
+    }
+
+    function aplicarEstadoBotoesHud() {
+      const dotsBtn = document.getElementById('vsk-dots-btn');
+      const dotsMenu = document.getElementById('vsk-dots-menu');
+      if (state.hudCollapsed) {
+        document.body.classList.add('hud-collapsed');
+        dotsBtn.classList.add('visible');
+      } else {
+        document.body.classList.remove('hud-collapsed');
+        dotsBtn.classList.remove('visible');
+        dotsMenu.classList.remove('open');
+      }
+    }
+
+    function recolherBotoesParaPontinhos() {
+      state.hudCollapsed = true;
+      aplicarEstadoBotoesHud();
+    }
+
+    function restaurarBarraCompleta() {
+      state.hudCollapsed = false;
+      document.getElementById('vsk-queue-dropdown').classList.remove('open');
+      aplicarEstadoBotoesHud();
+    }
+
+    function alternarMenuPontinhos(ev) {
+      if (ev) ev.stopPropagation();
+      document.getElementById('vsk-dots-menu').classList.toggle('open');
+    }
+
+    function acaoMenuPontinhos(acao) {
+      document.getElementById('vsk-dots-menu').classList.remove('open');
+      if (acao === 'codigo') {
+        abrirTecladoCodigo();
+      } else if (acao === 'catalogo') {
+        abrirCatalogoVsk();
+      } else if (acao === 'fila') {
+        alternarFilaDropdown();
+      } else if (acao === 'pular') {
+        vskSkip();
+      } else if (acao === 'parar') {
+        vskStop();
+        restaurarBarraCompleta();
+      } else if (acao === 'barra') {
+        restaurarBarraCompleta();
+      }
+    }
+
+    function gerarChuvaRockdoido() {
+      const zonas = [
+        { id: 'chuva-zona-1', qtd: 70, tipo: 'ultra-fina' },
+        { id: 'chuva-zona-2', qtd: 60, tipo: 'fina' },
+        { id: 'chuva-zona-3', qtd: 50, tipo: 'media' },
+        { id: 'chuva-zona-4', qtd: 35, tipo: 'grande' },
+        { id: 'chuva-zona-5', qtd: 20, tipo: 'gigante' }
+      ];
+
+      zonas.forEach(cfg => {
+        const zona = document.getElementById(cfg.id);
+        if (!zona) return;
+        zona.innerHTML = '';
+        for (let i = 0; i < cfg.qtd; i++) {
+          const gota = document.createElement('div');
+          gota.className = 'gota ' + cfg.tipo;
+          gota.style.left = (Math.random() * 120 - 10) + '%';
+          let velocidadeBase = 0.4;
+          if (cfg.tipo === 'fina') velocidadeBase = 0.5;
+          else if (cfg.tipo === 'media') velocidadeBase = 0.6;
+          else if (cfg.tipo === 'grande') velocidadeBase = 0.7;
+          else if (cfg.tipo === 'gigante') velocidadeBase = 0.85;
+          gota.style.animationDuration = (velocidadeBase + Math.random() * 0.3) + 's';
+          gota.style.animationDelay = (Math.random() * 2) + 's';
+          gota.style.opacity = (Math.random() * 0.3 + 0.5).toFixed(2);
+          zona.appendChild(gota);
+        }
+      });
+    }
+
+    function gerarCaminhoRaio(startX, startY) {
+      let x = startX;
+      let y = startY;
+      let d = `M ${x} ${y}`;
+      const segmentos = 10 + Math.floor(Math.random() * 6);
+      for (let i = 0; i < segmentos; i++) {
+        x += (Math.random() - 0.5) * 180;
+        y += 1000 / segmentos;
+        d += ` L ${x.toFixed(0)} ${y.toFixed(0)}`;
+      }
+      return d;
+    }
+
+    function gerarRamoRaio(x, y) {
+      let px = x;
+      let py = y;
+      let d = `M ${px} ${py}`;
+      const segmentos = 3 + Math.floor(Math.random() * 4);
+      for (let i = 0; i < segmentos; i++) {
+        px += (Math.random() - 0.5) * 250;
+        py += 80 + Math.random() * 80;
+        d += ` L ${px.toFixed(0)} ${py.toFixed(0)}`;
+      }
+      return d;
+    }
+
+    function dispararRaioRockdoido() {
+      const flash = document.getElementById('raio-flash');
+      const svg = document.getElementById('raio-svg');
+      const grupo = document.getElementById('grupo-raios');
+      const clarao = document.getElementById('clarao-geral');
+      const tornado = document.getElementById('tornado-layer');
+      if (!grupo) return;
+
+      grupo.innerHTML = '';
+      const qtdRaios = 2 + Math.floor(Math.random() * 3);
+      const corRaio = Math.random() < 0.58 ? '#39a9ff' : '#ffffff';
+      const espessuraBase = 2 + Math.random() * 3;
+
+      for (let i = 0; i < qtdRaios; i++) {
+        const startX = Math.random() * 1000;
+        const caminho = gerarCaminhoRaio(startX, -20);
+
+        const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+        path.setAttribute('d', caminho);
+        path.setAttribute('fill', 'none');
+        path.setAttribute('stroke', corRaio);
+        path.setAttribute('stroke-width', espessuraBase + Math.random() * 2);
+        path.setAttribute('stroke-linecap', 'round');
+        path.setAttribute('stroke-linejoin', 'round');
+        path.setAttribute('filter', 'url(#glow-forte)');
+        path.setAttribute('opacity', 0.9);
+        grupo.appendChild(path);
+
+        const qtdRamos = 1 + Math.floor(Math.random() * 2);
+        for (let j = 0; j < qtdRamos; j++) {
+          const ramoX = startX + (Math.random() - 0.5) * 200;
+          const ramoY = 200 + Math.random() * 400;
+          const ramo = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+          ramo.setAttribute('d', gerarRamoRaio(ramoX, ramoY));
+          ramo.setAttribute('fill', 'none');
+          ramo.setAttribute('stroke', corRaio);
+          ramo.setAttribute('stroke-width', (espessuraBase * 0.5) + Math.random());
+          ramo.setAttribute('stroke-linecap', 'round');
+          ramo.setAttribute('filter', 'url(#glow)');
+          ramo.setAttribute('opacity', 0.6);
+          grupo.appendChild(ramo);
+        }
+      }
+
+      if (flash) {
+        flash.classList.remove('ativo');
+        void flash.offsetWidth;
+        flash.classList.add('ativo');
+      }
+      if (svg) {
+        svg.classList.remove('ativo');
+        void svg.offsetWidth;
+        svg.classList.add('ativo');
+      }
+      if (clarao && Math.random() < 0.6) {
+        clarao.classList.remove('ativo');
+        void clarao.offsetWidth;
+        clarao.classList.add('ativo');
+      }
+      if (tornado) {
+        tornado.classList.remove('tremendo');
+        void tornado.offsetWidth;
+        tornado.classList.add('tremendo');
+      }
+      if (Math.random() < 0.3) {
+        const fundos = ['relampago-fundo-1', 'relampago-fundo-2', 'relampago-fundo-3'];
+        const fundo = document.getElementById(fundos[Math.floor(Math.random() * fundos.length)]);
+        if (fundo) {
+          fundo.classList.remove('ativo');
+          void fundo.offsetWidth;
+          fundo.classList.add('ativo');
+        }
+      }
+    }
+
+    function iniciarRaiosRockdoido() {
+      pararRaiosRockdoido();
+      setTimeout(() => dispararRaioRockdoido(), 150);
+      rockRaioInterval = setInterval(() => dispararRaioRockdoido(), 200 + Math.random() * 200);
+      rockRaioMultiploInterval = setInterval(() => {
+        setTimeout(() => dispararRaioRockdoido(), 80);
+        setTimeout(() => dispararRaioRockdoido(), 180);
+        setTimeout(() => dispararRaioRockdoido(), 280);
+      }, 1200 + Math.random() * 1000);
+    }
+
+    function pararRaiosRockdoido() {
+      if (rockRaioInterval) { clearInterval(rockRaioInterval); rockRaioInterval = null; }
+      if (rockRaioMultiploInterval) { clearInterval(rockRaioMultiploInterval); rockRaioMultiploInterval = null; }
+      const grupo = document.getElementById('grupo-raios');
+      if (grupo) grupo.innerHTML = '';
+    }
+
+    async function tocarAudioRockdoido() {
+      pararAudioRockdoido();
+      const generation = rockAudioGeneration;
+      const ativo = () => state.rockdoidoActive && generation === rockAudioGeneration;
+      const candidatos = [];
+      if (state.rockAudioUrl) candidatos.push(state.rockAudioUrl);
+      if (state.rockAudioFile && state.rockAudioFile.contentUri && window.AndroidHost && AndroidHost.readDataUrl) {
+        try {
+          const data = AndroidHost.readDataUrl(state.rockAudioFile.contentUri);
+          if (data && data.startsWith('data:')) candidatos.push(data);
+        } catch (_) {}
+      }
+      candidatos.push('ROCKDOIDO/easteregg.mp3','ROCKDOIDO/audio.mp3',
+        'ROCKDOIDO/musica.mp3','ROCKDOIDO/som.mp3','MODO ROCKDOIDO/easteregg.mp3',
+        'MODO ROCKDOIDO/mp3/easteregg.mp3','easteregg.mp3');
+      for (const src of [...new Set(candidatos)]) {
+        if (!ativo()) return false;
+        const el = new Audio(src);
+        audioRockDoido = el;
+        el.loop = true;
+        el.volume = 1;
+        try {
+          await el.play();
+          if (!ativo()) { liberarAudioRockVsk(el); return false; }
+          return true;
+        } catch (_) { liberarAudioRockVsk(el); }
+      }
+      return false;
+    }
+    function liberarAudioRockVsk(el) {
+      if (!el) return;
+      try { el.muted = true; el.pause(); el.removeAttribute('src'); el.load(); } catch (_) {}
+      if (audioRockDoido === el) audioRockDoido = null;
+    }
+    function pararAudioRockdoido() {
+      rockAudioGeneration++;
+      liberarAudioRockVsk(audioRockDoido);
+    }
+
+    function iniciarSlidesRockdoido() {
+      if (rockSlideInterval) {
+        clearInterval(rockSlideInterval);
+        rockSlideInterval = null;
+      }
+
+      const slideLayer = document.getElementById('bg-singer-layer-rock');
+      if (!slideLayer) return;
+
+      const lista = state.rockSlides || [];
+      if (!lista.length) {
+        document.body.classList.remove('tem-slide');
+        slideLayer.style.opacity = '0';
+        slideLayer.style.backgroundImage = '';
+        slideLayer.classList.remove('ativo');
+        return;
+      }
+
+      document.body.classList.add('tem-slide');
+      slideLayer.style.backgroundSize = 'contain';
+      slideLayer.style.backgroundPosition = 'center center';
+      slideLayer.style.backgroundRepeat = 'no-repeat';
+      slideLayer.style.backgroundColor = 'transparent';
+      slideLayer.style.zIndex = '1005';
+      slideLayer.style.opacity = '1';
+      slideLayer.classList.add('ativo');
+
+      const urls = lista.map(s => {
+        if (s.contentUri) return null;
+        if (s.dataUrl) return s.dataUrl;
+        try { return s.url || (s instanceof File ? URL.createObjectURL(s) : null); }
+        catch (_) { return null; }
+      });
+
+      let indicesRestantes = [];
+      let ultimoIndice = -1;
+
+      const sortearProximo = () => {
+        if (!indicesRestantes.length) {
+          indicesRestantes = Array.from({ length: lista.length }, (_, i) => i);
+          for (let i = indicesRestantes.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [indicesRestantes[i], indicesRestantes[j]] = [indicesRestantes[j], indicesRestantes[i]];
+          }
+          if (indicesRestantes.length > 1 && indicesRestantes[indicesRestantes.length - 1] === ultimoIndice) {
+            [indicesRestantes[0], indicesRestantes[indicesRestantes.length - 1]] = [indicesRestantes[indicesRestantes.length - 1], indicesRestantes[0]];
+          }
+        }
+        ultimoIndice = indicesRestantes.pop();
+        return ultimoIndice;
+      };
+
+      const trocarSlide = () => {
+        const idx = sortearProximo();
+        const item = lista[idx];
+        let url = urls[idx];
+        if (!url && item && item.contentUri && window.AndroidHost && AndroidHost.readDataUrl) {
+          try { url = AndroidHost.readDataUrl(item.contentUri) || item.contentUri; }
+          catch (_) { url = item.contentUri; }
+        }
+        if (!url && item) url = item.contentUri || item.url || '';
+        slideLayer.style.backgroundImage = url ? `url("${url}")` : 'none';
+        slideLayer.style.opacity = '1';
+        slideLayer.classList.add('beat-impact');
+        setTimeout(() => slideLayer.classList.remove('beat-impact'), 100);
+      };
+
+      trocarSlide();
+      rockSlideInterval = setInterval(trocarSlide, 500);
+    }
+
+    function ativarModoRockdoido() {
+      if (state.loadingSongs || state.songActive || state.queue.length) return;
+      if (typeof encerrarIntroAtual === "function") encerrarIntroAtual();
+      state.rockdoidoActive = true;
+      state.rockEnteredAt = Date.now();
+      try { if (window.AndroidHost && AndroidHost.setRockDoidoActive) AndroidHost.setRockDoidoActive(true); } catch (_) {}
+
+      state.songActive = false;
+      state.introRunning = false;
+      state.introDone = true;
+      atualizarIndicadorLoad(null);
+      aplicarEstadoTelaIntro();
+      video.pause();
+      video.loop = false;
+      video.style.display = 'none';
+      document.getElementById('vsk-countdown').classList.remove('active');
+      document.getElementById('vsk-logo-splash').classList.remove('active');
+
+      forcarTelaCheiaPaisagemIntro();
+      document.body.classList.add('modo-jb');
+
+      const tornado = document.getElementById('tornado-layer');
+      if (tornado) {
+        tornado.style.display = 'flex';
+        const antigo = document.getElementById('jorge-voador');
+        if (antigo) antigo.remove();
+        const badge = document.createElement('div');
+        badge.id = 'jorge-voador';
+        badge.textContent = 'JORGE BONIFÁCIO';
+        tornado.appendChild(badge);
+      }
+
+      gerarChuvaRockdoido();
+      iniciarRaiosRockdoido();
+      iniciarSlidesRockdoido();
+      tocarAudioRockdoido();
+    }
+
+    function desativarModoRockdoido() {
+      state.rockdoidoActive = false;
+      try { if (window.AndroidHost && AndroidHost.setRockDoidoActive) AndroidHost.setRockDoidoActive(false); } catch (_) {}
+
+      document.body.classList.remove('modo-jb');
+      document.body.classList.remove('tem-slide');
+
+      pararAudioRockdoido();
+      pararRaiosRockdoido();
+      if (rockSlideInterval) {
+        clearInterval(rockSlideInterval);
+        rockSlideInterval = null;
+      }
+
+      const slideLayer = document.getElementById('bg-singer-layer-rock');
+      if (slideLayer) {
+        slideLayer.style.opacity = '0';
+        slideLayer.style.backgroundImage = '';
+        slideLayer.classList.remove('ativo');
+      }
+
+      const tornado = document.getElementById('tornado-layer');
+      if (tornado) tornado.style.display = 'none';
+
+      const badge = document.getElementById('jorge-voador');
+      if (badge) badge.remove();
+
+      document.getElementById('vsk-hud').style.opacity = '';
+      restaurarBarraCompleta();
+      atualizarFilaVsk();
+    }
+
+    function alternarModoRockdoido() {
+      if (state.rockdoidoActive || document.body.classList.contains('modo-jb')) {
+        desativarModoRockdoido();
+      } else {
+        ativarModoRockdoido();
+      }
+    }
+
+    function processarCodigoEspecial(digits) {
+      const clean = (digits || '').trim();
+      if (!clean) return false;
+      if (clean === ROCKDOIDO_CODE) {
+        alternarModoRockdoido();
+        return true;
+      }
+      if (clean === '999999999') {
+        state.qrHidden = !state.qrHidden;
+        atualizarFilaVsk();
+        return true;
+      }
+      return false;
+    }
+
+    function finalizarIntroQuandoPronto() {
+      if (typeof encerrarIntroAtual === 'function') {
+        encerrarIntroAtual();
+      } else if (state.introRunning && !state.songActive && state.queue.length === 0) {
+        state.introRunning = false;
+        state.introDone = true;
+        atualizarIndicadorLoad(null);
+        aplicarEstadoTelaIntro();
+        video.loop = false;
+        video.pause();
+        video.style.display = 'none';
+        video.removeAttribute('src');
+        video.load();
+      }
+    }
+
+    function iniciarLoopIntroCarregamento() {
+      if (state.rockdoidoActive || state.introRunning || state.introDone || state.songActive || state.queue.length > 0) return;
+      state.introRunning = true;
+      atualizarIndicadorLoad(state.loadingSongs ? 'load' : 'ok');
+      aplicarEstadoTelaIntro();
+      forcarTelaCheiaPaisagemIntro();
+
+      // A intro é fixa no repositório/app; a pasta selecionada serve apenas para carregar os conteúdos.
+      const srcUrl = resolverUrlIntroPadrao();
+
+      video.classList.remove('song-mode');
+      video.style.display = 'block';
+      video.loop = false;
+      video.preload = 'auto';
+      video.src = srcUrl;
+
+      let checkFinishInterval = null;
+      let finishFallbackTimer = null;
+
+      const encerrarIntro = () => {
+        if (checkFinishInterval) {
+          clearInterval(checkFinishInterval);
+          checkFinishInterval = null;
+        }
+        if (finishFallbackTimer) {
+          clearTimeout(finishFallbackTimer);
+          finishFallbackTimer = null;
+        }
+        if (encerrarIntroAtual === encerrarIntro) {
+          encerrarIntroAtual = null;
+        }
+        state.introRunning = false;
+        state.introDone = true;
+        atualizarIndicadorLoad(null);
+        aplicarEstadoTelaIntro();
+        video.loop = false;
+        video.removeEventListener('ended', onEndedCycle);
+        video.removeEventListener('error', onErrorFallback);
+        video.pause();
+        video.style.display = 'none';
+        video.removeAttribute('src');
+        video.load();
+      };
+
+      encerrarIntroAtual = encerrarIntro;
+
+      const onEndedCycle = () => {
+        if (!state.loadingSongs && !state.songActive && state.queue.length === 0) {
+          encerrarIntro();
+        } else if (state.loadingSongs) {
+          video.currentTime = 0;
+          video.play().catch(() => {});
+        }
+      };
+
+      const onErrorFallback = () => {
+        // Mantém a tela de espera até a pasta terminar; só então libera o palco.
+        if (state.loadingSongs) {
+          video.pause();
+          video.style.display = 'none';
+          atualizarIndicadorLoad('load');
+          return;
+        }
+        encerrarIntro();
+      };
+
+      video.addEventListener('ended', onEndedCycle);
+      video.addEventListener('error', onErrorFallback);
+
+      checkFinishInterval = setInterval(() => {
+        if (!state.loadingSongs && state.introRunning && !state.songActive && state.queue.length === 0) {
+          atualizarIndicadorLoad('ok');
+          if (video.ended || video.paused || video.readyState === 0) {
+            encerrarIntro();
+          } else if (!finishFallbackTimer) {
+            const restanteMs = (Number.isFinite(video.duration) && Number.isFinite(video.currentTime))
+              ? Math.max(150, Math.min(4000, Math.ceil((video.duration - video.currentTime) * 1000) + 200))
+              : 1200;
+            finishFallbackTimer = setTimeout(() => {
+              if (!state.loadingSongs && state.introRunning && !state.songActive && state.queue.length === 0) {
+                encerrarIntro();
+              }
+            }, restanteMs);
+          }
+        } else if (state.loadingSongs && state.introRunning) {
+          atualizarIndicadorLoad('load');
+        }
+      }, 150);
+
+      video.play().catch(() => {
+        video.muted = true;
+        video.play().catch(() => {});
+      });
+    }
+
+
+    let idleIntroTimer = null;
+    function voltarAoPalcoPrincipal() {
+      if (state.idleIntroActive && state.introRunning) {
+        state.idleIntroActive = false;
+        finalizarIntroQuandoPronto();
+      }
+      document.body.classList.remove('intro-fullscreen');
+      if (!state.rockdoidoActive) {
+        document.getElementById('vsk-hud').style.opacity = '';
+        restaurarBarraCompleta();
+      }
+      agendarIntroInatividade();
+    }
+    function agendarIntroInatividade() {
+      clearTimeout(idleIntroTimer);
+      idleIntroTimer = setTimeout(() => {
+        if (state.songActive || state.queue.length || state.rockdoidoActive ||
+            state.loadingSongs || document.querySelector('.modal.active')) {
+          agendarIntroInatividade();
+          return;
+        }
+        state.idleIntroActive = true;
+        state.introDone = false;
+        iniciarLoopIntroCarregamento();
+      }, 120000);
+    }
+    function registrarInteracaoPalco() {
+      if (state.idleIntroActive && state.introRunning) voltarAoPalcoPrincipal();
+      else agendarIntroInatividade();
+    }
+
+    function gerarListaTXTAtualizada() {
+      state.generatedTxt = state.list
+        .slice()
+        .sort((a,b) => Number(a.code) - Number(b.code))
+        .map(item => `${item.code} - ${item.artist || 'ARTISTA DESCONHECIDO'} - ${item.title}`)
+        .join('\n');
+      window.listaTXTAtualizada = state.generatedTxt;
+      window.baixarListaTXT = function() {
+        const blob = new Blob([state.generatedTxt], {type:'text/plain;charset=utf-8'});
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url; a.download = 'lista_atualizada.txt';
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1500);
+      };
+    }
+
+    function artistaGenericoVsk(nome) {
+      const k = chaveArtistaVsk(nome || '');
+      return !k || /^(ARTISTA DESCONHECIDO|DESCONHECIDO|UNKNOWN|SEM ARTISTA|ARTISTA NAO IDENTIFICADO|KARAOKE|VIDEOS?|MUSICAS?)$/.test(k) ||
+        /^(KARAOKE|FLASH KARAOKE|PLAYBACK|TOM BAIXO|TOM ORIGINAL|720P|1080P)/.test(k);
+    }
+
+    // Recupera o cantor do início do título quando o campo artista é genérico.
+    function recuperarArtistaDoTituloVsk(titulo, artista) {
+      let title = limparTextoExibicao(titulo || '');
+      let artist = limparTextoExibicao(artista || '');
+      if (!artistaGenericoVsk(artist)) return { title, artist };
+      title = title.replace(/^ARTISTA DESCONHECIDO\s*[-–—:]\s*/i, '').trim();
+      const m = title.match(/^([A-ZÀ-Ú][A-ZÀ-Ú0-9 '&.]{1,45}?)\s*[-–—:]\s*(.+)$/i);
+      if (m) {
+        const candidato = limparTextoExibicao(m[1]);
+        if (!artistaGenericoVsk(candidato) && !/^(KARAOKE|FLASH|PLAYBACK|TOM BAIXO|TOM ORIGINAL|720P|1080P)$/i.test(candidato)) {
+          artist = candidato;
+          title = limparTextoExibicao(m[2]);
+        }
+      }
+      return { title, artist };
+    }
+
+    function interpretarNomeVideo(nome) {
+      const base = (nome || '').replace(/\.mp4$/i, '').replace(/[_]+/g, ' ').trim();
+      const partes = base.split(/\s*[-–—]\s*/).map(x => x.trim()).filter(Boolean);
+      if (partes.length >= 2) {
+        return recuperarArtistaDoTituloVsk(partes.slice(0, -1).join(' - '), partes[partes.length - 1]);
+      }
+      return recuperarArtistaDoTituloVsk(limparTextoExibicao(base), '');
+    }
+
+    // Estrutura preferencial: KARAOKE/A/ARTISTA/NOME DA MUSICA.mp4.
+    // Se a pasta imediatamente anterior for apenas a letra A-Z, usa a pasta acima.
+    function artistaPeloCaminhoVsk(caminho) {
+      const partes = String(caminho || '').replace(/\\/g, '/').split('/').filter(Boolean);
+      if (partes.length < 2) return '';
+      let pasta = partes[partes.length - 2] || '';
+      if (/^[A-Z]$/i.test(pasta) && partes.length >= 3) pasta = partes[partes.length - 3] || '';
+      if (/^(KARAOKE|VIDEOS?|MUSICAS?|0 9)$/.test(chaveArtistaVsk(pasta))) return '';
+      return limparTextoExibicao(pasta);
+    }
+
+    // Somente leitura pública. A pasta local continua sendo a fonte dos MP4.
+    const VSK_REVISION = '4digitos-2026-12-20';
+    const VSK_RESERVADOS = ["0016","0017","0043","0044","0045","0046","0047","0048","0066","0067","0068","0069","0070","0071","0471","1756","2379","2380","2391","2392","2393","2394","2395","2396","2397","2398","2399","2409","2410","2416","2417","2418","2419","2420","2421","2422","2423","2424","2425","2426","2427","2445","2446","2447","2448","2449","2450","2451","2457","2458","2459","2460","2461","2468","2469","2470","2471","2472","2473","2474","2475","2476","2477","2478","2479","2480","2481","2482","2483","2484","2485","2486","2487","2488","2489","2490","2491","2492","2493","2494","2495","2496","2497","2498","2499","2500","2501","2502","2503","2504","2505","2506","2507","2508","2509","2510","2511","2512","2513","2514","2515","2516","2517","2518","2519","2520","2521","2522","2523","2524","2525","2526","2527","2528","2529","2530","2531","2532","2533","2534","2535","2536","2537","2538","2539","2540","2541","2542","2543","2544","2545","2546","2547","2548","2549","2550","2551","2552","2553","2554","2555","2556","2557","2558","2559","2560","2561","2562","2563"];
+    // Migração específica do catálogo exportado no APK 5.2.
+    const VSK_MIGRACAO = [{"old":"275921","code":"2613","raw":"​🎤ATRÁS DO HORIZONTE – SABINO DO ACORDEON(720P HD)","artist":"SABINO DO ACORDEON","title":"ATRÁS DO HORIZONTE"},{"old":"275922","code":"2614","raw":"ALCIONE - MEU ÉBANO - KARAOKÊ 2(720P HD)","artist":"ALCIONE","title":"MEU ÉBANO"},{"old":"275923","code":"2615","raw":"AMOR DE CONTRABANDO AÇAÍ E PIMENTA KARAOKÊ(720P HD)","artist":"AÇAÍ E PIMENTA","title":"AMOR DE CONTRABANDO"},{"old":"275924","code":"2616","raw":"ANNA DI OLIVEIRA - SET 5 CANÇÕES(720P 60FPS)","artist":"ANNA DI OLIVEIRA","title":"SET 5 CANÇÕES"},{"old":"275925","code":"2617","raw":"APAGA APAGA APAGA MEU AMOR POR FAVOR- DANILO E DAVI","artist":"DANILO E DAVI","title":"APAGA APAGA APAGA MEU AMOR POR FAVOR"},{"old":"275926","code":"2618","raw":"O AMOR NÃO É BRINQUEDO - KIKO NETTO","artist":"KIKO NETTO","title":"O AMOR NÃO É BRINQUEDO"},{"old":"275927","code":"2619","raw":"BANDA AL4 REATRÔ DE VOLTA AO COMEÇO MY MISTAKE MATINÊ TCHAU TCHAU AMOR QUANDO FLORESCER","artist":"BANDA AL4","title":"RETRÔ – MEDLEY"},{"old":"275928","code":"2620","raw":"BANDA BADALAÇÃO - FICA COMIGO(360P)","artist":"BANDA BADALAÇÃO","title":"FICA COMIGO"},{"old":"275929","code":"2621","raw":"BANDA LOUCA MISTURA MELODY DO GUERREIRÃO DUETO(360P)","artist":"BANDA LOUCA MISTURA","title":"MELODY DO GUERREIRÃO (DUETO)"},{"old":"275930","code":"2622","raw":"BANDA OS BROTHERS - DJ IGOR(360P)","artist":"BANDA OS BROTHERS","title":"DJ IGOR"},{"old":"275931","code":"2623","raw":"BANDA PEROLA NEGRA - A MENINA DA JANEJA - GARIMPEIRO - POP SOM - CAMINHONEIRO(360P)","artist":"BANDA PÉROLA NEGRA","title":"MEDLEY"},{"old":"275932","code":"2624","raw":"BANDA QUERO MAIS EQUIPE BARÃO VERMELHO (DUETO)(360P)","artist":"BANDA QUERO MAIS EQUIPE BARÃO VERMELHO","title":"DUETO"},{"old":"275933","code":"2625","raw":"BANDA RAYLAIDE - TRANSASOM(360P)","artist":"BANDA RAYLAIDE","title":"TRANSASOM"},{"old":"275934","code":"2626","raw":"BANDA RITCHE SONHOS E PLANOS (ACOMPANHAMENTO MASCULINO)(360P)","artist":"BANDA RITCHE","title":"SONHOS E PLANOS"},{"old":"275935","code":"2627","raw":"BANDA SAYONARA DECLARAÇÃO DE AMOR(720P)","artist":"BANDA SAYONARA","title":"DECLARAÇÃO DE AMOR"},{"old":"275936","code":"2628","raw":"BANDA TANAKARA - CHOREI(360P)","artist":"BANDA TANAKARA","title":"CHOREI"},{"old":"275937","code":"2629","raw":"BANDA XEIRO VERDE - PASSA O SERROTE(360P)","artist":"BANDA XEIRO VERDE","title":"PASSA O SERROTE"},{"old":"275938","code":"2630","raw":"BANDA XEIRO VERDE BEBA DOIDA(360P)","artist":"BANDA XEIRO VERDE","title":"BEBA DOIDA"},{"old":"275939","code":"2631","raw":"BELL MARQUES - POT-POURRI - PLAYBACK(360P)","artist":"BELL MARQUES","title":"POT-POURRI"},{"old":"275940","code":"2632","raw":"BIJUTERIA - BRUNO E MARRONE(360P)","artist":"BRUNO E MARRONE","title":"BIJUTERIA"},{"old":"275941","code":"2633","raw":"BOLA DE FOGO - ATOLADINHA(360P)","artist":"BOLA DE FOGO","title":"ATOLADINHA"},{"old":"275942","code":"2634","raw":"BOLADONA - TATI QUEBRA BARRACO(360P)","artist":"TATI QUEBRA BARRACO","title":"BOLADONA"},{"old":"275943","code":"2635","raw":"COMPANHIA DO CALYPSO - BANG BANG ( KARAOKE )(360P)","artist":"COMPANHIA DO CALYPSO","title":"BANG BANG"},{"old":"275944","code":"2636","raw":"COMPANHIA DO CALYPSO ZAP ZUM(360P)","artist":"COMPANHIA DO CALYPSO","title":"ZAP ZUM"},{"old":"275945","code":"2637","raw":"CONDE SÓ BREGA NÃO DEVO NADA A NINGUÉM - KARAOKÊ","artist":"CONDE SÓ BREGA","title":"NÃO DEVO NADA A NINGUÉM"},{"old":"275946","code":"2638","raw":"CONDE SÓ BREGA NÃO DEVO NADA A NINGUÉM - KARAOKÊ(360P)","artist":"CONDE SÓ BREGA","title":"NÃO DEVO NADA A NINGUÉM (360P)"},{"old":"275947","code":"2639","raw":"CURIÓ DO BICO DOCE GONZAGA BLANTZ - KARAOKÊ(720P HD)","artist":"ARTISTA DESCONHECIDO","title":"CURIÓ DO BICO DOCE GONZAGA BLANTZ - KARAOKÊ(720P HD)"},{"old":"275948","code":"2640","raw":"DAQUI PRA SEMPRE - KARAOKÊ MANU BAHTIDÃO COM BACKING VOCALS(360P)","artist":"MANU BAHTIDÃO","title":"DAQUI PRA SEMPRE"},{"old":"275949","code":"2641","raw":"DONA ONETE BANZEIRO(360P)","artist":"DONA ONETE","title":"BANZEIRO"},{"old":"275950","code":"2642","raw":"DUAS - NADSON FERINHA (KARAOKÊ VERSION)(360P)","artist":"NADSON O FERINHA","title":"DUAS"},{"old":"275951","code":"2643","raw":"ERRO GOSTOSO - SIMONE MENDES","artist":"SIMONE MENDES","title":"ERRO GOSTOSO"},{"old":"275952","code":"2644","raw":"EU SOU GDK - BANDA RICHTER(360P)","artist":"BANDA RICHTER","title":"EU SOU GDK"},{"old":"275953","code":"2645","raw":"EVA - IVETE SANGALO - KARAOKE(360P)","artist":"IVETE SANGALO","title":"EVA"},{"old":"275954","code":"2646","raw":"EVONEY FERNANDES ( SEU OSMAR ) - NEM UMA CARTA PRA LEMBRAR (DIGA PRA MIM) 🎙️(360P)","artist":"EVONEY FERNANDES","title":"NEM UMA CARTA PRA LEMBRAR"},{"old":"275955","code":"2647","raw":"FICA AMOR - ALEMÃO DO FORRÓ - KARAOKÊ(360P)","artist":"ALEMÃO DO FORRÓ","title":"FICA AMOR"},{"old":"275956","code":"2648","raw":"FORROZÃO TROPYKÁLIA JB - PLANETA DE CORES(720P HD)","artist":"FORROZÃO TROPYKÁLIA","title":"PLANETA DE CORES"},{"old":"275957","code":"2649","raw":"GABI AMARANTOS FOGUINHO (ROCKDOIDO)(360P)","artist":"GABI AMARANTOS","title":"FOGUINHO"},{"old":"275958","code":"2650","raw":"GRELO - SÓ FÉ - (KARAOKÊ)(360P)","artist":"GRELO","title":"SÓ FÉ"},{"old":"275959","code":"2651","raw":"HARRISON LEMOS BANDA PINTUS - GALERA DO ROCK(720P 60FPS)","artist":"HARRISON LEMOS BANDA PINTUS","title":"GALERA DO ROCK"},{"old":"275960","code":"2652","raw":"HOJE -MC LUDMILLA - KARAOKÊFDC","artist":"MC LUDMILLA","title":"HOJE"},{"old":"275961","code":"2653","raw":"JACK SOM É AMOR SEM FIM - BANDA VÊNUS (COM LETRA)(720P HD)","artist":"BANDA VÊNUS","title":"JACK SOM É AMOR SEM FIM"},{"old":"275962","code":"2654","raw":"JONATHAN DA NOVA GERAÇÃO JONATHAN COSTA KARAOKE COMPLETO(360P)","artist":"JONATHAN COSTA","title":"JONATHAN DA NOVA GERAÇÃO"},{"old":"275963","code":"2655","raw":"JURANDY - DJ DINHO(360P)","artist":"JURANDY","title":"DJ DINHO"},{"old":"275964","code":"2656","raw":"KEYLA LIMA NELSINHO RODRIGUES PRÍNCIPE NEGRO - KARAOKÊ(360P)","artist":"KEYLA LIMA NELSINHO RODRIGUES","title":"PRÍNCIPE NEGRO"},{"old":"275965","code":"2657","raw":"LEMBRANÇAS DE UM BEIJO - FAGNER [VERSÃO FORRÓ]","artist":"FAGNER","title":"LEMBRANÇAS DE UM BEIJO (VERSÃO FORRÓ)"},{"old":"275966","code":"2658","raw":"LENNE BANDEIRA - LOUCA SAUDADE(360P)","artist":"LENNE BANDEIRA","title":"LOUCA SAUDADE"},{"old":"275967","code":"2659","raw":"LENNE BANDEIRA NEGO LINDO(360P)","artist":"LENNE BANDEIRA","title":"NEGO LINDO"},{"old":"275968","code":"2660","raw":"LIBERA O TOIM - ARRIBA SAIA (FAVOR OLHE A DESCRIÇÃO)(360P)","artist":"ARRIBA SAIA","title":"LIBERA O TOIM"},{"old":"275969","code":"2661","raw":"MAMONAS ASSASSINAS VIRA - VIRA -ETERNOS KARAOKÊ(360P)","artist":"MAMONAS ASSASSINAS","title":"VIRA-VIRA"},{"old":"275970","code":"2662","raw":"MARCELO WALL - DON T CRY(360P)","artist":"MARCELO WALL","title":"DON'T CRY"},{"old":"275971","code":"2663","raw":"MARCELO WALL - PALAVRAS(360P)","artist":"MARCELO WALL","title":"PALAVRAS"},{"old":"275972","code":"2664","raw":"MARÍLIA MENDONÇA - LEÃO 🎙️(360P)","artist":"MARÍLIA MENDONÇA","title":"LEÃO"},{"old":"275973","code":"2665","raw":"MENOS É MAIS - CORAÇÃO PARTIDO (CORAZÓN PARTÍO)","artist":"MENOS É MAIS","title":"CORAÇÃO PARTIDO (CORAZÓN PARTÍO)"},{"old":"275974","code":"2666","raw":"MENOS É MAIS SIMONE MENDES - P DO PECADO","artist":"MENOS É MAIS SIMONE MENDES","title":"P DO PECADO"},{"old":"275975","code":"2667","raw":"MILLA - NETINHO","artist":"NETINHO","title":"MILLA"},{"old":"275976","code":"2668","raw":"NÃO SOU TUA - BANDA XEIRO VERDE (KARAOKÊ)(360P)","artist":"BANDA XEIRO VERDE","title":"NÃO SOU TUA"},{"old":"275977","code":"2669","raw":"NÃO TEM LUA - ASA DE ÁGUIA 🎤(360P)","artist":"ASA DE ÁGUIA","title":"NÃO TEM LUA"},{"old":"275978","code":"2670","raw":"NELSINHO RODRIGUES - NOSSA CANÇÃO(720P HD)","artist":"NELSINHO RODRIGUES","title":"NOSSA CANÇÃO"},{"old":"275979","code":"2671","raw":"NO MEIO DO PITIÚ DONA ONETE - KARAOKÊ(360P)","artist":"DONA ONETE","title":"NO MEIO DO PITIÚ"},{"old":"275980","code":"2672","raw":"NOSSA CANÇÃO - NELSINHO RODRIGUES","artist":"NELSINHO RODRIGUES","title":"NOSSA CANÇÃO"},{"old":"275981","code":"2673","raw":"O QUE É QUE TEM (E PRA DEIXAR ACONTECER) - JORGE E MATEUS","artist":"JORGE E MATEUS","title":"O QUE É QUE TEM (E PRA DEIXAR ACONTECER)"},{"old":"275982","code":"2674","raw":"ONDE ANDA MEU AMOR - KARAOKÊ - LÉO MAGALHÃES(360P)","artist":"LÉO MAGALHÃES","title":"ONDE ANDA MEU AMOR"},{"old":"275983","code":"2675","raw":"O PIPOQUEIRO NOVO AUDIO(720P HD)","artist":"ARTISTA DESCONHECIDO","title":"O PIPOQUEIRO"},{"old":"275984","code":"2676","raw":"PÁSSARO DE FOGO (VAI SE ENTREGAR PRA MIM) - PAULA FERNANDES","artist":"PAULA FERNANDES","title":"PÁSSARO DE FOGO (VAI SE ENTREGAR PRA MIM)"},{"old":"275985","code":"2677","raw":"PAULO SÉRGIO - ÚLTIMA CANÇÃO - KAROKÊ(360P)","artist":"PAULO SÉRGIO","title":"ÚLTIMA CANÇÃO"},{"old":"275986","code":"2678","raw":"PEGA O GUANABARA - ALANZIM COREANO (KARAOKÊ VERSION)(360P)","artist":"ALANZIM COREANO","title":"PEGA O GUANABARA"},{"old":"275987","code":"2679","raw":"PINDUCA - CARIMBÓ DO MACACO - KARAOKÊ(360P)","artist":"PINDUCA","title":"CARIMBÓ DO MACACO"},{"old":"275988","code":"2680","raw":"PINDUCA - GAROTA DO TACACÁ - KARAOKÊ(360P)","artist":"PINDUCA","title":"GAROTA DO TACACÁ"},{"old":"275989","code":"2681","raw":"POSTURADO E CALMO - LÉO SANTANA (KARAOKÊ VERSION)(360P)","artist":"LÉO SANTANA","title":"POSTURADO E CALMO"},{"old":"275990","code":"2682","raw":"PROTEÇÃO DE TELA - TARCÍSIO DO ACORDEON(360P)","artist":"TARCÍSIO DO ACORDEON","title":"PROTEÇÃO DE TELA"},{"old":"275991","code":"2683","raw":"QUEM É O LOUCO ENTRE NÓS - NADSON O FERINHA (KARAOKÊ VERSION)(720P HD)","artist":"NADSON O FERINHA","title":"QUEM É O LOUCO ENTRE NÓS"},{"old":"275992","code":"2684","raw":"QUEM MANDA EM MIM (ARROCHA) ZAYNARA (COM LETRA)(360P)","artist":"ZAYNARA","title":"QUEM MANDA EM MIM (ARROCHA)"},{"old":"275993","code":"2685","raw":"RAUL SEIXAS - MEDO DA CHUVA - KARAOKÊ(720P HD)","artist":"RAUL SEIXAS","title":"MEDO DA CHUVA"},{"old":"275994","code":"2686","raw":"RAUL SEIXAS - METAMORFOSE AMBULANTE - KARAOKÊ(720P HD)","artist":"RAUL SEIXAS","title":"METAMORFOSE AMBULANTE"},{"old":"275995","code":"2687","raw":"RAUL SEIXAS GITA KARAOKÊ(720P HD)","artist":"RAUL SEIXAS","title":"GITA"},{"old":"275996","code":"2688","raw":"RAUL SEIXAS TENTE OUTRA VEZ KARAOKÊ(720P HD)","artist":"RAUL SEIXAS","title":"TENTE OUTRA VEZ"},{"old":"275997","code":"2689","raw":"REQUEBRA - OLODUM(360P)","artist":"OLODUM","title":"REQUEBRA"},{"old":"275998","code":"2690","raw":"RIBAMAR JOSÉ EU TE AMO","artist":"RIBAMAR JOSÉ","title":"EU TE AMO"},{"old":"275999","code":"2691","raw":"ROBERTA MIRANDA - MEU DENGO ( KARAOKE )(720P HD)","artist":"ROBERTA MIRANDA","title":"MEU DENGO"},{"old":"276000","code":"2692","raw":"ROBERTA MIRANDA -DOI DUAS TAÇAS SÃO TANTAS COISAS AS VEZES TU AS VEZES EU - KARAOKÊ(720P HD)","artist":"ROBERTA MIRANDA","title":"DÓI / DUAS TAÇAS / SÃO TANTAS COISAS / ÀS VEZES TU ÀS VEZES EU"},{"old":"276001","code":"2693","raw":"ROBERTA MIRANDA VÁ COM DEUS KARAOKÊ(720P HD)","artist":"ROBERTA MIRANDA","title":"VÁ COM DEUS"},{"old":"276002","code":"2694","raw":"ROBERTO CARLOS - MALENA - KARAOKÊ(360P)","artist":"ROBERTO CARLOS","title":"MALENA"},{"old":"276003","code":"2695","raw":"ROBERTO CARLOS - POT-POURRI - KARAOKÊ(360P)","artist":"ROBERTO CARLOS","title":"POT-POURRI"},{"old":"276004","code":"2696","raw":"SAUDADE DE ROSA (BARTÔ GALENO)(360P)","artist":"BARTÔ GALENO","title":"SAUDADE DE ROSA"},{"old":"276005","code":"2697","raw":"SE JOGA NO PASSINHO - BRISA STAR THIAGO JHONATHAN (KARAOKÊ VERSION)(360P)","artist":"BRISA STAR THIAGO JHONATHAN","title":"SE JOGA NO PASSINHO"},{"old":"276006","code":"2698","raw":"SEM MEDO DE SER FELIZ - ZEZÉ DI CAMARGO LUCIANO(360P)","artist":"ZEZÉ DI CAMARGO E LUCIANO","title":"SEM MEDO DE SER FELIZ"},{"old":"276007","code":"2699","raw":"SENHORITA - SERESTA(720P KFD)","artist":"ARTISTA DESCONHECIDO","title":"SENHORITA - SERESTA"},{"old":"276008","code":"2700","raw":"SET BREGAÇO -11MUSICAS TOM MASCULINO (360P)","artist":"ARTISTA DESCONHECIDO","title":"SET BREGAÇO - 11 MÚSICAS"},{"old":"276009","code":"2701","raw":"SINHÁ PUREZA (CARIMBÓ) PINDUCA (COM LETRA)(360P)","artist":"PINDUCA","title":"SINHÁ PUREZA (CARIMBÓ)"},{"old":"276010","code":"2702","raw":"SÓ PRA CONTRARIAR - NOSSO SONHO NÃO É ILUSÃO TÃO SÓ PAGODEANOS90(360P)","artist":"SÓ PRA CONTRARIAR","title":"NOSSO SONHO NÃO É ILUSÃO / MEDLEY PAGODE ANOS 90"}];
+    const vskMigOld = new Map(VSK_MIGRACAO.map(x=>[x.old,x]));
+    const vskMigNew = new Map(VSK_MIGRACAO.map(x=>[x.code,x]));
+    function chaveArquivoMigradoVsk(name) {
+      return String(name || '').replace(/\.mp4$/i,'').replace(/^\d{1,6}\s*[-–—]\s*/,'')
+        .normalize('NFD').replace(/[\u0300-\u036f\u200B-\u200D\uFEFF]/g,'')
+        .replace(/[^A-Za-z0-9]+/g,' ').toUpperCase().trim();
+    }
+    const vskMigName = new Map(VSK_MIGRACAO.map(x=>[chaveArquivoMigradoVsk(x.raw),x]));
+    function codigoMigradoVsk(raw) {
+      const v = String(raw || '').trim();
+      const m = vskMigOld.get(v);
+      return m ? m.code : normalizarCodigoVsk(v);
+    }
+    function migracaoArquivoVsk(f, salvo, unico = false) {
+      const name = f.name || '', path = f.webkitRelativePath || f.path || name;
+      const explicit = (name.match(/^(\d{1,6})(?=\s|[-–—]|\.mp4$)/i)||[])[1] || '';
+      const k = chaveArquivoMigradoVsk(name);
+      const antigo = vskMigOld.get(explicit) || vskMigOld.get(String(salvo || ''));
+      if (antigo && (k === chaveArquivoMigradoVsk(antigo.raw) || /^\d+\.mp4$/i.test(name))) return antigo;
+      // Código curto existente não deve ser trocado pelo nome de uma cópia da mesma música.
+      if (normalizarCodigoVsk(explicit) || (normalizarCodigoVsk(salvo) && !vskMigNew.has(normalizarCodigoVsk(salvo)))) return null;
+      const byName = vskMigName.get(k);
+      if (byName && (unico || /\/(?:VIDEOS?|VÍDEOS?|MUSICAS?|MÚSICAS?)\//i.test('/'+path.replace(/\\/g,'/')) ||
+          normalizarCodigoVsk(salvo) === byName.code)) return byName;
+      return null;
+    }
+    const VSK_CATALOG_BASE = 'https://raw.githubusercontent.com/jbonifacio13jb-commits/Karaoke-das-cores/main/catalogo/';
+    const VSK_REMOTE = { songs: new Map(), codes: new Map(), byCode: new Map(), singers: new Map(), covers: new Map(), coversByCode: new Map() };
+    let vskSyncPromise = null, vskSyncAt = 0, vskRequestId = 0;
+    const vskRequests = new Map();
+    const vskCoverPromises = new Map();
+    const vskCoverReady = new Map();
+    window.onVskRemoteResult = function(id, value) {
+      const pending = vskRequests.get(id);
+      if (pending) { vskRequests.delete(id); pending(value || null); }
+    };
+    function pedirNativoVsk(kind, name) {
+      if (!window.AndroidHost || typeof AndroidHost.fetchPublicAsset !== 'function') return null;
+      return new Promise(resolve => {
+        const id = String(++vskRequestId);
+        const timer = setTimeout(() => { vskRequests.delete(id); resolve(null); }, kind === "snapshot" ? 30000 : 8500);
+        vskRequests.set(id, value => { clearTimeout(timer); resolve(value); });
+        try { AndroidHost.fetchPublicAsset(kind, name, id); }
+        catch (_) { clearTimeout(timer); vskRequests.delete(id); resolve(null); }
+      });
+    }
+    function normalizarCodigoVsk(codigo) {
+      const raw = String(codigo == null ? '' : codigo).trim();
+      if (!/^\d{1,9}$/.test(raw) || Number(raw) < 1 || Number(raw) > 9999) return '';
+      return String(Number(raw)).padStart(4, '0');
+    }
+    function chaveCaminhoVsk(caminho) {
+      let parts = String(caminho || '').replace(/\\/g, '/').normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '').toUpperCase().split('/').filter(Boolean);
+      const root = parts.indexOf('KARAOKE');
+      if (root >= 0) parts = parts.slice(root + 1);
+      return parts.join('/');
+    }
+    function validarMusicasVsk(doc) {
+      if (!doc || doc.schemaVersion !== 1 || doc.catalogRevision !== VSK_REVISION || !Array.isArray(doc.songs)) return false;
+      const codes = new Set(), paths = new Set();
+      for (const s of doc.songs) {
+        if (!s || typeof s.filePath !== 'string' || !/\.mp4$/i.test(s.filePath) ||
+            typeof s.title !== 'string' || typeof s.artist !== 'string') return false;
+        const c = normalizarCodigoVsk(s.code), p = chaveCaminhoVsk(s.filePath);
+        if (!c || !p || codes.has(c) || paths.has(p)) return false;
+        codes.add(c); paths.add(p);
+      }
+      return true;
+    }
+    function validarArtistasVsk(doc) {
+      return !!(doc && doc.schemaVersion === 1 && doc.catalogRevision === VSK_REVISION && Array.isArray(doc.artists) &&
+        doc.artists.every(a => a && typeof a.name === 'string' && Array.isArray(a.codes) &&
+          a.codes.every(c => !!normalizarCodigoVsk(c))));
+    }
+    function chaveArtistaVsk(name) {
+      return String(name || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+        .toUpperCase().replace(/[^A-Z0-9]+/g, ' ').trim();
+    }
+    function arquivoCapaValidoVsk(name) {
+      // Aceita nomes reais de capas com espaços, acentos, números, parênteses,
+      // hífen, ponto e sublinhado. Não permite caminhos, barras ou traversal.
+      return typeof name === 'string' &&
+        /^[A-Za-zÀ-ÖØ-öø-ÿ0-9][A-Za-zÀ-ÖØ-öø-ÿ0-9 _().,&'+!-]{0,140}\.(jpg|jpeg|png|webp)$/i.test(name);
+    }
+    function validarCapasVsk(doc) {
+      return !!(doc && doc.schemaVersion === 1 && Array.isArray(doc.artists) &&
+        doc.artists.every(a => a && typeof a.name === 'string' && chaveArtistaVsk(a.name) && arquivoCapaValidoVsk(a.file) &&
+          (a.codes == null || (Array.isArray(a.codes) && a.codes.every(c => /^\d{1,6}$/.test(String(c)))))) &&
+        (doc.byCode == null || (Array.isArray(doc.byCode) && doc.byCode.every(a => a && /^\d{1,6}$/.test(String(a.code)) &&
+          typeof a.name === 'string' && arquivoCapaValidoVsk(a.file)))));
+    }
+    function lerCacheVsk(name, oldKey) {
+      try {
+        if (window.AndroidHost && typeof AndroidHost.readCatalogCache === 'function') {
+          const raw = AndroidHost.readCatalogCache(name);
+          if (raw) return JSON.parse(raw);
+          if (typeof AndroidHost.readBundledCatalog === 'function') {
+            const seed = AndroidHost.readBundledCatalog(name);
+            if (seed) return JSON.parse(seed);
+          }
+        }
+        return JSON.parse(localStorage.getItem('vsk_public_' + name) ||
+          (oldKey && localStorage.getItem(oldKey)) || 'null');
+      } catch (_) { return null; }
+    }
+    function guardarCacheVsk(name, doc) {
+      const raw = JSON.stringify(doc);
+      try {
+        if (window.AndroidHost && typeof AndroidHost.saveCatalogCache === 'function') {
+          if (AndroidHost.saveCatalogCache(name, raw)) return;
+        }
+        localStorage.setItem('vsk_public_' + name, raw);
+      } catch (_) {}
+    }
+    async function carregarPublicoVsk(name, valid, oldKey) {
+      let saved = lerCacheVsk(name, oldKey);
+      if (!valid(saved) && window.AndroidHost && typeof AndroidHost.readBundledCatalog === 'function') {
+        try { const bundled = JSON.parse(AndroidHost.readBundledCatalog(name) || 'null'); if (valid(bundled)) saved=bundled; } catch (_) {}
+      }
+      if (!valid(saved) && !window.AndroidHost && name==='musicas.json') {
+        try { const bundled=await (await fetch('catalogo/musicas.json')).json(); if (valid(bundled)) saved=bundled; } catch (_) {}
+      }
+      try {
+        // Primeiro tenta o Android. Se a ponte existir mas não responder,
+        // não encerra a busca: usa o GitHub como fallback público.
+        let raw = await pedirNativoVsk('json', name);
+        if (!raw) {
+          const ctrl = new AbortController();
+          const timer = setTimeout(() => ctrl.abort(), 9000);
+          try {
+            const resp = await fetch(VSK_CATALOG_BASE + encodeURIComponent(name), {
+              cache:'no-store', signal:ctrl.signal, mode:'cors'
+            });
+            if (!resp.ok) throw new Error('HTTP ' + resp.status);
+            raw = await resp.text();
+          } finally { clearTimeout(timer); }
+        }
+        const doc = JSON.parse(raw || 'null');
+        if (!valid(doc) || (name === 'musicas.json' && !doc.songs.length && saved && saved.songs && saved.songs.length)) throw new Error('Formato inválido ou catálogo vazio');
+        guardarCacheVsk(name, doc);
+        return doc;
+      } catch (e) {
+        console.warn('[VIDEOKE] ' + name + ': usando última cópia válida', e);
+        return valid(saved) ? saved : null;
+      }
+    }
+    function aplicarCatalogoRemotoVsk(musicas, cantores, capas) {
+      VSK_REMOTE.songs = new Map();
+      VSK_REMOTE.codes = new Map();
+      VSK_REMOTE.byCode = new Map();
+      VSK_REMOTE.singers = new Map();
+      VSK_REMOTE.covers = new Map();
+      VSK_REMOTE.coversByCode = new Map();
+      vskCoverReady.clear();
+      vskCoverPromises.clear();
+      if (musicas) for (const s of musicas.songs) {
+        const code = normalizarCodigoVsk(s.code);
+        VSK_REMOTE.songs.set(chaveCaminhoVsk(s.filePath), { ...s, code });
+        VSK_REMOTE.codes.set(code, chaveCaminhoVsk(s.filePath));
+        VSK_REMOTE.byCode.set(code, { ...s, code });
+      }
+      const conflicts = new Set();
+      for (const doc of [musicas, cantores]) for (const a of (doc && Array.isArray(doc.artists) ? doc.artists : [])) {
+        if (!a || typeof a.name !== 'string' || !Array.isArray(a.codes)) continue;
+        const name = limparTextoExibicao(a.name);
+        for (const raw of a.codes) {
+          const code = normalizarCodigoVsk(raw);
+          if (!code || !name) continue;
+          if (VSK_REMOTE.singers.has(code) && VSK_REMOTE.singers.get(code) !== name) conflicts.add(code);
+          else VSK_REMOTE.singers.set(code, name);
+        }
+      }
+      conflicts.forEach(code => VSK_REMOTE.singers.delete(code));
+      if (capas) {
+        const conflitos = new Set();
+        function addCode(raw, name, file) {
+          const c = codigoMigradoVsk(raw);
+          if (!c) return;
+          const k = chaveArtistaVsk(name);
+          const anterior = VSK_REMOTE.coversByCode.get(c);
+          if (anterior && anterior.name !== k && anterior.name && k) conflitos.add(c);
+          else if (!anterior || (!anterior.name && k)) VSK_REMOTE.coversByCode.set(c, {name:k, file});
+        }
+        for (const a of capas.artists) {
+          VSK_REMOTE.covers.set(chaveArtistaVsk(a.name), a.file);
+          for (const c of a.codes || []) addCode(c, a.name, a.file);
+        }
+        for (const a of capas.byCode || []) addCode(a.code, a.name, a.file);
+        conflitos.forEach(c => VSK_REMOTE.coversByCode.delete(c));
+      }
+    }
+    async function sincronizarCatalogoOnlineVsk(force = false) {
+      if (vskSyncPromise) return vskSyncPromise;
+      if (!force && Date.now() - vskSyncAt < 30000) return;
+      vskSyncPromise = (async () => {
+        let [musicas, cantores, capas] = await Promise.all([
+          carregarPublicoVsk('musicas.json', validarMusicasVsk, 'vsk_catalogo_online_cache'),
+          carregarPublicoVsk('cantores.json', validarArtistasVsk, 'vsk_cantores_online_cache'),
+          carregarPublicoVsk('capas.json', validarCapasVsk)
+        ]);
+        if (window.AndroidHost && AndroidHost.hasGitHubToken && AndroidHost.hasGitHubToken()) {
+          try {
+            const fresh = JSON.parse(await pedirNativoVsk('snapshot','musicas.json') || 'null');
+            if (fresh && validarMusicasVsk(fresh.doc)) { musicas=fresh.doc; guardarCacheVsk('musicas.json',musicas); }
+          } catch(_) {}
+        }
+        aplicarCatalogoRemotoVsk(musicas, cantores, capas);
+        vskSyncAt = Date.now();
+      })().finally(() => { vskSyncPromise = null; });
+      return vskSyncPromise;
+    }
+    function escaparHtmlVsk(text) {
+      return String(text || '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    }
+
+    function criarCantoresLocalVsk() {
+      const mapa = new Map();
+      state.list.forEach(x => {
+        const nome = (x.artist || '').trim();
+        const chave = chaveCantorConhecidoVsk(nome);
+        if (!chave) return;
+        if (!mapa.has(chave)) mapa.set(chave, {name:nome,codes:[]});
+        mapa.get(chave).codes.push(String(x.code));
+      });
+      return { schemaVersion: 1, catalogRevision: VSK_REVISION, updatedAt: new Date().toISOString(), artists: [...mapa.values()]
+        .map(({name, codes}) => ({ name, codes: [...new Set(codes)].sort((a,b) => Number(a)-Number(b)) }))
+        .sort((a,b) => a.name.localeCompare(b.name, 'pt-BR')) };
+    }
+    function criarCatalogoLocalVsk() {
+      return {
+        schemaVersion: 1,
+        updatedAt: new Date().toISOString(),
+        source: 'Videoke Show',
+        catalogRevision: VSK_REVISION,
+        songs: state.list.map(x => ({
+          code: String(x.code), title: x.title || '', artist: x.artist || '',
+          filePath: caminhoPublicoVsk(x.file)
+        })).sort((a,b) => Number(a.code) - Number(b.code)),
+        artists: criarCantoresLocalVsk().artists
+      };
+    }
+    function gerarDiagnosticoCapasVsk() {
+      const local = [], online = [], missing = [], high = [];
+      const musicaLinha = s => [s.code, s.artist || 'ARTISTA DESCONHECIDO', s.title, caminhoPublicoVsk(s.file)].join(' | ');
+      for (const song of state.list) {
+        const linha = musicaLinha(song);
+        if (buscarCapaArtista(song.artist, song.code)) local.push(linha);
+        else if (arquivoCapaOnlineVsk(song.artist, song.code)) online.push(linha);
+        else missing.push(linha);
+        if (String(song.code).length > 4 || /ROBERTA MIRANDA/i.test(song.artist || '')) high.push(linha);
+      }
+      const test = state.songs['2692'];
+      return [
+        'KARAOKÊ DAS CORES 6.0 - DIAGNÓSTICO DE CAPAS (somente nomes/caminhos relativos)',
+        'Capa indexada não significa que a imagem foi decodificada ou que o GitHub está acessível.',
+        'Vídeos: ' + state.list.length + ' | Imagens locais reconhecidas: ' + state.coverEntries.length,
+        'Com capa local: ' + local.length + ' | Só índice online: ' + online.length + ' | Sem associação: ' + missing.length,
+        'Capacidade: 9999 códigos; não cadastrados por lotação: ' + (state.limitSkipped || []).length,
+        'Código 2692 (antigo 276000): ' + (test ? musicaLinha(test) + ' | ' + (buscarCapaArtista(test.artist,test.code) ? 'CAPA LOCAL' : arquivoCapaOnlineVsk(test.artist,test.code) ? 'ÍNDICE ONLINE' : 'SEM CAPA') : 'não encontrado entre os vídeos locais'),
+        '', 'CÓDIGOS LONGOS E ROBERTA MIRANDA', ...high,
+        '', 'SEM ASSOCIAÇÃO DE CAPA', ...missing,
+        '', 'SÓ ÍNDICE ONLINE', ...online,
+        '', 'IMAGENS ENCONTRADAS NA PASTA', ...state.coverEntries.map(a => a.path + ' | ' + a.name + ' | ' + a.codes.join(', ')),
+        '', 'ZIPs ENCONTRADOS (extraia as imagens, o app não lê dentro do ZIP)', ...state.zipEntries, '', 'SEM CÓDIGO LIVRE', ...(state.limitSkipped || [])
+      ].join('\n');
+    }
+    // Relatórios separados e histórico persistente por pasta selecionada.
+    const VSK_REPORTS = ['capas_faltando.txt','musicas_novas.txt','historico_atualizacoes.txt','estado_relatorios.json'];
+    function abrirAtualizacaoInterfaceVsk() {
+      if (!window.AndroidHost || !AndroidHost.checkInterfaceUpdate) { alert('Disponível no APK 6.0 ou superior.'); return; }
+      if (!vskCanRefresh()) { alert('Pare a reprodução e esvazie a fila primeiro.'); return; }
+      AndroidHost.checkInterfaceUpdate();
+    }
+    function restaurarInterfaceVsk() {
+      if (!window.AndroidHost || !AndroidHost.restoreInterface) { alert('Disponível no APK 6.0 ou superior.'); return; }
+      if (!vskCanRefresh()) { alert('Pare a reprodução e esvazie a fila primeiro.'); return; }
+      AndroidHost.restoreInterface();
+    }
+    function linhasRelatorioVsk(songs) {
+      return songs.slice().sort((a,b)=>Number(a.code)-Number(b.code)).map(s=>
+        [s.code, limparTextoExibicao(s.artist || 'ARTISTA DESCONHECIDO'), limparTextoExibicao(s.title || '')].join(' - '));
+    }
+    function gerarCapasFaltandoVsk(songs) {
+      const grupos = new Map();
+      for (const s of songs) {
+        if (buscarCapaArtista(s.artist,s.code) || arquivoCapaOnlineVsk(s.artist,s.code)) continue;
+        const nome = limparTextoExibicao(s.artist || 'ARTISTA DESCONHECIDO');
+        const k = chaveCantorConhecidoVsk(nome) || ('SEM ARTISTA '+s.code);
+        if (!grupos.has(k)) grupos.set(k,{nome,codes:[]});
+        grupos.get(k).codes.push(s.code);
+      }
+      return ['CAPAS FALTANDO — '+new Date().toLocaleString('pt-BR'),
+        'Associação por artista: uma capa atende todas as suas músicas.',
+        'Considera arquivos locais e o índice online disponível (não confirma cada imagem).',
+        'Artistas/grupos sem associação: '+grupos.size,'',
+        ...[...grupos.values()].sort((a,b)=>a.nome.localeCompare(b.nome,'pt-BR')).map(g=>g.nome+' - '+[...new Set(g.codes)].sort().join(', '))].join('\n')+'\n';
+    }
+    function calcularRelatoriosVsk(previous, priorSongs, current, now) {
+      // Código canônico é a identidade; movimentar/renomear uma faixa não deve duplicá-la.
+      const validCode = c => /^\d{4}$/.test(String(c)) && Number(c)>0;
+      let base = previous && previous.schemaVersion===1 && Array.isArray(previous.seen) &&
+        Array.isArray(previous.batches) && previous.seen.every(validCode) &&
+        previous.batches.every(b=>b && typeof b.at==='string' && Array.isArray(b.songs));
+      let seen = new Set(base ? previous.seen : (priorSongs || []).map(x=>codigoMigradoVsk(x.code)).filter(validCode));
+      const batches = base ? previous.batches.slice() : [];
+      const initialized = base ? previous.initialized : now;
+      // Na primeira execução sem catálogo anterior confiável, registra uma base; não chama tudo de novo.
+      const added = (base || (priorSongs && priorSongs.length)) ? current.filter(s=>validCode(s.code) && !seen.has(s.code)) : [];
+      for (const s of current) if (validCode(s.code)) seen.add(s.code);
+      if (added.length) batches.push({at:now,songs:added.map(s=>({code:s.code,artist:s.artist||'',title:s.title||''}))});
+      return {schemaVersion:1,initialized,seen:[...seen].sort(),batches};
+    }
+    function escreverRelatoriosVsk(current) {
+      if (!window.AndroidHost || !AndroidHost.readReport || !AndroidHost.saveReport || !current.length) return true;
+      try {
+        let previous=null, prior=[];
+        const raw=AndroidHost.readReport('estado_relatorios.json');
+        if (raw) { previous=JSON.parse(raw); if (!previous || previous.schemaVersion!==1 || !Array.isArray(previous.seen) || !Array.isArray(previous.batches)) return false; }
+        if (!previous) {
+          const old=AndroidHost.readReport('catalogo_pendente.json');
+          if (old) {const parsed=JSON.parse(old); if(Array.isArray(parsed.songs)) prior=parsed.songs;}
+        }
+        const next=calcularRelatoriosVsk(previous,prior,current,new Date().toISOString());
+        const batches=next.batches, last=batches[batches.length-1];
+        const data=b=>new Date(b.at).toLocaleString('pt-BR');
+        const report={
+          'capas_faltando.txt':gerarCapasFaltandoVsk(current),
+          'musicas_novas.txt':last ? ['MÚSICAS NOVAS — ÚLTIMA INCLUSÃO: '+data(last),'Total: '+last.songs.length,'',...linhasRelatorioVsk(last.songs)].join('\n')+'\n' : 'MÚSICAS NOVAS\nBase registrada em '+new Date(next.initialized).toLocaleString('pt-BR')+'. Nenhuma inclusão registrada ainda.\n',
+          'historico_atualizacoes.txt':['HISTÓRICO DE INCLUSÕES','Base: '+new Date(next.initialized).toLocaleString('pt-BR'),'Total de inclusões: '+batches.reduce((n,b)=>n+b.songs.length,0),'',...batches.flatMap(b=>[data(b)+' — '+b.songs.length+' novas',...linhasRelatorioVsk(b.songs),''])].join('\n')+'\n',
+          'estado_relatorios.json':JSON.stringify(next)
+        };
+        // Só avança o estado após os três TXT terem sido gravados.
+        for (const name of VSK_REPORTS) if (!AndroidHost.saveReport(name,report[name])) return false;
+        return true;
+      } catch(e) {console.warn('[VIDEOKE] Relatórios não gravados',e); return false;}
+    }
+    function escaparHtmlCatalogoVsk(valor) {
+      return String(valor == null ? '' : valor).replace(/[&<>"']/g, c => ({
+        '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+      }[c]));
+    }
+    function gerarCatalogoProfissionalHtmlVsk(current) {
+      const songs = (current || []).slice().sort((a,b) =>
+        String(a.artist||'').localeCompare(String(b.artist||''),'pt-BR') ||
+        String(a.title||'').localeCompare(String(b.title||''),'pt-BR') ||
+        String(a.code||'').localeCompare(String(b.code||''),'pt-BR'));
+      const artists = new Set(songs.map(x=>String(x.artist||'').trim()).filter(Boolean));
+      const byLetter = {};
+      for (const song of songs) {
+        const artist = String(song.artist||'Artista não identificado').trim();
+        const letter = (artist.normalize('NFD').replace(/[\u0300-\u036f]/g,'')[0]||'#').toUpperCase();
+        (byLetter[letter] ||= []).push(song);
+      }
+      let recent = [];
+      try {
+        const raw = window.AndroidHost && AndroidHost.readReport ? AndroidHost.readReport('estado_relatorios.json') : localStorage.getItem('vsk_estado_relatorios');
+        const report = raw ? JSON.parse(raw) : null;
+        const last = report && Array.isArray(report.batches) ? report.batches[report.batches.length-1] : null;
+        if (last && Array.isArray(last.songs)) recent = last.songs;
+      } catch (_) {}
+      const rows = list => list.map(song => {
+        const resolved = recuperarArtistaDoTituloVsk(song.title, song.artist);
+        return `<tr><td class="code">${escaparHtmlCatalogoVsk(song.code)}</td><td>${escaparHtmlCatalogoVsk(resolved.title)}</td><td>${escaparHtmlCatalogoVsk(resolved.artist || 'Artista não identificado')}</td></tr>`;
+      }).join('');
+      const letters = Object.keys(byLetter).sort((a,b)=>a.localeCompare(b,'pt-BR'));
+      const toc = letters.map(letter=>`<a href="#letra-${encodeURIComponent(letter)}">${escaparHtmlCatalogoVsk(letter)}</a>`).join('');
+      const sections = letters.map(letter=>`<section class="letter-section" id="letra-${encodeURIComponent(letter)}"><h2><span>${escaparHtmlCatalogoVsk(letter)}</span> ${letter===' #'?'': 'ARTISTAS'}</h2><table><thead><tr><th>CÓDIGO</th><th>MÚSICA</th><th>ARTISTA</th></tr></thead><tbody>${rows(byLetter[letter])}</tbody></table></section>`).join('');
+      const now = new Date().toLocaleString('pt-BR');
+      const recentBlock = recent.length ? `<section class="new-section"><h2>ADICIONADAS NA ÚLTIMA ATUALIZAÇÃO</h2><p>${recent.length} música(s) nova(s)</p><table><thead><tr><th>CÓDIGO</th><th>MÚSICA</th><th>ARTISTA</th></tr></thead><tbody>${rows(recent)}</tbody></table></section>` : '';
+      return `<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Catálogo — Karaokê das Cores</title><style>
+      :root{--bg:#080b18;--panel:#11182b;--cyan:#22d3ee;--pink:#e879f9;--ink:#172033;--muted:#64748b}
+      *{box-sizing:border-box}body{margin:0;background:#eef2f8;color:var(--ink);font:14px/1.45 Arial,Helvetica,sans-serif}
+      .toolbar{position:sticky;top:0;z-index:5;background:#080b18;color:white;padding:12px 18px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+      .toolbar strong{letter-spacing:1.5px}.toolbar button{border:0;border-radius:8px;background:linear-gradient(100deg,var(--cyan),var(--pink));color:#07111d;font-weight:800;padding:11px 18px}
+      .cover{min-height:330px;padding:42px 7%;background:radial-gradient(circle at 80% 15%,#263c72 0,transparent 32%),linear-gradient(135deg,#080b18,#15152f 65%,#24143b);color:#fff;display:flex;flex-direction:column;justify-content:center;position:relative;overflow:hidden}
+      .cover:after{content:"";position:absolute;width:280px;height:280px;border:1px solid #22d3ee66;border-radius:50%;right:7%;top:30px;box-shadow:0 0 0 22px #22d3ee0d,0 0 0 48px #e879f90d}
+      .eyebrow{color:#67e8f9;letter-spacing:4px;font-size:11px;font-weight:800}.cover h1{font-size:clamp(34px,7vw,64px);line-height:1;margin:16px 0 12px;max-width:700px}.cover h1 em{font-style:normal;color:#e879f9}.cover p{color:#cbd5e1;max-width:540px}
+      .stats{display:flex;gap:12px;flex-wrap:wrap;margin-top:28px}.stat{background:#ffffff12;border:1px solid #ffffff24;border-radius:12px;padding:12px 18px;min-width:120px}.stat b{display:block;font-size:25px;color:#67e8f9}.stat small{color:#cbd5e1;letter-spacing:1px}
+      main{max-width:1100px;margin:0 auto;padding:26px 22px 60px}.intro{display:flex;justify-content:space-between;gap:16px;align-items:end;border-bottom:2px solid #dce3ef;padding-bottom:16px}.intro h2{margin:0;font-size:22px}.intro p{margin:5px 0 0;color:var(--muted)}
+      .index{display:flex;gap:7px;flex-wrap:wrap;padding:16px 0 24px}.index a{color:#0e7490;text-decoration:none;font-weight:800;border:1px solid #a5f3fc;background:#ecfeff;border-radius:7px;padding:5px 9px}
+      .letter-section,.new-section{margin:22px 0 30px;break-inside:auto}.letter-section h2,.new-section h2{display:flex;align-items:center;gap:10px;color:#25304a;font-size:17px;letter-spacing:1px;border-bottom:2px solid #dbe4f0;padding-bottom:9px}.letter-section h2 span{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:9px;background:linear-gradient(135deg,#22d3ee,#e879f9);color:#07111d;font-size:20px}
+      table{width:100%;border-collapse:collapse;background:#fff;border-radius:9px;overflow:hidden}thead{background:#11182b;color:#fff}th{text-align:left;font-size:10px;letter-spacing:1px;padding:10px 9px}td{padding:8px 9px;border-bottom:1px solid #e8edf4}tbody tr:nth-child(even){background:#f5f8fc}.code{font-weight:900;color:#087e9b;white-space:nowrap;font-size:14px;font-variant-numeric:tabular-nums}
+      .new-section{padding:16px;border:1px solid #c4b5fd;background:#faf8ff;border-radius:12px}.new-section h2{color:#6d28d9}.foot{margin-top:36px;padding-top:14px;border-top:1px solid #dbe4f0;color:#64748b;font-size:11px;text-align:center}
+      @media(max-width:600px){main{padding:18px 10px}.cover{min-height:280px;padding:30px 22px}.intro{display:block}td{padding:7px 5px;font-size:12px}th{padding:8px 5px;font-size:9px}.code{font-size:12px}}
+      @page{size:A4;margin:12mm}
+      @media print{body{background:#fff;font-size:10pt}.toolbar{display:none}.cover{min-height:245px;print-color-adjust:exact;-webkit-print-color-adjust:exact}.cover:after{print-color-adjust:exact;-webkit-print-color-adjust:exact}main{max-width:none;padding:18px 0}.index a{print-color-adjust:exact;-webkit-print-color-adjust:exact}.letter-section h2 span,thead,.cover,.stat{print-color-adjust:exact;-webkit-print-color-adjust:exact}.letter-section{break-inside:auto}tr{break-inside:avoid;page-break-inside:avoid}thead{display:table-header-group}.new-section{break-before:page;break-inside:avoid}.foot{margin-top:20px}}
+      </style></head><body><div class="toolbar"><strong>KARAOKÊ DAS CORES · CATÁLOGO DIGITAL</strong><button onclick="window.print()">SALVAR / IMPRIMIR PDF</button></div>
+      <header class="cover"><div class="eyebrow">GUIA OFICIAL DE MÚSICAS</div><h1>KARAOKÊ <em>DAS CORES</em></h1><p>Encontre sua música pelo código, título ou artista. Catálogo organizado para consulta digital e impressão.</p><div class="stats"><div class="stat"><b>${songs.length.toLocaleString('pt-BR')}</b><small>MÚSICAS</small></div><div class="stat"><b>${artists.size.toLocaleString('pt-BR')}</b><small>ARTISTAS</small></div><div class="stat"><b>${letters.length}</b><small>SEÇÕES</small></div></div></header>
+      <main><div class="intro"><div><h2>ÍNDICE MUSICAL</h2><p>Organizado alfabeticamente por artista · códigos em destaque</p></div><p>Atualizado em ${escaparHtmlCatalogoVsk(now)}</p></div><nav class="index">${toc}</nav>${recentBlock}${sections}<div class="foot">KARAOKÊ DAS CORES · Catálogo gerado automaticamente · ${songs.length} músicas cadastradas</div></main></body></html>`;
+    }
+
+    function salvarCatalogosPendentesVsk(exibir = false) {
+      if (!state.list.length) { if (exibir) alert('Nenhum vídeo local reconhecido.'); return false; }
+      gerarListaTXTAtualizada();
+      const files = {
+        'lista_atualizada.txt': state.generatedTxt,
+        'catalogo_atualizado.txt': state.generatedTxt,
+        'diagnostico_capas.txt': gerarDiagnosticoCapasVsk(),
+        'catalogo_pendente.json': JSON.stringify(criarCatalogoLocalVsk(), null, 2),
+        'cantores_pendente.json': JSON.stringify(criarCantoresLocalVsk(), null, 2),
+        'catalogo_profissional.html': gerarCatalogoProfissionalHtmlVsk(state.list)
+      };
+      try { localStorage.setItem('vsk_catalogo_pendente', files['catalogo_pendente.json']); } catch (_) {}
+      let ok = escreverRelatoriosVsk(state.list);
+      if (window.AndroidHost && typeof AndroidHost.saveText === 'function') {
+        for (const name of Object.keys(files)) {
+          try { if (name==='catalogo_pendente.json' && !ok && AndroidHost.saveReport) continue; if (!AndroidHost.saveText(name, files[name])) ok = false; }
+          catch (_) { ok = false; }
+        }
+        if (exibir) alert(ok ? 'Listas e catálogo profissional exportados na pasta selecionada. Abra catalogo_profissional.html no navegador e escolha SALVAR / IMPRIMIR PDF.' :
+          'Não foi possível gravar todos os arquivos. Selecione uma pasta de mídia com permissão de escrita.');
+      } else if (exibir) {
+        for (const name of Object.keys(files)) {
+          const a = document.createElement('a');
+          a.href = URL.createObjectURL(new Blob([files[name]], {type: name.endsWith('.json') ? 'application/json' : 'text/plain'}));
+          a.download = name; document.body.appendChild(a); a.click(); a.remove();
+          setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+        }
+      }
+      return ok;
+    }
+    // Apenas nomes relativos são publicados, nunca URI, vídeo ou conteúdo de pastas.
+    function caminhoPublicoVsk(f) {
+      const parts = String(f && (f.webkitRelativePath || f.path || f.name) || '').replace(/\\/g,'/').split('/').filter(Boolean);
+      if (parts.length > 1) parts.shift();
+      return parts.join('/');
+    }
+    function registroLegadoVsk(code, name) {
+      const r = VSK_REMOTE.byCode.get(code);
+      if (!r || !r.legacy) return null;
+      const base = String(r.filePath).split('/').pop();
+      const canon = n => String(n).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase().replace(/\s+/g,' ').trim();
+      return canon(base) === canon(name) || chaveArquivoMigradoVsk(base) === chaveArquivoMigradoVsk(name) || /^\d{1,4}\.mp4$/i.test(name) ? r : null;
+    }
+    let vskPublishing = false, vskPublishSignature = '', vskRescanRequested = false;
+    function statusOnlineVsk(txt) {
+      const el = document.getElementById('vsk-sync-status');
+      if (el) el.textContent = txt;
+    }
+    function configurarOnlineVsk() {
+      if (window.AndroidHost && AndroidHost.configureGitHub) AndroidHost.configureGitHub();
+      else alert('Configure a publicação automática no aplicativo Android.');
+    }
+    // Fusão aditiva: nunca apaga faixas ausentes neste dispositivo, nem troca códigos em silêncio.
+    function mesclarCatalogosVsk(atual, local) {
+      if (!validarMusicasVsk(atual) || !validarMusicasVsk(local)) throw new Error('Catálogo inválido');
+      const songs = atual.songs.map(x=>({...x}));
+      const byCode = new Map(songs.map(x=>[normalizarCodigoVsk(x.code),x]));
+      const byPath = new Map(songs.map(x=>[chaveCaminhoVsk(x.filePath),x]));
+      let mudou = false;
+      for (const item of local.songs) {
+        const code = normalizarCodigoVsk(item.code), path = chaveCaminhoVsk(item.filePath);
+        const existing = byCode.get(code), pathOwner = byPath.get(path);
+        if (pathOwner && normalizarCodigoVsk(pathOwner.code) !== code) throw new Error('Conflito de caminho');
+        if (existing) {
+          const oldPath = chaveCaminhoVsk(existing.filePath);
+          if (oldPath !== path && !existing.legacy) throw new Error('Conflito de código');
+          if (oldPath !== path && existing.legacy) {
+            const oldFile = oldPath.split('/').pop(), newFile = path.split('/').pop();
+            if (oldFile !== newFile && chaveArquivoMigradoVsk(oldFile) !== chaveArquivoMigradoVsk(newFile) && !new RegExp('^0*'+Number(code)+'\\.MP4$').test(newFile)) throw new Error('Conflito de código legado');
+          }
+          if (existing.legacy) {
+            byPath.delete(oldPath);
+            Object.assign(existing,{filePath:item.filePath}); delete existing.legacy;
+            if (!chaveCantorConhecidoVsk(existing.artist) && chaveCantorConhecidoVsk(item.artist)) existing.artist = item.artist;
+            byPath.set(path,existing); mudou = true;
+          }
+        } else {
+          const novo = {...item,code}; songs.push(novo); byCode.set(code,novo); byPath.set(path,novo); mudou = true;
+        }
+      }
+      if (!mudou) return {doc:atual,mudou:false};
+      songs.sort((a,b)=>Number(a.code)-Number(b.code));
+      const artists = new Map();
+      for (const x of songs) {
+        const k = chaveCantorConhecidoVsk(x.artist); if (!k) continue;
+        if (!artists.has(k)) artists.set(k,{name:x.artist,codes:[]});
+        artists.get(k).codes.push(normalizarCodigoVsk(x.code));
+      }
+      const doc = {...atual,updatedAt:new Date().toISOString(),songs,artists:[...artists.values()].sort((a,b)=>a.name.localeCompare(b.name,'pt-BR'))};
+      if (!validarMusicasVsk(doc)) throw new Error('Fusão inválida');
+      return {doc,mudou:true};
+    }
+    async function publicarCatalogoVsk(force=false) {
+      if (!window.AndroidHost || !AndroidHost.hasGitHubToken || !AndroidHost.hasGitHubToken()) {
+        statusOnlineVsk('ONLINE: configure o GitHub (lista local disponível)'); return;
+      }
+      if (!state.list.length || vskPublishing) return;
+      const local = criarCatalogoLocalVsk();
+      const sig = JSON.stringify(local.songs);
+      if (!force && sig === vskPublishSignature) return;
+      vskPublishing = true;
+      statusOnlineVsk('ONLINE: sincronizando...');
+      try {
+        const snap = JSON.parse(await pedirNativoVsk('snapshot','musicas.json') || 'null');
+        if (!snap || !snap.sha || !validarMusicasVsk(snap.doc)) throw new Error('Conexão ou autorização indisponível');
+        let merged;
+        try { merged = mesclarCatalogosVsk(snap.doc,local); }
+        catch(e) {
+          guardarCacheVsk('musicas.json',snap.doc);
+          // Próxima leitura autenticada usa o catálogo mais recente antes de atribuir códigos.
+          vskRescanRequested = true; throw e;
+        }
+        if (merged.mudou) {
+          const result = await new Promise(resolve=>{
+            const id=String(++vskRequestId), timer=setTimeout(()=>{vskRequests.delete(id);resolve(null);},30000);
+            vskRequests.set(id,v=>{clearTimeout(timer);resolve(v);});
+            try { AndroidHost.commitCatalog(JSON.stringify(merged.doc),snap.sha,id); }
+            catch(_) {clearTimeout(timer);vskRequests.delete(id);resolve(null);}
+          });
+          if (result !== 'OK') throw new Error('Envio não confirmado; será tentado novamente');
+          guardarCacheVsk('musicas.json',merged.doc);
+        }
+        vskPublishSignature = sig;
+        statusOnlineVsk('ONLINE: catálogo confirmado no GitHub');
+      } catch(e) {
+        statusOnlineVsk('ONLINE: pendente — '+e.message);
+      } finally { vskPublishing = false; }
+    }
+    window.onGitHubConfiguredVsk = () => {vskPublishSignature=''; publicarCatalogoVsk(true);};
+    let vskLastFiles = null, vskLastFileSignature = '', vskTicks = 0;
+    const vskCanRefresh = () => !state.songActive && !state.queue.length && !state.loadingSongs &&
+      !state.rockdoidoActive && !state.folderPicking && !state.introRunning &&
+      !document.getElementById('modal-numpad').classList.contains('active');
+    // O Android lista as pastas novamente mesmo quando o aplicativo permanece aberto.
+    setInterval(() => {
+      if (!vskCanRefresh()) return;
+      if (window.AndroidHost && AndroidHost.refreshFolderSilent) AndroidHost.refreshFolderSilent();
+      else if (vskLastFiles && vskRescanRequested) carregarArquivosVsk(vskLastFiles,true);
+    },60000);
+
+    window.exportarCatalogoPendenteVsk = function() { return salvarCatalogosPendentesVsk(true); };
+    function escolherPastaVsk() {
+      if (state.songActive || state.queue.length || state.loadingSongs || state.rockdoidoActive) {
+        alert('Pare a reprodução e esvazie a fila antes de trocar a pasta.');
+        return;
+      }
+      fecharCatalogoVsk();
+      document.getElementById('vsk-dots-menu').classList.remove('open');
+      abrirPastaVsk();
+    }
+    async function atualizarTudoVsk() {
+      if (state.songActive || state.queue.length || state.loadingSongs || state.rockdoidoActive) {
+        alert('Aguarde o fim da reprodução e esvazie a fila antes de atualizar.');
+        return;
+      }
+      document.getElementById('vsk-dots-menu').classList.remove('open');
+      fecharCatalogoVsk();
+      await sincronizarCatalogoOnlineVsk(true);
+      vskPublishSignature = "";
+      if (state.songActive || state.queue.length || state.loadingSongs || state.rockdoidoActive) {
+        alert('A atualização foi baixada. Esvazie a fila e toque em ATUALIZAR novamente.');
+        return;
+      }
+      if (window.AndroidHost && typeof AndroidHost.refreshFolder === 'function') AndroidHost.refreshFolder();
+      else abrirPastaVsk();
+    }
+
+    function abrirPastaVsk() {
+      if (state.folderPicking) return;
+      state.folderPicking = true;
+      if (window.AndroidHost && AndroidHost.chooseFolder) {
+        AndroidHost.chooseFolder();
+      } else {
+        document.getElementById('vsk-folder-input').click();
+      }
+      setTimeout(() => { state.folderPicking = false; }, 1500);
+    }
+
+    document.getElementById('vsk-folder-input').addEventListener('change', async (e) => {
+      state.folderPicking = false;
+      state.loadingSongs = true;
+      iniciarLoopIntroCarregamento();
+      const files = Array.from(e.target.files || []);
+      await carregarArquivosVsk(files);
+    });
+
+    window.onFolderScanStarted = function() {
+      state.loadingSongs = true;
+      iniciarLoopIntroCarregamento();
+    };
+
+    window.onNativeFolderLoadFailed = function() {
+      state.folderPicking = false;
+      state.loadingSongs = false;
+      atualizarIndicadorLoad(null);
+      if (state.introRunning && !state.songActive) finalizarIntroQuandoPronto();
+    };
+    window.onIntroFoundDuringScan = function(introUri) {
+      // Intros da pasta selecionada não substituem a intro fixa usada como tela de espera.
+      // Mantém o callback para compatibilidade com a ponte Android.
+      if (!introUri) return;
+    };
+
+    window.onNativeFolderLoaded = async function(entries, silent = false) {
+      const files = (entries || []).map(it => ({name:it.name,webkitRelativePath:it.path || it.name,contentUri:it.uri}));
+      if (silent && !vskCanRefresh()) return;
+      const sig = JSON.stringify(files.map(f=>f.webkitRelativePath).filter(n=>!/(lista_atualizada\.txt|catalogo_atualizado\.txt|diagnostico_capas\.txt|catalogo_pendente\.json|cantores_pendente\.json|capas_faltando\.txt|musicas_novas\.txt|historico_atualizacoes\.txt|estado_relatorios\.json)$/i.test(n)).sort());
+      if (silent && sig === vskLastFileSignature && !vskRescanRequested && ++vskTicks % 5 !== 0) { publicarCatalogoVsk(); return; }
+      vskLastFileSignature = sig;
+      vskLastFiles = files;
+      vskRescanRequested = false;
+      state.folderPicking = false;
+      await carregarArquivosVsk(files,silent);
+    };
+
+    function normalizarChave(str) {
+      return (str || '')
+        .replace(/\.[^.]+$/, '')
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .replace(/[^A-Za-z0-9 ]/g, ' ')
+        .replace(/\s+/g, ' ')
+        .toUpperCase()
+        .trim();
+    }
+
+    function contarMusicasArtista(artist) {
+      const chave = normalizarChave(artist);
+      if (!chave) return 0;
+      let total = 0;
+      for (const s of state.list) {
+        if (normalizarChave(s.artist) === chave) total++;
+      }
+      for (const q of state.queue) {
+        if (normalizarChave(q.artist) === chave) total++;
+      }
+      return Math.max(total, 1);
+    }
+
+    // Uma capa por cantor. Códigos são lidos como tokens inteiros, nunca concatenados.
+    function interpretarNomeCapaVsk(name) {
+      const stem = String(name || '').replace(/\.(?:jpe?g|png|webp|gif)$/i, '').trim();
+      let artist = stem, codes = [];
+      const prefix = stem.match(/^(\d{1,6}(?:\s*[,;+_]\s*\d{1,6})*)\s*[-–—]\s*(.+)$/);
+      const suffix = stem.match(/^(.+?)\s*[-–—]\s*(\d{1,6}(?:\s*[,;+_]\s*\d{1,6})*)$/);
+      const only = stem.match(/^(\d{1,6}(?:\s*[,;+_]\s*\d{1,6})*)$/);
+      if (prefix) { codes = prefix[1].match(/\d+/g); artist = prefix[2]; }
+      else if (only) { codes = only[1].match(/\d+/g); artist = ''; }
+      else if (suffix) { codes = suffix[2].match(/\d+/g); artist = suffix[1]; }
+      return {name:chaveArtistaVsk(artist), codes:[...new Set(codes.map(codigoMigradoVsk).filter(Boolean))]};
+    }
+    function chaveCantorConhecidoVsk(artist) {
+      const k = chaveArtistaVsk(artist);
+      return /^(ARTISTA DESCONHECIDO|DESCONHECIDO|UNKNOWN|SEM ARTISTA|VIDEOS?|KARAOKE|MUSICAS?)$/.test(k) ? '' : k;
+    }
+    function selecionarCapaPorCodigoVsk(mapa, artist, code) {
+      const a = mapa instanceof Map ? mapa.get(normalizarCodigoVsk(code)) : mapa[normalizarCodigoVsk(code)];
+      const k = chaveCantorConhecidoVsk(artist);
+      // Código com artista diferente não substitui a capa de alguém conhecido.
+      return a && (!a.name || !k || a.name === k) ? a : null;
+    }
+    function buscarCapaArtista(artist, code) {
+      const k = chaveCantorConhecidoVsk(artist);
+      const a = selecionarCapaPorCodigoVsk(state.coversByCode, artist, code);
+      return (k && state.covers[k]) || (a && a.url) || null;
+    }
+    function arquivoCapaOnlineVsk(artist, code) {
+      const a = selecionarCapaPorCodigoVsk(VSK_REMOTE.coversByCode, artist, code);
+      return VSK_REMOTE.covers.get(chaveCantorConhecidoVsk(artist)) || (a && a.file) || null;
+    }
+    function imagemAbreVsk(candidate) {
+      if (!candidate) return Promise.resolve(null);
+      return new Promise(resolve => {
+        const img = new Image();
+        let done = false;
+        const finish = v => { if (done) return; done=true; clearTimeout(timer); resolve(v); };
+        const timer = setTimeout(() => finish(null), 4000);
+        img.onload = () => finish(candidate);
+        img.onerror = () => finish(null);
+        img.src = candidate;
+      });
+    }
+    async function obterCapaLocalVsk(artist, code) {
+      const url = buscarCapaArtista(artist, code);
+      if (!url) return null;
+      if (/^content:\/\//i.test(url) && window.AndroidHost && typeof AndroidHost.readLocalCover === 'function') {
+        try {
+          const data = AndroidHost.readLocalCover(url);
+          if (data) return await imagemAbreVsk(data);
+        } catch (_) {}
+      }
+      return imagemAbreVsk(url);
+    }
+    async function obterCapaOnlineVsk(artist, code) {
+      const file = arquivoCapaOnlineVsk(artist, code);
+      if (!arquivoCapaValidoVsk(file)) return null;
+      if (vskCoverReady.has(file)) return vskCoverReady.get(file);
+      if (vskCoverPromises.has(file)) return vskCoverPromises.get(file);
+      // A ponte Android pode existir e ainda assim não encontrar a imagem.
+      // Nesse caso, tenta obrigatoriamente o arquivo público no GitHub.
+      const publicUrl = VSK_CATALOG_BASE + 'capas/' + encodeURIComponent(file);
+      const p = (async () => {
+        let url = await pedirNativoVsk('cover', file);
+        if (!url) url = publicUrl;
+
+        // Confirma que a imagem realmente abre antes de guardar no cache.
+        let validUrl = await imagemAbreVsk(url);
+        if (!validUrl && url !== publicUrl) validUrl = await imagemAbreVsk(publicUrl);
+        if (!validUrl) {
+          console.warn('[VIDEOKE] Capa não encontrada no Android nem no GitHub:', file);
+          return null;
+        }
+        if (vskCoverReady.size >= 12) vskCoverReady.delete(vskCoverReady.keys().next().value);
+        vskCoverReady.set(file, validUrl);
+        return validUrl;
+      })().finally(() => vskCoverPromises.delete(file));
+      vskCoverPromises.set(file, p);
+      return p;
+    }
+    function limparTextoExibicao(str) {
+      return (str || '')
+        .replace(/_/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim()
+        .toUpperCase();
+    }
+
+    function parseLinhaCatalogo(rawName) {
+      const semExt = (rawName || '').replace(/\.mp4$/i, '').trim();
+      const m = semExt.match(/^(\d{1,4})(?:\s*[-–—]\s*|\s+)(.+)$/);
+      if (!m) return null;
+
+      const code = normalizarCodigoVsk(m[1]);
+      if (!code) return null;
+      const resto = m[2].trim();
+      const partes = resto.split(/\s*[-–—]\s*/).map(p => p.trim()).filter(Boolean);
+
+      let artist = '';
+      let title = '';
+
+      if (partes.length >= 2) {
+        if (/^karaok[eê]$/i.test(partes[1]) && partes.length >= 3) {
+          artist = partes[0];
+          title = partes.slice(2).join(' - ');
+        } else {
+          artist = partes[0];
+          title = partes.slice(1).join(' - ');
+        }
+      } else {
+        title = partes[0] || resto;
+      }
+
+      const resolvido = recuperarArtistaDoTituloVsk(title || resto, artist);
+      title = resolvido.title;
+      artist = resolvido.artist;
+
+      return { code, title: title || code, artist };
+    }
+
+    /* Formato "Cantor - 0094, 0095": aceita também artistas com apenas um código.
+       Códigos repetidos para artistas diferentes são ignorados para evitar capa errada.
+       Quando o catálogo informa o artista da faixa, ele tem prioridade. */
+    function processarTextoCantores(texto) {
+      const linhas = (texto || '').split(/\r?\n/);
+      const mapa = new Map();
+      const conflitos = new Set();
+
+      for (const l of linhas) {
+        const clean = l.replace(/[\u200B-\u200D\uFEFF]/g, '').trim();
+        if (!clean) continue;
+        const mCantor = clean.match(/^(.+?)\s*[-–—]\s*(\d{1,6}(?:\s*,\s*\d{1,6})*)\s*$/);
+        if (!mCantor) continue;
+        const artist = limparTextoExibicao(mCantor[1]);
+        if (!artist) continue;
+        const codes = mCantor[2].split(',').map(normalizarCodigoVsk).filter(Boolean);
+        for (const code of codes) {
+          if (mapa.has(code) && mapa.get(code) !== artist) conflitos.add(code);
+          else mapa.set(code, artist);
+        }
+      }
+
+      for (const [code, artist] of mapa) {
+        if (conflitos.has(code)) continue;
+        state.txtArtistas[code] = artist;
+        if (!state.txtMeta[code]) state.txtMeta[code] = { code, title: '', artist };
+      }
+    }
+
+    function processarTextoLista(texto) {
+      const linhas = (texto || '').split(/\r?\n/);
+      for (const l of linhas) {
+        const clean = l.replace(/[\u200B-\u200D\uFEFF]/g, '').trim();
+        if (!clean || clean.startsWith('===') || /^LISTA DE M/i.test(clean)) continue;
+        const parsed = parseLinhaCatalogo(clean);
+        if (parsed) {
+          state.txtMeta[parsed.code] = parsed;
+        }
+      }
+    }
+
+    async function carregarArquivosVsk(files, silent = false) {
+      files = [...(files || [])].filter(f=>!/(^|\/)(CAT[AÁ]LOGOS? ATUALIZADOS)(\/|$)/i.test(String(f.webkitRelativePath || f.path || '').replace(/\\/g,'/'))).sort((a,b) =>
+        String(a.webkitRelativePath || a.path || a.name || '')
+          .localeCompare(String(b.webkitRelativePath || b.path || b.name || ''), undefined,
+            {numeric:true, sensitivity:'base'}));
+      state.loadingSongs = true;
+      if (!silent) iniciarLoopIntroCarregamento();
+      if (!silent) atualizarIndicadorLoad('load');
+      // Aguarda a sincronização limitada por timeout antes de atribuir códigos.
+      try { await sincronizarCatalogoOnlineVsk(silent); } catch (_) {}
+
+      try {
+      const novosSongs = {};
+      const novaLista = [];
+      const novasCapas = {};
+      const novasIntros = [];
+      const novosRockSlides = [];
+      const bgOficiaisMap = {};
+      let bgFallbackUrl = '';
+      let novoRockAudioFile = null;
+      let novoRockAudioUrl = '';
+      let pastaLogoUrl = '';
+      state.qrUrl = 'qrlista.png';
+      state.txtMeta = {};
+      state.txtArtistas = {};
+      let proximoCodigo = 1;
+      const capasPorCodigo = {}, capasConflitantes = new Set(), coverEntries = [], zipEntries = [];
+      const usados = new Set();
+            let mapaCodigos = {};
+
+      for (const f of files) {
+        const name = f.name || '';
+        const low = name.toLowerCase();
+        if (low.endsWith('.txt') && !['lista_atualizada.txt','diagnostico_capas.txt','mapa_codigos_antigo_novo.txt','originais_nao_presentes_na_exportacao.txt',...VSK_REPORTS].includes(low)) {
+          try {
+            let txt = '';
+            if (f.contentUri && window.AndroidHost && AndroidHost.readText) {
+              txt = AndroidHost.readText(f.contentUri) || '';
+            } else if (f.text) {
+              txt = await f.text();
+            }
+            if (txt) {
+              processarTextoLista(txt);
+              processarTextoCantores(txt);
+            }
+          } catch (_) {}
+        }
+      }
+
+      // Reserva códigos remotos, TXT e nomes explícitos para impedir colisões.
+      try { mapaCodigos = JSON.parse(localStorage.getItem('vsk_codigos_auto') || '{}') || {}; } catch (_) { mapaCodigos = {}; }
+      try { if(window.AndroidHost && AndroidHost.readCodeMap) mapaCodigos={...mapaCodigos,...JSON.parse(AndroidHost.readCodeMap()||'{}')}; } catch(_) {}
+      // Uma exportação anterior da mesma pasta ajuda a recuperar códigos após reinstalação.
+      try { if(window.AndroidHost && AndroidHost.readReport) { const old=JSON.parse(AndroidHost.readReport('catalogo_pendente.json')||'null');
+        if(old && Array.isArray(old.songs)) for(const row of old.songs) { const p=chaveCaminhoVsk(row.filePath), c=codigoMigradoVsk(row.code); if(p && c && !mapaCodigos[p]) mapaCodigos[p]=c; }
+      } } catch(_) {}
+      VSK_RESERVADOS.forEach(c=>usados.add(c));
+      VSK_MIGRACAO.forEach(m=>usados.add(m.code));
+      usados.add('2612');
+      Object.keys(state.txtMeta).forEach(c => { const code = normalizarCodigoVsk(c); if (code) usados.add(code); });
+      Object.values(mapaCodigos).forEach(c => { const code = normalizarCodigoVsk(c); if (code) usados.add(code); });
+      VSK_REMOTE.codes.forEach((path, code) => usados.add(code));
+      const caminhosVistos = new Set();
+      const codigosExplicitos = new Map(), migracoesPorPath = new Map();
+      state.limitSkipped = [];
+      const contagemNomes = new Map();
+      files.forEach(f=>{if (/\.mp4$/i.test(f.name||'')) { const k=chaveArquivoMigradoVsk(f.name); contagemNomes.set(k,(contagemNomes.get(k)||0)+1); }});
+      files.forEach(f => {
+        const n = f.name || '';
+        if (!/\.mp4$/i.test(n) || /^(?:intro[1-5]?|intr2)\.mp4$/i.test(n)) return;
+        const path = chaveCaminhoVsk(caminhoPublicoVsk(f));
+        const rel = String(f.webkitRelativePath || f.path || n).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase().replace(/\\/g,'/');
+        const migration = migracaoArquivoVsk(f,mapaCodigos[rel] || mapaCodigos[path],contagemNomes.get(chaveArquivoMigradoVsk(n))===1);
+        if (migration && !codigosExplicitos.has(migration.code)) {
+          migracoesPorPath.set(path,migration); codigosExplicitos.set(migration.code,path); return;
+        }
+        const p = parseLinhaCatalogo(n), m = n.match(/^(\d{1,4})\.mp4$/i);
+        const c = normalizarCodigoVsk(p ? p.code : (m ? m[1] : ''));
+        if (c) {
+          usados.add(c);
+          if (!codigosExplicitos.has(c)) codigosExplicitos.set(c, path);
+        }
+      });
+      // Preserva códigos altos existentes sem deixar um código isolado de seis dígitos
+      // puxar todos os próximos códigos para a mesma faixa.
+      for (const c of usados) if (Number(c) <= 9999) proximoCodigo = Math.max(proximoCodigo, Number(c) + 1);
+      if (proximoCodigo > 9999) proximoCodigo = 1;
+      function novoCodigoVsk() {
+        for (let i = 0; i < 9999; i++) {
+          const c = String(proximoCodigo).padStart(4, '0');
+          proximoCodigo = proximoCodigo === 9999 ? 1 : proximoCodigo + 1;
+          if (!usados.has(c) && !novosSongs[c]) { usados.add(c); return c; }
+        }
+        return '';
+      }
+
+      for (const f of files) {
+        const name = f.name || '';
+        const low = name.toLowerCase();
+        const relPathUpper = (f.webkitRelativePath || f.path || name)
+          .normalize('NFD')
+          .replace(/[\u0300-\u036f]/g, '')
+          .toUpperCase()
+          .replace(/\\/g, '/');
+        const srcUrl = f.contentUri || (f instanceof File ? URL.createObjectURL(f) : '');
+
+        if (low === 'logo.png' || low === 'logo.jpg') {
+          pastaLogoUrl = srcUrl;
+        }
+
+        if (low === 'catalogo de musicas.png' || low === 'qrlista.png') {
+          state.qrUrl = srcUrl;
+        }
+
+        const bgMatch = low.match(/^bg(?:oficial|principal)(\d*)\.(png|jpe?g)$/i);
+        if (bgMatch) {
+          const numero = Number(bgMatch[1] || 1);
+          if (numero >= 1 && numero <= 10) bgOficiaisMap[numero] = srcUrl;
+        } else if (!bgFallbackUrl && (low === 'bgpadrao.jpg' || low === 'bgpadrao.png')) {
+          bgFallbackUrl = srcUrl;
+        }
+
+        const ehCapa = /(^|\/)(CAPAS?|COVERS?)(\/|$)/i.test(relPathUpper) && /\.(jpe?g|png|webp|gif)$/i.test(low);
+        if (/\.zip$/i.test(name)) zipEntries.push(f.webkitRelativePath || name);
+        if (ehCapa && srcUrl && !/^(?:vsk-[a-f0-9]{64}|logo|qrlista|capaoficial|bgpadrao)\./i.test(name)) {
+          const info = interpretarNomeCapaVsk(name);
+          coverEntries.push({path:f.webkitRelativePath || name, name:info.name, codes:info.codes, url:srcUrl});
+          if (info.name && !novasCapas[info.name]) novasCapas[info.name] = srcUrl;
+          for (const c of info.codes) {
+            const anterior = capasPorCodigo[c];
+            if (anterior && anterior.name && info.name && anterior.name !== info.name) capasConflitantes.add(c);
+            else if (!anterior || (!anterior.name && info.name)) capasPorCodigo[c] = {name:info.name,url:srcUrl};
+          }
+        } else if (/^capaoficial\.(jpe?g|png)$/i.test(name)) {
+          novasCapas.__CAPAOFICIAL__ = srcUrl;
+        }
+
+        const ehPastaRock = /(^|\/)(MODO\s*ROCKDOIDO|ROCKDOIDO|ROCK\s*DOIDO|SLIDES)(\/|$)/i.test(relPathUpper);
+        if (ehPastaRock && /\.(jpe?g|png|webp|gif|bmp)$/i.test(low)) {
+          novosRockSlides.push({
+            name,
+            url: srcUrl,
+            contentUri: f.contentUri || null
+          });
+        }
+
+        if (ehPastaRock && low.endsWith('.mp3') && !novoRockAudioFile) {
+          novoRockAudioFile = f;
+          novoRockAudioUrl = srcUrl;
+        }
+
+        if (/^(?:intro[1-5]?|intr2)\.mp4$/i.test(low)) {
+          novasIntros.push({ name: low, url: srcUrl });
+          continue;
+        }
+
+        if (low.endsWith('.mp4') && srcUrl) {
+          const parsedFile = parseLinhaCatalogo(name);
+          const mOnlyCode = name.match(/^(\d{1,6})\.mp4$/i);
+          const explicit = normalizarCodigoVsk(parsedFile ? parsedFile.code : (mOnlyCode ? mOnlyCode[1] : ''));
+          const caminhoRelativo = f.webkitRelativePath || f.path || name;
+          const path = chaveCaminhoVsk(caminhoPublicoVsk(f));
+          if (!path || caminhosVistos.has(path)) continue;
+          caminhosVistos.add(path);
+          const mig = migracoesPorPath.get(path);
+          const saved = normalizarCodigoVsk(mapaCodigos[relPathUpper] || mapaCodigos[path]);
+          const leg = VSK_REMOTE.byCode.get(explicit || saved);
+          let remote = VSK_REMOTE.songs.get(path) || registroLegadoVsk(explicit,name);
+          if (!remote && leg && leg.legacy && !vskMigNew.has(leg.code) && (explicit === leg.code || saved === leg.code)) remote = leg;
+          const own = code => !!code && !novosSongs[code] &&
+            (!vskMigNew.has(code) || !!(mig && mig.code===code) || (remote && remote.code===code)) &&
+            (!VSK_REMOTE.codes.has(code) || VSK_REMOTE.codes.get(code) === path || (remote && remote.code===code)) &&
+            (!codigosExplicitos.has(code) || codigosExplicitos.get(code) === path);
+          let code = mig && !novosSongs[mig.code] ? mig.code :
+            (remote && own(remote.code) ? remote.code : (own(explicit) ? explicit : (own(saved) ? saved : novoCodigoVsk())));
+          if (!code) { state.limitSkipped.push(caminhoPublicoVsk(f)); continue; }
+          if (novosSongs[code]) code = novoCodigoVsk();
+          if (!code) { state.limitSkipped.push(caminhoPublicoVsk(f)); continue; }
+          usados.add(code);
+          mapaCodigos[relPathUpper] = code;
+          mapaCodigos[path] = code;
+          const fromTxt = (code === explicit || (!explicit && code === saved)) ? state.txtMeta[code] : null;
+          const infoNome = interpretarNomeVideo(name);
+          const artistaPasta = artistaPeloCaminhoVsk(caminhoRelativo);
+          // Só use metadados remotos quando pertencem ao código escolhido.
+          if (remote && remote.code !== code) remote=null;
+          const title = (mig && mig.title) || (remote && limparTextoExibicao(remote.title)) || (fromTxt && fromTxt.title) ||
+            (parsedFile && parsedFile.title) || (!explicit && artistaPasta ? limparTextoExibicao(name.replace(/\.mp4$/i,'')) : (infoNome && infoNome.title)) || code;
+          let artist = (mig && mig.artist) || (remote && limparTextoExibicao(remote.artist)) || (remote && VSK_REMOTE.singers.get(code)) ||
+            (fromTxt && fromTxt.artist) || (parsedFile && parsedFile.artist) ||
+            (code === explicit && !VSK_REMOTE.codes.has(code) && VSK_REMOTE.singers.get(code)) ||
+            (code === explicit && state.txtArtistas[code]) || artistaPasta || (infoNome && infoNome.artist) || '';
+          if (/^(VIDEOS?|KARAOKE|MUSICAS?)$/.test(chaveArtistaVsk(artist))) artist = '';
+          const item = { code, title, artist, file: f, url: srcUrl };
+          novosSongs[code] = item;
+          novaLista.push(item);
+        }
+      }
+
+
+      const listaBgOficiais = Array.from({length:10}, (_,i) => bgOficiaisMap[i+1]).filter(Boolean);
+      if (listaBgOficiais.length > 0) {
+        state.bgSlides = listaBgOficiais;
+      } else if (bgFallbackUrl) {
+        state.bgSlides = [bgFallbackUrl];
+      }
+      iniciarRotacaoFundo();
+
+      novasIntros.sort((a, b) => a.name.localeCompare(b.name));
+      novaLista.sort((a, b) => a.title.localeCompare(b.title));
+      novosRockSlides.sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true, sensitivity: 'base' }));
+
+      state.songs = novosSongs;
+      state.list = novaLista;
+      for (const c of capasConflitantes) delete capasPorCodigo[c];
+      // Uma capa exclusivamente numérica pode ser compartilhada pelas outras músicas
+      // do mesmo cantor, desde que exista uma faixa local com esse código.
+      for (const song of novaLista) {
+        const k = chaveCantorConhecidoVsk(song.artist), a = capasPorCodigo[song.code];
+        if (k && !novasCapas[k] && a && !a.name) novasCapas[k] = a.url;
+      }
+      state.covers = novasCapas;
+      state.coversByCode = capasPorCodigo;
+      state.coverEntries = coverEntries;
+      state.zipEntries = zipEntries;
+      try { localStorage.setItem('vsk_codigos_auto', JSON.stringify(mapaCodigos)); } catch (_) {}
+      try { if(window.AndroidHost && AndroidHost.saveCodeMap) AndroidHost.saveCodeMap(JSON.stringify(mapaCodigos)); } catch(_) {}
+      salvarCatalogosPendentesVsk(false);
+      publicarCatalogoVsk();
+      if (novasCapas.__CAPAOFICIAL__) state.covers.__CAPAOFICIAL__ = novasCapas.__CAPAOFICIAL__;
+      state.rockSlides = novosRockSlides;
+      state.rockAudioFile = novoRockAudioFile;
+      state.rockAudioUrl = novoRockAudioUrl;
+      if (novasIntros.length) state.intros = novasIntros;
+
+      // O áudio Rockdoido é criado apenas ao entrar no modo.
+
+      state.logoUrl = pastaLogoUrl || resolverLogoPadrao();
+      const splashImg = document.getElementById('vsk-splash-logo');
+      if (splashImg && state.logoUrl) {
+        splashImg.src = state.logoUrl;
+      }
+
+      } catch (erroCarregamento) {
+        console.error('[VIDEOKE SHOW] Falha ao carregar a pasta:', erroCarregamento);
+      } finally {
+        // Nunca deixa o indicador preso em CARREGANDO por causa de uma exceção.
+        state.loadingSongs = false;
+        atualizarFilaVsk();
+        if (document.getElementById('modal-cat').classList.contains('active')) filtrarCatalogoVsk(document.getElementById('cat-search').value || '');
+
+        if (state.introRunning && !state.songActive && state.queue.length === 0) {
+          atualizarIndicadorLoad('ok');
+          // Se a intro já terminou ou não conseguiu iniciar, libera o palco agora.
+          if (video.ended || video.paused || video.readyState === 0) {
+            finalizarIntroQuandoPronto();
+          }
+        } else {
+          atualizarIndicadorLoad(null);
+        }
+      }
+    }
+
+    function rodarZoomLogo(splashEl, wrapEl, imgEl) {
+      return new Promise((resolve) => {
+        const zoomMs = 1050;
+        let done = false;
+
+        const finish = () => {
+          if (done) return;
+          done = true;
+          wrapEl.classList.remove('animating', 'dissolving');
+          splashEl.classList.remove('active');
+          resolve();
+        };
+
+        splashEl.classList.add('active');
+        wrapEl.classList.remove('animating', 'dissolving');
+        void wrapEl.offsetWidth;
+        wrapEl.classList.add('animating');
+
+        setTimeout(() => {
+          wrapEl.classList.add('dissolving');
+          setTimeout(finish, 200);
+        }, zoomMs);
+      });
+    }
+
+    function alternarFilaDropdown() {
+      document.getElementById('vsk-queue-dropdown').classList.toggle('open');
+    }
+
+    function abrirTecladoCodigo() {
+      state.numpadBuffer = '';
+      atualizarNumpadDisplay();
+      document.getElementById('modal-numpad').classList.add('active');
+    }
+
+    function fecharTecladoCodigo() {
+      document.getElementById('modal-numpad').classList.remove('active');
+    }
+
+    function limparNumpad() {
+      state.numpadBuffer = '';
+      atualizarNumpadDisplay();
+    }
+
+    function teclaNumpad(digito) {
+      if (state.numpadBuffer.length >= 12) return;
+      state.numpadBuffer += digito;
+      atualizarNumpadDisplay();
+    }
+
+    function buscarMusicaPorCodigo(rawDigits) {
+      const code = codigoMigradoVsk(rawDigits);
+      // Catálogo de reprodução contém apenas vídeos existentes nesta unidade.
+      return code && state.songs[code] ? { ...state.songs[code] } : null;
+    }
+
+    function adicionarMusicaNaFila(song) {
+      if (!song || state.loadingSongs) return;
+      state.queue.push({ ...song });
+      if (!buscarCapaArtista(song.artist, song.code)) obterCapaOnlineVsk(song.artist, song.code).catch(() => {});
+      atualizarFilaVsk();
+    }
+
+    function atualizarNumpadDisplay() {
+      const digits = state.numpadBuffer;
+      const displayCode = document.getElementById('numpad-code');
+      const previewEl = document.getElementById('numpad-preview');
+
+      displayCode.textContent = digits ? (digits.length <= 4 ? digits.padEnd(4, '-') : digits) : '----';
+      const s = buscarMusicaPorCodigo(digits);
+      previewEl.textContent = s
+        ? formatarLinhaFila(s)
+        : (digits ? `Código ${digits.padStart(4, '0')}` : 'Digite os números do código');
+    }
+
+    function confirmarNumpad() {
+      const val = state.numpadBuffer.trim();
+      if (!val) return;
+      if (processarCodigoEspecial(val)) {
+        fecharTecladoCodigo();
+        return;
+      }
+      const s = buscarMusicaPorCodigo(val);
+      if (s) {
+        fecharTecladoCodigo();
+        adicionarMusicaNaFila(s);
+      } else {
+        document.getElementById('numpad-preview').textContent = `Código ${val.padStart(4, '0')} não encontrado`;
+      }
+    }
+
+    function atualizarOsd(digits) {
+      const s = buscarMusicaPorCodigo(digits);
+      document.getElementById('vsk-marquee').textContent = s
+        ? `CÓDIGO: ${formatarLinhaFila(s)}`
+        : `DIGITANDO CÓDIGO: ${digits}`;
+    }
+
+    function moverSelecaoCatalogo(delta) {
+      const modal = document.getElementById('modal-cat');
+      if (!modal || !modal.classList.contains('active')) return false;
+      const rows = Array.from(document.querySelectorAll('#cat-results .cat-row'));
+      if (!rows.length) return false;
+      let idx = rows.findIndex(el => el.classList.contains('selected') || el === document.activeElement);
+      if (idx === -1) idx = 0;
+      else idx = (idx + delta + rows.length) % rows.length;
+      rows.forEach(r => r.classList.remove('selected'));
+      rows[idx].classList.add('selected');
+      rows[idx].focus();
+      rows[idx].scrollIntoView({ block: 'nearest' });
+      return true;
+    }
+
+    document.addEventListener('keydown', (e) => {
+      const key = e.key;
+      const codeKey = e.code;
+      const numpadOpen = document.getElementById('modal-numpad').classList.contains('active');
+      const catOpen = document.getElementById('modal-cat').classList.contains('active');
+
+      if (numpadOpen) {
+        if (key >= '0' && key <= '9') { e.preventDefault(); teclaNumpad(key); return; }
+        if (key === 'Backspace') { e.preventDefault(); state.numpadBuffer = state.numpadBuffer.slice(0, -1); atualizarNumpadDisplay(); return; }
+        if (key === 'Enter' || codeKey === 'NumpadEnter') { e.preventDefault(); confirmarNumpad(); return; }
+        if (key === 'Escape') { e.preventDefault(); fecharTecladoCodigo(); return; }
+      }
+
+      // Modo Rockdoido: OK do controle (DPAD center) ou Enter do teclado USB/Bluetooth abre o teclado numérico.
+      if (state.rockdoidoActive && !numpadOpen &&
+          (key === 'Enter' || codeKey === 'NumpadEnter' || key === 'Select' || key === 'OK' || e.keyCode === 23)) {
+        e.preventDefault();
+        if (!e.repeat && Date.now() - (state.rockEnteredAt || 0) > 700) abrirTecladoCodigo();
+        return;
+      }
+
+      if (document.activeElement && document.activeElement.tagName === 'INPUT') {
+        if (key === 'ArrowDown' && catOpen) {
+          e.preventDefault();
+          moverSelecaoCatalogo(1);
+        } else if (key === 'ArrowUp' && catOpen) {
+          e.preventDefault();
+          document.querySelector('.vsk-catalog-action').focus();
+        } else if (key === 'Escape') {
+          e.preventDefault();
+          if (catOpen) fecharCatalogoVsk();
+        }
+        return;
+      }
+
+      if (catOpen) {
+        const action = document.activeElement && document.activeElement.classList.contains('vsk-catalog-action');
+        if (action) {
+          const buttons = Array.from(document.querySelectorAll('.vsk-catalog-action'));
+          const idx = buttons.indexOf(document.activeElement);
+          if (key === 'ArrowLeft' || key === 'ArrowRight') {
+            e.preventDefault(); buttons[(idx + (key === 'ArrowRight' ? 1 : buttons.length - 1)) % buttons.length].focus(); return;
+          }
+          if (key === 'ArrowUp' || key === 'ArrowDown') { e.preventDefault(); document.getElementById('cat-search').focus(); return; }
+          if (key === 'Enter' || key === 'OK' || key === 'Select' || e.keyCode === 23) { e.preventDefault(); document.activeElement.click(); return; }
+        }
+        if (key === 'ArrowDown') { e.preventDefault(); moverSelecaoCatalogo(1); return; }
+        if (key === 'ArrowUp') { e.preventDefault(); moverSelecaoCatalogo(-1); return; }
+        if (key === 'Enter' || codeKey === 'NumpadEnter') {
+          e.preventDefault();
+          const sel = document.querySelector('#cat-results .cat-row.selected') || (document.activeElement && document.activeElement.classList.contains('cat-row') ? document.activeElement : null);
+          if (sel) sel.click();
+          return;
+        }
+        if (key === 'Escape' || key === 'Backspace') {
+          e.preventDefault();
+          fecharCatalogoVsk();
+          return;
+        }
+      }
+
+      if (key >= '0' && key <= '9') {
+        state.buffer += key;
+        if (state.buffer === ROCKDOIDO_CODE) {
+          clearTimeout(state.bufTimer);
+          state.buffer = '';
+          alternarModoRockdoido();
+          return;
+        }
+        if (!state.rockdoidoActive) {
+          atualizarOsd(state.buffer);
+        }
+        clearTimeout(state.bufTimer);
+        state.bufTimer = setTimeout(() => {
+          const val = state.buffer;
+          state.buffer = '';
+          if (processarCodigoEspecial(val)) return;
+          const s = buscarMusicaPorCodigo(val);
+          if (s) adicionarMusicaNaFila(s);
+        }, 1400);
+        return;
+      }
+
+      if (state.rockdoidoActive) return;
+
+      if (key === 'MediaTrackNext' || key === 'n' || key === 'N') {
+        e.preventDefault();
+        vskSkip();
+      } else if (key === 'MediaStop' || key === 's' || key === 'S') {
+        e.preventDefault();
+        vskStop();
+      } else if (key === 'MediaPlayPause' || key === ' ') {
+        if (state.songActive && video.style.display === 'block') {
+          e.preventDefault();
+          if (video.paused) video.play().catch(() => {});
+          else video.pause();
+        } else if (state.queue.length > 0) {
+          e.preventDefault();
+          vskStart();
+        }
+      } else if (key === 'c' || key === 'C' || key === 'F2') {
+        e.preventDefault();
+        abrirCatalogoVsk();
+      } else if (key === 'Escape' || key === 'Backspace') {
+        e.preventDefault();
+        fecharTecladoCodigo();
+        fecharCatalogoVsk();
+        document.getElementById('vsk-queue-dropdown').classList.remove('open');
+        document.getElementById('vsk-dots-menu').classList.remove('open');
+      }
+    });
+
+    document.addEventListener('click', (e) => {
+      const dotsBtn = document.getElementById('vsk-dots-btn');
+      const dotsMenu = document.getElementById('vsk-dots-menu');
+      const qDrop = document.getElementById('vsk-queue-dropdown');
+      const qBtn = document.getElementById('vsk-btn-queue');
+      if (dotsMenu && dotsBtn && !dotsMenu.contains(e.target) && !dotsBtn.contains(e.target)) {
+        dotsMenu.classList.remove('open');
+      }
+      if (qDrop && !qDrop.contains(e.target) && (!qBtn || !qBtn.contains(e.target)) && !e.target.closest('#vsk-dots-menu')) {
+        qDrop.classList.remove('open');
+      }
+    });
+
+    function formatarLinhaFila(item) {
+      return `${item.code} - ${item.title}${item.artist ? ' - ' + item.artist : ''}`;
+    }
+
+    function atualizarMiniContagem(valorTexto) {
+      const mini = document.getElementById('vsk-mini-count');
+      if (!mini) return;
+      if (valorTexto) {
+        mini.textContent = valorTexto;
+        mini.classList.add('visible');
+      } else {
+        mini.textContent = '';
+        mini.classList.remove('visible');
+      }
+    }
+
+    function atualizarFilaVsk() {
+      const itemsBox = document.getElementById('vsk-queue-items');
+      const qrBox = document.getElementById('vsk-qr-box');
+      document.getElementById('vsk-q-count').textContent = state.queue.length;
+      const dotsCount = document.getElementById('vsk-dots-q-count');
+      if (dotsCount) dotsCount.textContent = state.queue.length;
+
+      itemsBox.innerHTML = '';
+      if (state.queue.length === 0) {
+        itemsBox.innerHTML = '<div class="q-empty">Fila vazia</div>';
+        if (state.qrUrl && !state.qrHidden) {
+          document.getElementById('vsk-qr-img').src = state.qrUrl;
+          qrBox.classList.add('visible');
+        } else qrBox.classList.remove('visible');
+        if (!state.rockdoidoActive) {
+          document.getElementById('vsk-marquee').textContent = '★ VIDEOKE SHOW ★ AGUARDANDO SELEÇÃO DE MÚSICAS ★';
+        }
+        return;
+      }
+      qrBox.classList.remove('visible');
+      state.queue.forEach((item, i) => {
+        const div = document.createElement('div');
+        div.className = 'q-item' + (i === 0 && state.songActive ? ' playing' : '');
+        div.textContent = formatarLinhaFila(item);
+        itemsBox.appendChild(div);
+      });
+      const cur = state.queue[0];
+      if (!state.rockdoidoActive) {
+        document.getElementById('vsk-marquee').textContent = `▶ TOCANDO AGORA: ${formatarLinhaFila(cur)}`;
+      }
+    }
+
+    async function vskStart() {
+      if (state.loadingSongs) return;
+      if (!state.queue.length || state.songActive || state.rockdoidoActive) return;
+      state.songActive = true;
+      state.introDone = true;
+      state.introRunning = false;
+      atualizarIndicadorLoad(null);
+      aplicarEstadoTelaIntro();
+      video.loop = false;
+      video.pause();
+      video.classList.add('song-mode');
+      video.style.display = 'none';
+
+      /* Painel permanece fixo e visível durante a reprodução. */
+      restaurarBarraCompleta();
+
+      const cur = state.queue[0];
+      const cd = document.getElementById('vsk-countdown');
+      const countNumEl = document.getElementById('vsk-count-num');
+      const splash = document.getElementById('vsk-logo-splash');
+      const wrap = document.getElementById('vsk-logo-wrap');
+      const splashImg = document.getElementById('vsk-splash-logo');
+      const coverImg = document.getElementById('vsk-artist-cover');
+
+      // Prefere a imagem local e confirma que abriu antes de mostrar.
+      coverImg.removeAttribute('src');
+      coverImg.style.display = 'none';
+      cd.style.backgroundImage = '';
+      document.getElementById('vsk-count-info').textContent = formatarLinhaFila(cur);
+      cd.classList.add('active');
+      const aindaAtual = () => state.songActive && state.queue[0] === cur && cd.classList.contains('active');
+      const mostrar = url => {
+        if (!url || !aindaAtual()) return;
+        coverImg.src = url;
+        coverImg.style.display = 'block';
+        cd.style.backgroundImage = 'linear-gradient(rgba(5,8,18,.45),rgba(5,8,18,.45)), url("' + url + '")';
+        cd.style.backgroundSize = 'cover'; cd.style.backgroundPosition = 'center center';
+        cd.style.backgroundRepeat = 'no-repeat';
+      };
+      (async () => {
+        let url = await obterCapaLocalVsk(cur.artist, cur.code);
+        if (!aindaAtual()) return;
+        if (!url) {
+          const coverFile = arquivoCapaOnlineVsk(cur.artist, cur.code);
+          if (coverFile && window.AndroidHost && typeof AndroidHost.readCachedCover === 'function') {
+            try { url = await imagemAbreVsk(AndroidHost.readCachedCover(coverFile)); } catch (_) {}
+          }
+          if (!url) url = await obterCapaOnlineVsk(cur.artist, cur.code);
+        }
+        if (!url && state.covers.__CAPAOFICIAL__) url = await imagemAbreVsk(state.covers.__CAPAOFICIAL__);
+        mostrar(url);
+      })().catch(() => {});
+      for (let i = 5; i >= 1; i--) {
+        if (!state.songActive || state.rockdoidoActive) {
+          cd.classList.remove('active');
+          atualizarMiniContagem('');
+          return;
+        }
+        countNumEl.textContent = i;
+        countNumEl.classList.remove('ticking');
+        void countNumEl.offsetWidth;
+        countNumEl.classList.add('ticking');
+        atualizarMiniContagem(String(i));
+        await new Promise(r => setTimeout(r, 1000));
+      }
+      countNumEl.classList.remove('ticking');
+      cd.classList.remove('active');
+      atualizarMiniContagem('');
+
+      const logoSrc = state.logoUrl || resolverLogoPadrao();
+      if (logoSrc && splashImg && !state.rockdoidoActive) {
+        splashImg.src = logoSrc;
+        await rodarZoomLogo(splash, wrap, splashImg);
+      }
+
+      if (!state.songActive || state.rockdoidoActive) return;
+      video.muted = false;
+      video.src = cur.url || (cur.file && (cur.file.contentUri || URL.createObjectURL(cur.file))) || '';
+      if (!video.src) {
+        video.dispatchEvent(new Event('ended'));
+        return;
+      }
+      video.classList.add('song-mode');
+      video.style.display = 'block';
+      await video.play().catch(() => {});
+      atualizarFilaVsk();
+    }
+
+    video.ontimeupdate = () => {
+      if (!video.duration || !state.songActive) return;
+      const rem = Math.max(0, Math.floor(video.duration - video.currentTime));
+      atualizarMiniContagem(`-${String(Math.floor(rem / 60)).padStart(2,'0')}:${String(rem % 60).padStart(2,'0')}`);
+    };
+
+    video.onended = () => {
+      if (!state.songActive) return;
+      state.songActive = false;
+      atualizarMiniContagem('');
+      video.style.display = 'none';
+      video.removeAttribute('src');
+      video.load();
+      state.queue.shift();
+      atualizarFilaVsk();
+      if (state.queue.length > 0 && !state.rockdoidoActive) {
+        vskStart();
+      } else {
+        restaurarBarraCompleta();
+      }
+    };
+
+    function vskStop() {
+      state.songActive = false;
+      atualizarMiniContagem('');
+      document.getElementById('vsk-countdown').classList.remove('active');
+      document.getElementById('vsk-logo-splash').classList.remove('active');
+      video.pause();
+      video.loop = false;
+      video.style.display = 'none';
+      video.removeAttribute('src');
+      video.load();
+      if (state.queue.length > 0) {
+        state.queue.shift();
+      }
+      atualizarFilaVsk();
+      restaurarBarraCompleta();
+    }
+
+    function vskSkip() {
+      if (state.songActive && state.queue.length) {
+        video.dispatchEvent(new Event('ended'));
+      } else if (state.queue.length) {
+        state.queue.shift();
+        atualizarFilaVsk();
+      }
+    }
+
+    function vskClear() {
+      state.queue = state.songActive ? state.queue.slice(0, 1) : [];
+      atualizarFilaVsk();
+    }
+
+    window.vskNativeBack = function() {
+      if (document.getElementById('modal-numpad').classList.contains('active')) { fecharTecladoCodigo(); return; }
+      if (document.getElementById('modal-cat').classList.contains('active')) { fecharCatalogoVsk(); return; }
+      if (state.rockdoidoActive) abrirTecladoCodigo();
+    };
+
+    function abrirCatalogoVsk() {
+      document.getElementById('modal-cat').classList.add('active');
+      filtrarCatalogoVsk('');
+      setTimeout(() => document.getElementById('cat-search').focus(), 60);
+    }
+
+    function fecharCatalogoVsk() {
+      document.getElementById('modal-cat').classList.remove('active');
+    }
+
+    function filtrarCatalogoVsk(q) {
+      const term = q.trim().toLowerCase();
+      const res = state.list.filter(s => !term || s.code.includes(term) || s.title.toLowerCase().includes(term) || s.artist.toLowerCase().includes(term));
+      const box = document.getElementById('cat-results');
+      box.innerHTML = res.slice(0, 200).map((s, i) =>
+        `<button class="cat-row${i === 0 ? ' selected' : ''}" onclick='selecionarDoCat("${s.code}")'><span><b style="color:var(--gold)">${s.code}</b> - ${escaparHtmlVsk(s.title)}</span><small style="color:var(--cyan)">${escaparHtmlVsk(s.artist)}</small></button>`
+      ).join('');
+    }
+
+    function selecionarDoCat(code) {
+      fecharCatalogoVsk();
+      const s = buscarMusicaPorCodigo(code);
+      if (s) adicionarMusicaNaFila(s);
+    }
+
+    // Toque curto: confirmação. Pressão de 5 s: fecha direto (proteção contra cliques acidentais).
+    let vskExiting = false, vskExitTimer = null;
+    window.vskPrepareExit = function() {
+      vskExiting = true;
+      state.rockdoidoActive = false;
+      state.songActive = false;
+      state.introRunning = false;
+      state.queue = [];
+      clearTimeout(idleIntroTimer);
+      pararAudioRockdoido();
+      try { video.pause(); video.loop = false; video.removeAttribute('src'); video.load(); } catch (_) {}
+    };
+    function sairDoApp(confirmar = false) {
+      if (vskExiting) return;
+      try {
+        if (window.AndroidHost) {
+          if (confirmar && typeof AndroidHost.askExitApp === 'function') { AndroidHost.askExitApp(); return; }
+          if (confirmar && !window.confirm('Sair do Karaokê?')) return;
+          if (typeof AndroidHost.exitApp === 'function') { window.vskPrepareExit(); AndroidHost.exitApp(); return; }
+        }
+        if (confirmar && !window.confirm('Sair do Karaokê?')) return;
+        window.vskPrepareExit();
+        window.close();
+      } catch (_) { vskExiting = false; }
+    }
+    const powerButton = document.getElementById('vsk-btn-exit');
+    powerButton.title = 'Sair (toque para confirmar ou segure 5 segundos)';
+    powerButton.setAttribute('aria-label', 'Sair');
+    const iniciarSaida = () => {
+      if(vskExitTimer || vskExiting) return;
+      vskExitTimer = setTimeout(() => { vskExitTimer=null; sairDoApp(false); }, 5000);
+    };
+    const cancelarSaida = () => {clearTimeout(vskExitTimer);vskExitTimer=null;};
+    powerButton.onclick = e => { e.preventDefault(); if (!vskExiting) sairDoApp(true); };
+    powerButton.addEventListener('pointerdown', e => {
+      try { powerButton.setPointerCapture(e.pointerId); } catch (_) {}
+      iniciarSaida();
+    });
+    for (const evt of ['pointerup','pointercancel','lostpointercapture','blur']) powerButton.addEventListener(evt,cancelarSaida);
+    powerButton.addEventListener('contextmenu', e => e.preventDefault());
+    const teclaSaida = e => ['Enter',' ','Select','OK'].includes(e.key) || e.keyCode===23;
+    powerButton.addEventListener('keydown',e=>{if(teclaSaida(e)){e.preventDefault();e.stopPropagation();iniciarSaida();}});
+    powerButton.addEventListener('keyup',e=>{if(teclaSaida(e)){e.preventDefault();e.stopPropagation();cancelarSaida();if(!vskExiting)sairDoApp(true);}});
+    // Modo Rockdoido: tocar na tela abre o teclado numérico para digitar o código e sair.
+    document.addEventListener('click', (e) => {
+      if (!state.rockdoidoActive) return;
+      if (Date.now() - (state.rockEnteredAt || 0) < 700) return;
+      if (document.getElementById('modal-numpad').classList.contains('active')) return;
+      abrirTecladoCodigo();
+    });
+
+    ['pointerdown','touchstart','mousemove','keydown'].forEach(tipo => {
+      document.addEventListener(tipo, () => {
+        if (tipo === 'keydown' && (document.getElementById('modal-numpad').classList.contains('active') ||
+            document.getElementById('modal-cat').classList.contains('active'))) return;
+        registrarInteracaoPalco();
+      }, {passive:true});
+    });
+
+    window.addEventListener('load', () => {
+      agendarIntroInatividade();
+      state.logoUrl = resolverLogoPadrao();
+      const splashImg = document.getElementById('vsk-splash-logo');
+      if (splashImg && state.logoUrl) {
+        splashImg.src = state.logoUrl;
+      }
+      if (!window.AndroidHost) abrirPastaVsk();
+    });
+  </script>
+
+  <!-- =====================================================================
+       ÁREA DE AJUSTES — cole aqui (ou no fim do arquivo) os remendos novos.
+       Cada remendo é um bloco de estilo ou de código independente; roda depois
+       de todo o app e sobrescreve o que for preciso, sem refazer o index.
+       Funções do app (vskStart, vskSkip, abrirCatalogoVsk...) podem ser
+       trocadas com VSK.fn('nome', function(){...}).
+       ===================================================================== -->
+  <script id="vsk-ajustes-base">    window.VSK = {
+      css: function (txt) { const s = document.createElement('style'); s.textContent = txt; document.head.appendChild(s); },
+      html: function (sel, h) { const e = document.querySelector(sel); if (e) e.innerHTML = h; return !!e; },
+      texto: function (sel, t) { const e = document.querySelector(sel); if (e) e.textContent = t; return !!e; },
+      attr: function (sel, n, v) { const e = document.querySelector(sel); if (e) e.setAttribute(n, v); return !!e; },
+      fn: function (nome, f) { window[nome] = f; }
+    };
+
+    // QR no palco: alterna com toque/pressão longa no CATÁLOGO.
+    (function instalarQrNoPalco() {
+      const catalogButtons = [
+        document.querySelector('.top-bar .btn-cat'),
+        document.querySelector('#vsk-dots-menu .btn-cat')
+      ].filter(Boolean);
+      const palco = document.getElementById('vsk-stage-qr');
+      const imagem = document.getElementById('vsk-stage-qr-img');
+      const HOLD_MS = 650;
+      let holdTimer = null;
+      let holdDisparado = false;
+      let ignorarProximoClick = false;
+      let keyHoldTimer = null;
+      let keyHoldDisparado = false;
+
+      function podeExibirQr() {
+        return !!(state.qrStageVisible && state.qrUrl && !state.songActive &&
+          !state.introRunning && !state.idleIntroActive && !state.rockdoidoActive &&
+          video.style.display !== 'block' &&
+          !document.getElementById('vsk-countdown').classList.contains('active') &&
+          !document.getElementById('vsk-logo-splash').classList.contains('active'));
+      }
+      function atualizarQrPalco() {
+        if (!palco || !imagem) return;
+        if (state.qrUrl && imagem.getAttribute('src') !== state.qrUrl) imagem.src = state.qrUrl;
+        palco.classList.toggle('visible', podeExibirQr());
+      }
+      function alternarQrPalco() {
+        if (!state.qrUrl) {
+          const marquee = document.getElementById('vsk-marquee');
+          if (marquee) marquee.textContent = 'QR NÃO ENCONTRADO: carregue CATALOGO DE MUSICAS.png na raiz da pasta KARAOKÊ';
+          return;
+        }
+        state.qrStageVisible = !state.qrStageVisible;
+        atualizarQrPalco();
+      }
+      function iniciarPressao() {
+        clearTimeout(holdTimer);
+        holdDisparado = false;
+        holdTimer = setTimeout(() => {
+          holdDisparado = true;
+          ignorarProximoClick = true;
+          alternarQrPalco();
+        }, HOLD_MS);
+      }
+      function cancelarPressao() { clearTimeout(holdTimer); holdTimer = null; }
+
+      catalogButtons.forEach(btn => {
+        btn.addEventListener('pointerdown', iniciarPressao);
+        ['pointerup', 'pointercancel', 'pointerleave'].forEach(evt => btn.addEventListener(evt, cancelarPressao));
+        btn.addEventListener('click', e => {
+          if (ignorarProximoClick || holdDisparado) {
+            e.preventDefault(); e.stopImmediatePropagation();
+            ignorarProximoClick = false; holdDisparado = false;
+          }
+        }, true);
+      });
+
+      // Controle remoto/teclado: segurar OK/Enter com CATÁLOGO focado.
+      document.addEventListener('keydown', e => {
+        const alvo = document.activeElement;
+        const ehCatalogo = alvo && alvo.classList && alvo.classList.contains('btn-cat');
+        const teclaOk = e.key === 'Enter' || e.key === ' ' || e.key === 'Select' || e.key === 'OK' || e.keyCode === 23;
+        if (!ehCatalogo || !teclaOk || keyHoldTimer) return;
+        keyHoldDisparado = false;
+        keyHoldTimer = setTimeout(() => {
+          keyHoldDisparado = true;
+          alternarQrPalco();
+        }, HOLD_MS);
+      }, true);
+      document.addEventListener('keyup', e => {
+        if (!keyHoldTimer) return;
+        clearTimeout(keyHoldTimer); keyHoldTimer = null;
+        if (keyHoldDisparado) {
+          e.preventDefault();
+          ignorarProximoClick = true;
+          setTimeout(() => { ignorarProximoClick = false; }, 250);
+        }
+        keyHoldDisparado = false;
+      }, true);
+
+      // Atualiza o estado visual quando a reprodução/intro começa ou termina.
+      const atualizarDepois = () => setTimeout(atualizarQrPalco, 0);
+      ['play', 'playing', 'pause', 'ended', 'loadeddata'].forEach(evt => video.addEventListener(evt, atualizarDepois));
+      const originalStart = window.vskStart;
+      if (typeof originalStart === 'function') window.vskStart = function(...args) {
+        const result = originalStart.apply(this, args); atualizarDepois(); return result;
+      };
+      const originalStop = window.vskStop;
+      if (typeof originalStop === 'function') window.vskStop = function(...args) {
+        const result = originalStop.apply(this, args); atualizarDepois(); return result;
+      };
+      const originalSkip = window.vskSkip;
+      if (typeof originalSkip === 'function') window.vskSkip = function(...args) {
+        const result = originalSkip.apply(this, args); atualizarDepois(); return result;
+      };
+      // Também cobre mudanças de estado da intro e dos overlays de palco.
+      setInterval(atualizarQrPalco, 500);
+      atualizarQrPalco();
+    })();
+
+    // Verifica o catálogo remoto ao abrir o app. A leitura não pede login e não bloqueia o palco.
+    window.addEventListener('load', () => {
+      sincronizarCatalogoOnlineVsk().catch(e => console.warn('[VIDEOKE] Verificação inicial:', e));
+    }, { once: true });
+  </script>
+  <!-- ↓↓↓ COLE OS REMENDOS ABAIXO DESTA LINHA ↓↓↓ -->
+<script id="vsk-native-ready-v6">
+    // O APK só inicia leitura da pasta após a interface concluir a inicialização.
+    if(window.AndroidHost && AndroidHost.interfaceReady && typeof carregarArquivosVsk==='function' && typeof vskStart==='function') {
+      setTimeout(()=>{if(!window.__vskBootErrors) AndroidHost.interfaceReady();},0);
+    }
+  </script>
+</body>
+</html>
