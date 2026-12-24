@@ -4,10 +4,16 @@ on:
   push:
     branches: [main]
     paths:
-      - 'catalogo/musicas.json'
+      - 'catalogo/**'
       - 'catalogo_interativo_template.html'
       - 'gerar_catalogo_interativo.py'
       - '.github/workflows/publicar-catalogo-interativo.yml'
+  workflow_run:
+    workflows:
+      - 'Atualizar listas online, capas e relatórios'
+      - 'Gerar catálogo PDF para impressão'
+    types: [completed]
+    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -17,10 +23,13 @@ permissions:
 
 concurrency:
   group: publicar-catalogo-interativo
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   publicar:
+    if: >-
+      github.event_name != 'workflow_run' ||
+      github.event.workflow_run.conclusion == 'success'
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
@@ -28,14 +37,55 @@ jobs:
     steps:
       - name: Baixar repositório
         uses: actions/checkout@v4
+        with:
+          ref: main
 
       - name: Preparar Python
         uses: actions/setup-python@v5
         with:
           python-version: '3.x'
 
-      - name: Gerar HTML com catálogo embutido
+      - name: Validar arquivos essenciais
+        run: |
+          set -e
+          test -f catalogo/musicas.json
+          test -f gerar_catalogo_interativo.py
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          p = Path("catalogo/musicas.json")
+          data = json.loads(p.read_text(encoding="utf-8"))
+          songs = data.get("songs")
+          if not isinstance(songs, list) or not songs:
+              raise SystemExit("ERRO: catalogo/musicas.json não contém uma lista songs válida.")
+          codes = []
+          for item in songs:
+              if isinstance(item, dict):
+                  code = str(item.get("code", "")).strip()
+                  if code:
+                      codes.append(code)
+          duplicated = sorted({c for c in codes if codes.count(c) > 1})
+          print(f"Catálogo validado: {len(songs)} registros; {len(codes)} códigos preenchidos.")
+          if duplicated:
+              raise SystemExit("ERRO: códigos duplicados encontrados: " + ", ".join(duplicated[:30]))
+          covers = Path("catalogo/capas")
+          if covers.exists():
+              imgs = [p for p in covers.rglob("*") if p.is_file() and p.suffix.lower() in {".jpg",".jpeg",".png",".webp",".gif"}]
+              print(f"Capas encontradas: {len(imgs)}")
+          if Path("catalogo/capas.json").exists():
+              json.loads(Path("catalogo/capas.json").read_text(encoding="utf-8"))
+              print("Índice capas.json: JSON válido.")
+          PY
+
+      - name: Gerar HTML com catálogo atualizado
         run: python gerar_catalogo_interativo.py
+
+      - name: Conferir página gerada
+        run: |
+          set -e
+          test -d site
+          test -f site/index.html
+          echo "Página pronta para publicação."
 
       - name: Configurar GitHub Pages
         uses: actions/configure-pages@v5
