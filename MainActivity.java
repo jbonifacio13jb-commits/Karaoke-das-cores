@@ -535,7 +535,8 @@ public class MainActivity extends Activity {
                "capas.json".equals(name) || "versao.json".equals(name);
     }
     private static boolean coverName(String name) {
-        return name != null && name.matches("(?i)[A-Za-z0-9][A-Za-z0-9_-]{0,100}\\.(jpg|jpeg|png|webp)");
+        // Compatível com nomes de capas reais: espaços, acentos e pontuação segura.
+        return name != null && name.matches("(?i)[\\p{L}0-9][\\p{L}0-9 _().,&'+!\\-]{0,140}\\.(jpg|jpeg|png|webp)");
     }
     private File cacheFile(String kind, String name) {
         File base = new File("cover".equals(kind) ? getCacheDir() : getFilesDir(), "vsk-public");
@@ -555,7 +556,7 @@ public class MainActivity extends Activity {
     }
     private byte[] getHttpsAsset(String name, boolean cover) throws Exception {
         HttpsURLConnection conn = (HttpsURLConnection) new URL(PUBLIC_BASE +
-            (cover ? "capas/" : "") + name).openConnection();
+            (cover ? "capas/" : "") + (cover ? Uri.encode(name, "-_.!~*'()") : name)).openConnection();
         conn.setConnectTimeout(3000);
         conn.setReadTimeout(3000);
         conn.setUseCaches(false);

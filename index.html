@@ -2643,8 +2643,11 @@
       return (k && state.covers[k]) || (a && a.url) || null;
     }
     function arquivoCapaOnlineVsk(artist, code) {
+      const key = chaveCantorConhecidoVsk(artist);
       const a = selecionarCapaPorCodigoVsk(VSK_REMOTE.coversByCode, artist, code);
-      return VSK_REMOTE.covers.get(chaveCantorConhecidoVsk(artist)) || (a && a.file) || null;
+      // Primeiro procura a associação por artista; se não houver, usa o código.
+      // A chave normalizada evita falhas por acentos, caixa ou espaços duplicados.
+      return (key && VSK_REMOTE.covers.get(key)) || (a && a.file) || null;
     }
     function imagemAbreVsk(candidate) {
       if (!candidate) return Promise.resolve(null);
@@ -3126,6 +3129,9 @@
       const s = buscarMusicaPorCodigo(val);
       if (s) {
         fecharTecladoCodigo();
+        // Ao escolher uma música no teclado do Rock Doido, encerra o modo
+        // especial antes de liberar a fila e a reprodução normal.
+        if (state.rockdoidoActive) desativarModoRockdoido();
         adicionarMusicaNaFila(s);
       } else {
         document.getElementById('numpad-preview').textContent = `Código ${val.padStart(4, '0')} não encontrado`;
@@ -3546,7 +3552,10 @@
     document.addEventListener('click', (e) => {
       if (!state.rockdoidoActive) return;
       if (Date.now() - (state.rockEnteredAt || 0) < 700) return;
-      if (document.getElementById('modal-numpad').classList.contains('active')) return;
+      const modal = document.getElementById('modal-numpad');
+      // Cliques nos botões do próprio teclado (OK/FECHAR/LIMPAR) não podem
+      // reabri-lo depois que a ação remove a classe "active".
+      if (modal && (modal.contains(e.target) || modal.classList.contains('active'))) return;
       abrirTecladoCodigo();
     });
 
