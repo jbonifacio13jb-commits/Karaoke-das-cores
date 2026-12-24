@@ -4,9 +4,10 @@ on:
   push:
     branches: [main]
     paths:
-      - 'catalogo/**'
-      - 'catalogo_interativo_template.html'
-      - 'gerar_catalogo_interativo.py'
+      - 'catalogo/index.html'
+      - 'catalogo/CATALOGO_KARAOKE_IMPRESSAO.pdf'
+      - 'catalogo/capas/**'
+      - 'catalogo/capas.json'
       - '.github/workflows/publicar-catalogo-interativo.yml'
   workflow_run:
     workflows:
@@ -40,52 +41,37 @@ jobs:
         with:
           ref: main
 
-      - name: Preparar Python
-        uses: actions/setup-python@v5
-        with:
-          python-version: '3.x'
-
-      - name: Validar arquivos essenciais
+      - name: Validar catálogo interativo existente
         run: |
           set -e
-          test -f catalogo/musicas.json
-          test -f gerar_catalogo_interativo.py
-          python - <<'PY'
-          import json
-          from pathlib import Path
-          p = Path("catalogo/musicas.json")
-          data = json.loads(p.read_text(encoding="utf-8"))
-          songs = data.get("songs")
-          if not isinstance(songs, list) or not songs:
-              raise SystemExit("ERRO: catalogo/musicas.json não contém uma lista songs válida.")
-          codes = []
-          for item in songs:
-              if isinstance(item, dict):
-                  code = str(item.get("code", "")).strip()
-                  if code:
-                      codes.append(code)
-          duplicated = sorted({c for c in codes if codes.count(c) > 1})
-          print(f"Catálogo validado: {len(songs)} registros; {len(codes)} códigos preenchidos.")
-          if duplicated:
-              raise SystemExit("ERRO: códigos duplicados encontrados: " + ", ".join(duplicated[:30]))
-          covers = Path("catalogo/capas")
-          if covers.exists():
-              imgs = [p for p in covers.rglob("*") if p.is_file() and p.suffix.lower() in {".jpg",".jpeg",".png",".webp",".gif"}]
-              print(f"Capas encontradas: {len(imgs)}")
-          if Path("catalogo/capas.json").exists():
-              json.loads(Path("catalogo/capas.json").read_text(encoding="utf-8"))
-              print("Índice capas.json: JSON válido.")
-          PY
+          test -s catalogo/index.html
+          grep -q 'KARAOKÊ DAS CORES' catalogo/index.html
+          grep -q 'catalog-data' catalogo/index.html
+          echo "Arquivo catalogo/index.html encontrado e validado."
 
-      - name: Gerar HTML com catálogo atualizado
-        run: python gerar_catalogo_interativo.py
-
-      - name: Conferir página gerada
+      - name: Preparar publicação exclusiva do catálogo
         run: |
           set -e
-          test -d site
-          test -f site/index.html
-          echo "Página pronta para publicação."
+          rm -rf site
+          mkdir -p site/catalogo
+          cp catalogo/index.html site/index.html
+          cp catalogo/index.html site/catalogo/index.html
+          if [ -d catalogo/capas ]; then
+            cp -R catalogo/capas site/catalogo/capas
+            cp -R catalogo/capas site/capas
+          fi
+          if [ -f catalogo/capas.json ]; then
+            cp catalogo/capas.json site/catalogo/capas.json
+            cp catalogo/capas.json site/capas.json
+          fi
+          if [ -f catalogo/CATALOGO_KARAOKE_IMPRESSAO.pdf ]; then
+            cp catalogo/CATALOGO_KARAOKE_IMPRESSAO.pdf site/catalogo/CATALOGO_KARAOKE_IMPRESSAO.pdf
+            cp catalogo/CATALOGO_KARAOKE_IMPRESSAO.pdf site/CATALOGO_KARAOKE_IMPRESSAO.pdf
+          fi
+          echo "Conteúdo da publicação:"
+          find site -maxdepth 2 -type f | head -50
+          test -s site/index.html
+          test -s site/catalogo/index.html
 
       - name: Configurar GitHub Pages
         uses: actions/configure-pages@v5
