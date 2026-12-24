@@ -439,7 +439,7 @@ public class MainActivity extends Activity {
                 if (raw.length!=size || !hash.equals(sha256(raw))) throw new IllegalStateException("Integridade inválida");
                 secureHtml(raw); // valida a estrutura mínima antes de gravar.
                 saveAtomic(interfaceFile(hash),raw);
-                if (!manual) { notifyInterface("Nova interface disponível. Use Menu > ATUALIZAR INTERFACE."); return; }
+                if (!manual) return; // Verificação automática silenciosa: não exibe Toast na inicialização.
                 runOnUiThread(() -> {
                     if (isFinishing() || isDestroyed()) return;
                     new AlertDialog.Builder(this).setTitle("Nova interface: "+version)
