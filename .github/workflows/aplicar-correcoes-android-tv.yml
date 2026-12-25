@@ -1,0 +1,23 @@
+name: Aplicar correções Android TV e introdução nativa
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: aplicar-correcoes-android-tv
+  cancel-in-progress: false
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Baixar projeto
+        uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Aplicar correções verificadas
+        run: python3 .github/scripts/aplicar_correcao_tv.py
+      - name: Salvar alterações
+        uses: stefanzweifel/git-auto-commit-action@v5
+        with:
+          commit_message: "Adiciona banner Android TV e reprodução nativa da intro"
+          file_pattern: "MainActivity.java AndroidManifest.xml app/src/main/res/** src/main/res/** res/**"
