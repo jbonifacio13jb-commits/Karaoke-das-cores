@@ -24,6 +24,7 @@ h1{font-size:clamp(24px,5vw,36px);margin:12px 0 5px;letter-spacing:.2px}
 button,.pdf-link{display:inline-block;text-decoration:none;border:1px solid var(--line);background:#17243a;color:var(--text);padding:9px 13px;border-radius:999px;font-weight:650;font-size:12px;cursor:pointer}
 button.active{background:var(--gold);border-color:var(--gold);color:#172033}
 .meta{display:flex;justify-content:space-between;gap:10px;color:var(--muted);font-size:12px;margin:13px 2px}
+.pdf-tools{display:flex;gap:10px;flex-wrap:wrap;margin:0 0 14px}
 .list{display:grid;gap:8px}
 .song{display:grid;grid-template-columns:64px 1fr;gap:12px;align-items:center;background:linear-gradient(120deg,#17243a,#121d2e);border:1px solid var(--line);border-radius:13px;padding:12px}
 .code{font-size:19px;font-weight:850;letter-spacing:.4px;color:var(--gold);font-variant-numeric:tabular-nums}
@@ -32,10 +33,6 @@ button.active{background:var(--gold);border-color:var(--gold);color:#172033}
 .empty{display:none;text-align:center;padding:34px 12px;color:var(--muted);background:var(--panel);border:1px dashed var(--line);border-radius:14px}
 footer{text-align:center;color:#8292a8;font-size:11px;margin-top:24px;line-height:1.6}
 @media(min-width:680px){.list{grid-template-columns:1fr 1fr}.song{min-height:78px}}
-
-.pdf-tools{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin:18px 0 8px}
-.pdf-tools .pdf-link{display:inline-block;text-decoration:none;font-size:13px;padding:12px 16px;border-radius:12px;background:#263852;border:1px solid #526782;color:#fff;font-weight:650}
-.pdf-tools .pdf-link:first-child{background:#f5c451;color:#172033;border-color:#f5c451}
 @media(max-width:600px){.pdf-tools .pdf-link{flex:1;text-align:center}}
 </style>
 <!-- vsk-native-ready-v6 -->
@@ -61,14 +58,12 @@ footer{text-align:center;color:#8292a8;font-size:11px;margin-top:24px;line-heigh
   </div>
 </div>
 <div class="meta"><span id="resultCount">Carregando catálogo…</span><span>Ordem numérica crescente</span></div>
-<div id="songs" class="list"></div>
-<div id="empty" class="empty">Nenhuma música encontrada. Tente outro nome ou código.</div>
-
 <section class="pdf-tools" aria-label="Catálogo PDF oficial">
   <a id="openPdfBtn" class="pdf-link" target="_blank" rel="noopener">📖 Abrir catálogo PDF</a>
   <a id="downloadPdfBtn" class="pdf-link" download="CATALOGO_KARAOKE_OFICIAL.pdf">⬇ Baixar PDF</a>
 </section>
-
+<div id="songs" class="list"></div>
+<div id="empty" class="empty">Nenhuma música encontrada. Tente outro nome ou código.</div>
 <footer>
   Catálogo do Karaokê das Cores • Base externa atualizável.<br>
   Dados e PDF são carregados separadamente para manter a interface leve.

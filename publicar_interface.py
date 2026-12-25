@@ -57,5 +57,5 @@ manifest.write_text(json.dumps({
     "catalogPath": "assets/musicas.json",
     "catalogCount": len(songs),
     "pdfPath": "assets/CATALOGO_KARAOKE_OFICIAL.pdf"
-}, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
+}, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 print(f"Interface publicada: {digest} ({len(raw)} bytes); músicas: {len(songs)}")
