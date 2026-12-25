@@ -1,9 +1,9 @@
 {
   "nativeApi": 1,
-  "version": "6.0 UI 2026-12-25 capas restauradas",
-  "size": 12136,
-  "sha256": "eff877436bc7799f7b1fa556148067c0cb60e7f2e5aad1a6be1fd8aec4d68fb6",
-  "catalogPath": "musicas.json",
+  "version": "6.1 PALCO 2026-12-25 22:48 UTC",
+  "size": 242460,
+  "sha256": "43c1489787fade3ef203a6fe3973c0582a49a1c51dd82f1bcebf6ddac69fa939",
+  "catalogPath": "assets/musicas.json",
   "catalogCount": 2515,
-  "pdfPath": "CATALOGO_KARAOKE_IMPRESSAO.pdf"
+  "pdfPath": "assets/CATALOGO_KARAOKE_OFICIAL.pdf"
 }
