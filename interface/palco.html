@@ -70,33 +70,32 @@
     }
 
 
-    /* QR de espera: sobre o BG, centralizado e no padrão visual das capas. */
+    /* QR oficial: canto inferior direito, acima do letreiro, sem cobrir controles. */
     #vsk-stage-qr {
       position: fixed;
-      inset: 0;
+      inset: auto 16px calc(30px + 14px + env(safe-area-inset-bottom, 0px)) auto;
       z-index: 7;
       display: none;
       align-items: center;
       justify-content: center;
       pointer-events: none;
-      padding: 16px;
+      padding: 0;
     }
     #vsk-stage-qr.visible { display: flex; }
-    /* QR discreto como marca d'água, no porte de uma capa, mas sem reduzir a leitura. */
     #vsk-stage-qr img {
       display: block;
-      width: clamp(220px, 27vw, 360px);
+      width: clamp(68px, 8vw, 96px);
       height: auto;
-      max-width: 42vw;
-      max-height: 48vh;
+      max-width: 18vw;
+      max-height: 16vh;
       aspect-ratio: 1 / 1;
       object-fit: contain;
       background: #fff;
-      border: 2px solid rgba(255,255,255,.72);
-      border-radius: 12px;
+      border: 1px solid rgba(255,255,255,.72);
+      border-radius: 9px;
       padding: 3px;
       opacity: .98;
-      box-shadow: 0 6px 24px rgba(0,0,0,.48), 0 0 18px rgba(80,150,255,.16);
+      box-shadow: 0 4px 16px rgba(0,0,0,.42), 0 0 12px rgba(80,150,255,.14);
     }
 
     body.intro-fullscreen #vsk-hud,
@@ -3599,9 +3598,14 @@
       const imagem = document.getElementById('vsk-stage-qr-img');
 
       function podeExibirQr() {
+        const tecladoAberto = document.getElementById('modal-numpad')?.classList.contains('active');
+        const catalogoAberto = document.getElementById('modal-cat')?.classList.contains('active');
+        const menuAberto = document.getElementById('vsk-dots-menu')?.classList.contains('open');
+        const filaAberta = document.getElementById('vsk-queue-dropdown')?.classList.contains('open');
         return !!(palco && imagem && state.queue.length === 0 && state.qrUrl &&
           !state.loadingSongs && !state.songActive && !state.introRunning &&
           !state.idleIntroActive && !state.rockdoidoActive &&
+          !tecladoAberto && !catalogoAberto && !menuAberto && !filaAberta &&
           video.style.display !== 'block' &&
           !document.getElementById('vsk-countdown').classList.contains('active') &&
           !document.getElementById('vsk-logo-splash').classList.contains('active'));
