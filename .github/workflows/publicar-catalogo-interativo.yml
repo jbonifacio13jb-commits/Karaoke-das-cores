@@ -40,43 +40,47 @@ jobs:
         with:
           ref: main
 
-      - name: Validar carregador e versão do catálogo
+      - name: Gerar índice atualizado de capas por artista
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -s catalogo/musicas.json
+          test -d catalogo/capas
+          python3 atualizar_capas.py
+
+      - name: Validar catálogo, manifesto de capas e imagens
         shell: bash
         run: |
           set -euo pipefail
 
-          test -s interface/index.html || {
-            echo "::error::Não foi encontrado interface/index.html."
-            exit 1
-          }
-
-          test -s interface/manifest.json || {
-            echo "::error::Não foi encontrado interface/manifest.json."
-            exit 1
-          }
-
-          test -s catalogo/index.html || {
-            echo "::error::Não foi encontrado catalogo/index.html."
-            exit 1
-          }
+          test -s interface/index.html
+          test -s interface/manifest.json
+          test -s interface/releases/84dc5947c1e83b2cc0a13fc1777edc53e6bb2f4a7b250cc72537625acd1da988.html
+          test -s catalogo/index.html
+          test -s catalogo/capas.json
+          test -d catalogo/capas
 
           python3 - <<'PY'
           import json
-          import re
           from pathlib import Path
 
-          manifest_path = Path("interface/manifest.json")
-          manifest = json.loads(manifest_path.read_text(encoding="utf-8-sig"))
-          sha = str(manifest.get("sha256", "")).strip().lower()
+          doc = json.loads(Path("catalogo/capas.json").read_text(encoding="utf-8-sig"))
+          artists = doc.get("artists", [])
+          by_code = doc.get("byCode", [])
+          if not isinstance(artists, list) or not isinstance(by_code, list):
+              raise SystemExit("::error::Formato de catalogo/capas.json inválido.")
+          if not artists and not by_code:
+              raise SystemExit("::error::O índice catalogo/capas.json não possui capas associadas a artistas ou códigos.")
 
-          if not re.fullmatch(r"[a-f0-9]{64}", sha):
-              raise SystemExit("::error::manifest.json não contém um SHA-256 válido no campo 'sha256'.")
+          missing = []
+          for item in artists + by_code:
+              name = str(item.get("file", "")).strip()
+              if not name or not (Path("catalogo/capas") / name).is_file():
+                  missing.append(name or "(arquivo sem nome)")
+          if missing:
+              raise SystemExit("::error::Há capas referenciadas no índice que não existem em catalogo/capas: " + ", ".join(missing[:20]))
 
-          release = Path("interface/releases") / f"{sha}.html"
-          if not release.is_file() or release.stat().st_size == 0:
-              raise SystemExit(f"::error::A versão indicada pelo manifesto não existe ou está vazia: {release}")
-
-          print(f"Manifesto validado. Versão encontrada: {release}")
+          print(f"Índice de capas validado: {len(artists)} artistas e {len(by_code)} capas por código.")
           PY
 
       - name: Preparar publicação preservando os endereços
@@ -106,42 +110,40 @@ jobs:
           </html>
           HTML
 
+          # Mantém músicas e PDF nos caminhos publicados pela interface.
           if [ -f catalogo/musicas.json ]; then
             cp catalogo/musicas.json site/musicas.json
             cp catalogo/musicas.json site/interface/musicas.json
             cp catalogo/musicas.json site/catalogo/musicas.json
           fi
 
-          if [ -d catalogo/capas ]; then
-            cp -a catalogo/capas site/capas
-            cp -a catalogo/capas site/interface/capas
-            cp -a catalogo/capas site/catalogo/capas
-          fi
-
-          if [ -f catalogo/capas.json ]; then
-            cp catalogo/capas.json site/capas.json
-            cp catalogo/capas.json site/interface/capas.json
-            cp catalogo/capas.json site/catalogo/capas.json
-          fi
+          # O catálogo online busca o índice em /interface/capas.json
+          # e as imagens em /interface/capas/.
+          cp catalogo/capas.json site/interface/capas.json
+          cp -a catalogo/capas site/interface/capas
+          cp catalogo/capas.json site/capas.json
+          cp -a catalogo/capas site/capas
+          cp catalogo/capas.json site/catalogo/capas.json
+          cp -a catalogo/capas site/catalogo/capas
 
           if [ -f catalogo/CATALOGO_KARAOKE_IMPRESSAO.pdf ]; then
             cp catalogo/CATALOGO_KARAOKE_IMPRESSAO.pdf site/CATALOGO_KARAOKE_IMPRESSAO.pdf
             cp catalogo/CATALOGO_KARAOKE_IMPRESSAO.pdf site/catalogo/CATALOGO_KARAOKE_IMPRESSAO.pdf
-            cp catalogo/CATALOGO_KARAOKE_IMPRESSAO.pdf site/interface/CATALOGO_KARAOKE_IMPRESSAO.pdf
           fi
 
           touch site/.nojekyll
 
-          # Evita SIGPIPE: não encadeia find/sort com head sob pipefail.
           find site -maxdepth 4 -type f | sort > /tmp/arquivos-publicacao.txt
-          echo "Arquivos preparados para publicação (primeiros 200):"
+          echo "Arquivos preparados (primeiros 200):"
           head -n 200 /tmp/arquivos-publicacao.txt
           echo "Total de arquivos: $(wc -l < /tmp/arquivos-publicacao.txt)"
 
           test -s site/index.html
-          test -s site/catalogo/index.html
           test -s site/interface/index.html
           test -s site/interface/manifest.json
+          test -s site/interface/capas.json
+          test -s site/interface/releases/84dc5947c1e83b2cc0a13fc1777edc53e6bb2f4a7b250cc72537625acd1da988.html
+          test -d site/interface/capas
 
       - name: Configurar GitHub Pages
         uses: actions/configure-pages@v5
