@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <meta http-equiv="cache-control" content="no-cache, no-store, must-revalidate">
+  <title>Karaokê das Cores</title>
+  <style>
+    body{margin:0;min-height:100vh;display:grid;place-items:center;background:#0b1423;color:#fff;font:16px Arial,sans-serif}
+    main{text-align:center;padding:28px}
+    a{color:#f5c451}
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Karaokê das Cores</h1>
+    <p>Abrindo o catálogo atualizado…</p>
+    <p><a id="fallback" href="./releases/6b2e46c79409bbf5bcbd8e3a80c61bd7f5867e082403929436d634cbdbe7bfbc.html">Se não abrir automaticamente, toque aqui.</a></p>
+  </main>
+  <script>
+  (async function(){
+    const fallback = document.getElementById('fallback');
+    try {
+      const response = await fetch('./manifest.json', {cache:'no-store'});
+      if (!response.ok) throw new Error('Manifesto indisponível');
+      const manifest = await response.json();
+      if (!manifest.sha256 || !/^[a-f0-9]{64}$/i.test(manifest.sha256)) throw new Error('Versão inválida');
+      const target = './releases/' + manifest.sha256 + '.html';
+      fallback.href = target;
+      location.replace(target);
+    } catch (e) {
+      location.replace(fallback.href);
+    }
+  })();
+  </script>
+</body>
+</html>
