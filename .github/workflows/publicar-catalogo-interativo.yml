@@ -87,13 +87,9 @@ jobs:
           rm -rf site
           mkdir -p site/interface site/catalogo
 
-          # Publica o carregador, o manifesto e todas as versões disponíveis.
           cp -a interface/. site/interface/
-
-          # Mantém o endereço antigo do QR Code funcionando.
           cp catalogo/index.html site/catalogo/index.html
 
-          # A raiz do GitHub Pages encaminha para o carregador oficial.
           cat > site/index.html <<'HTML'
           <!doctype html>
           <html lang="pt-BR">
@@ -110,14 +106,12 @@ jobs:
           </html>
           HTML
 
-          # Mantém os arquivos de músicas acessíveis nos caminhos mais usados.
           if [ -f catalogo/musicas.json ]; then
             cp catalogo/musicas.json site/musicas.json
             cp catalogo/musicas.json site/interface/musicas.json
             cp catalogo/musicas.json site/catalogo/musicas.json
           fi
 
-          # Preserva as capas nos caminhos da interface, da raiz e do catálogo.
           if [ -d catalogo/capas ]; then
             cp -a catalogo/capas site/capas
             cp -a catalogo/capas site/interface/capas
@@ -130,7 +124,6 @@ jobs:
             cp catalogo/capas.json site/catalogo/capas.json
           fi
 
-          # Publica o PDF sem alterar seu nome ou endereço.
           if [ -f catalogo/CATALOGO_KARAOKE_IMPRESSAO.pdf ]; then
             cp catalogo/CATALOGO_KARAOKE_IMPRESSAO.pdf site/CATALOGO_KARAOKE_IMPRESSAO.pdf
             cp catalogo/CATALOGO_KARAOKE_IMPRESSAO.pdf site/catalogo/CATALOGO_KARAOKE_IMPRESSAO.pdf
@@ -139,8 +132,11 @@ jobs:
 
           touch site/.nojekyll
 
-          echo "Arquivos preparados para publicação:"
-          find site -maxdepth 4 -type f | sort | head -200
+          # Evita SIGPIPE: não encadeia find/sort com head sob pipefail.
+          find site -maxdepth 4 -type f | sort > /tmp/arquivos-publicacao.txt
+          echo "Arquivos preparados para publicação (primeiros 200):"
+          head -n 200 /tmp/arquivos-publicacao.txt
+          echo "Total de arquivos: $(wc -l < /tmp/arquivos-publicacao.txt)"
 
           test -s site/index.html
           test -s site/catalogo/index.html
