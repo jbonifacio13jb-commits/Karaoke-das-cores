@@ -1,15 +1,11 @@
-name: Publicar atualização da interface (sem APK)
-
+name: Publicar interface REAL do palco (sem APK)
 on:
   workflow_dispatch:
-
 permissions:
   contents: write
-
 concurrency:
   group: interface-publicacao
   cancel-in-progress: false
-
 jobs:
   interface:
     runs-on: ubuntu-latest
@@ -17,12 +13,10 @@ jobs:
       - uses: actions/checkout@v5
         with:
           ref: main
-
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-
-      - name: Testar e publicar HTML, catálogo e PDF
+      - name: Validar e publicar palco, catálogo e PDF
         run: |
           set -e
           git config user.name 'github-actions[bot]'
@@ -31,9 +25,9 @@ jobs:
             git fetch origin main
             git reset --hard origin/main
             python3 publicar_interface.py
-            git add -f interface/manifest.json interface/releases/*.html interface/assets/musicas.json interface/assets/CATALOGO_KARAOKE_OFICIAL.pdf
+            git add -f publicar_interface.py interface/palco.html interface/manifest.json interface/releases/*.html interface/assets/musicas.json interface/assets/CATALOGO_KARAOKE_OFICIAL.pdf
             if git diff --cached --quiet; then exit 0; fi
-            git commit -m 'Publica interface e dados atualizáveis do Karaokê'
+            git commit -m 'Corrige origem da publicação: publica palco, não catálogo'
             if git push origin HEAD:main; then exit 0; fi
             sleep 3
           done
