@@ -1,23 +1,29 @@
-CORREÇÃO: CATÁLOGO PDF AUTOMÁTICO — KARAOKÊ DAS CORES
+CORREÇÃO DO CATÁLOGO — KARAOKÊ DAS CORES
 
-O que foi alterado:
-1. A exportação do catálogo continua gerando os TXT e JSON existentes.
-2. No Android, também gera/atualiza CATALOGO_KARAOKE_IMPRESSAO.pdf.
-3. O PDF usa a mesma lista state.list que alimenta a tela do APK, incluindo os códigos e músicas recém-identificados.
-4. O PDF é salvo dentro da pasta "Catálogo Atualizados" na pasta selecionada.
+O que foi separado:
+- index.html: interface leve, sem músicas e sem PDF embutidos.
+- catalogo/musicas.json: os 2.515 registros extraídos do index.html enviado.
+- catalogo/CATALOGO_KARAOKE_OFICIAL.pdf: PDF extraído do HTML enviado.
+- publicar_interface.py: valida e copia os arquivos para interface/assets e gera a versão imutável.
+- .github/workflows/publicar-interface.yml: publica HTML, JSON e PDF sem compilar APK.
 
-IMPORTANTE:
-- Esta correção adiciona uma ponte nativa ao Android (saveCatalogPdf).
-- Portanto, é necessário substituir o MainActivity.java no projeto Android e recompilar o APK uma única vez.
-- O index.html deve ser publicado/instalado como a interface atualizada.
-- Não substitua outros arquivos do projeto.
-- Faça backup dos arquivos originais antes de aplicar.
+INSTALAÇÃO NO GITHUB
+1. Faça backup do repositório antes de substituir arquivos.
+2. Substitua o index.html da raiz pelo index.html deste pacote.
+3. Substitua publicar_interface.py da raiz pelo arquivo deste pacote.
+4. Em .github/workflows, substitua o workflow de publicação da interface pelo publicar-interface.yml.
+   O build.yml do APK NÃO deve ser substituído.
+5. Envie também a pasta catalogo/musicas.json e catalogo/CATALOGO_KARAOKE_OFICIAL.pdf.
+6. Faça commit/push para main.
+7. Abra Actions e execute "Publicar atualização da interface (sem APK)".
+8. Aguarde terminar e depois teste o link publicado.
 
-Teste recomendado:
-1. Instale a versão recompilada.
-2. Selecione a pasta principal KARAOKÊ.
-3. Adicione alguns vídeos de teste.
-4. Aguarde a atualização terminar.
-5. Abra Menu > EXPORTAR LISTAS.
-6. Confira "Catálogo Atualizados/CATALOGO_KARAOKE_IMPRESSAO.pdf".
-7. Compare os códigos no PDF com a busca do catálogo dentro do APK.
+IMPORTANTE
+- O PDF não é mais embutido no HTML; ele fica como arquivo separado.
+- O JSON não é mais embutido no HTML; ele fica como arquivo separado.
+- O pacote mantém os 2.515 registros recebidos, sem reordenar nem renumerar códigos.
+- Não substitua MainActivity.java, boot.html, build.yml nem arquivos do APK.
+- O HTML da interface é pequeno; o tamanho do JSON/PDF não conta para o limite de 300 KiB do HTML.
+
+OBSERVAÇÃO SOBRE A PASTA interface
+A pasta interface/assets, interface/releases e interface/manifest.json será criada/atualizada automaticamente quando o workflow rodar. Não precisa copiar resultados de teste desta pasta.
