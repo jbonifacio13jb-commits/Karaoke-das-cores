@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#101827">
+<title>Karaokê das Cores — Catálogo</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1220;--panel:#121d2e;--panel2:#19263a;--line:#2b3b53;--text:#f4f7fb;--muted:#a9b7ca;--gold:#f5c451;--cyan:#52d6d0}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(1000px 500px at 50% -180px,#263d5d 0%,var(--bg) 65%);color:var(--text);font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
+.wrap{max-width:920px;margin:auto;padding:22px 16px 44px}
+header{text-align:center;padding:14px 0 20px}
+.logo{display:inline-flex;align-items:center;justify-content:center;width:54px;height:54px;border-radius:17px;background:linear-gradient(145deg,#f6d36e,#e99b35);color:#172033;font-size:27px;box-shadow:0 8px 28px #e5a83c33}
+h1{font-size:clamp(24px,5vw,36px);margin:12px 0 5px;letter-spacing:.2px}
+.sub{color:var(--muted);font-size:14px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin:18px 0}
+.stat{background:#121d2e;border:1px solid var(--line);border-radius:14px;padding:13px 8px;text-align:center}
+.stat strong{display:block;font-size:21px;color:var(--gold);font-variant-numeric:tabular-nums}
+.stat span{font-size:11px;color:var(--muted)}
+.searchbox{position:sticky;top:0;z-index:5;background:#0b1220ee;backdrop-filter:blur(12px);padding:10px 0 12px}
+.search{display:flex;align-items:center;gap:10px;background:#17243a;border:1px solid #3a4d68;border-radius:15px;padding:0 14px}
+.search input{width:100%;border:0;outline:0;background:transparent;color:white;font-size:16px;padding:16px 0}
+.search input::placeholder{color:#9aaac0}
+.controls{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+button,.pdf-link{display:inline-block;text-decoration:none;border:1px solid var(--line);background:#17243a;color:var(--text);padding:9px 13px;border-radius:999px;font-weight:650;font-size:12px;cursor:pointer}
+button.active{background:var(--gold);border-color:var(--gold);color:#172033}
+.meta{display:flex;justify-content:space-between;gap:10px;color:var(--muted);font-size:12px;margin:13px 2px}
+.pdf-tools{display:flex;gap:10px;flex-wrap:wrap;margin:0 0 14px}
+.list{display:grid;gap:8px}
+.song{display:grid;grid-template-columns:58px 64px minmax(0,1fr);gap:10px;align-items:center;background:linear-gradient(120deg,#17243a,#121d2e);border:1px solid var(--line);border-radius:13px;padding:9px}
+.cover{display:block;width:58px;height:58px;object-fit:cover;border-radius:9px;border:1px solid #52627b;background:#0b1423;box-shadow:0 3px 10px #0006}
+.cover.missing{display:grid;place-items:center;color:#f5c451;font-size:23px;background:linear-gradient(145deg,#24334a,#101827)}
+.code{font-size:19px;font-weight:850;letter-spacing:.4px;color:var(--gold);font-variant-numeric:tabular-nums}
+.title{font-weight:700;font-size:14px;line-height:1.35;overflow-wrap:anywhere}
+.artist{font-size:12px;color:var(--muted);margin-top:4px;overflow-wrap:anywhere}
+.empty{display:none;text-align:center;padding:34px 12px;color:var(--muted);background:var(--panel);border:1px dashed var(--line);border-radius:14px}
+footer{text-align:center;color:#8292a8;font-size:11px;margin-top:24px;line-height:1.6}
+@media(min-width:680px){.list{grid-template-columns:1fr 1fr}.song{min-height:78px}}
+@media(max-width:420px){.song{grid-template-columns:46px 48px minmax(0,1fr);gap:7px;padding:7px}.cover{width:46px;height:46px}.code{font-size:15px}.title{font-size:12px}.artist{font-size:10px}}
+@media(max-width:600px){.pdf-tools .pdf-link{flex:1;text-align:center}}
+</style>
+<!-- vsk-native-ready-v6 -->
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="logo">♫</div>
+  <h1>KARAOKÊ DAS CORES</h1>
+  <div class="sub">Catálogo de músicas • Pesquise por código, música ou cantor</div>
+</header>
+<section class="stats">
+  <div class="stat"><strong id="totalSongs">—</strong><span>MÚSICAS</span></div>
+  <div class="stat"><strong id="totalArtists">—</strong><span>ARTISTAS / NOMES</span></div>
+  <div class="stat"><strong id="lastCode">—</strong><span>MAIOR CÓDIGO</span></div>
+</section>
+<div class="searchbox">
+  <label class="search"><span aria-hidden="true">⌕</span><input id="q" type="search" placeholder="Digite cantor, música ou código..." autocomplete="off"></label>
+  <div class="controls">
+    <button id="allBtn" class="active" type="button">Todas as músicas</button>
+    <button id="recentBtn" type="button">Últimos códigos</button>
+    <button id="clearBtn" type="button">Limpar busca</button>
+  </div>
+</div>
+<div class="meta"><span id="resultCount">Carregando catálogo…</span><span>Ordem numérica crescente</span></div>
+<section class="pdf-tools" aria-label="Catálogo PDF oficial">
+  <a id="openPdfBtn" class="pdf-link" target="_blank" rel="noopener">📖 Abrir catálogo PDF</a>
+  <a id="downloadPdfBtn" class="pdf-link" download="CATALOGO_KARAOKE_OFICIAL.pdf">⬇ Baixar PDF</a>
+</section>
+<div id="songs" class="list"></div>
+<div id="empty" class="empty">Nenhuma música encontrada. Tente outro nome ou código.</div>
+<footer>
+  Catálogo do Karaokê das Cores • Capas por artista, compartilhadas entre as músicas.<br>
+  Dados, capas e PDF são carregados separadamente para manter a interface leve.
+</footer>
+</div>
+
+<script>
+(function(){
+  const onlineRelease = /\/interface\/releases\//.test(location.pathname);
+  const dataPaths = onlineRelease
+    ? ['../assets/musicas.json']
+    : ['catalogo/musicas.json', '../assets/musicas.json'];
+  const coversPath = onlineRelease ? '../capas.json' : 'catalogo/capas.json';
+  const coverBase = onlineRelease ? '../capas/' : 'catalogo/capas/';
+  const pdfPath = onlineRelease
+    ? '../assets/CATALOGO_KARAOKE_OFICIAL.pdf'
+    : 'catalogo/CATALOGO_KARAOKE_OFICIAL.pdf';
+
+  const q = document.getElementById('q');
+  const list = document.getElementById('songs');
+  const empty = document.getElementById('empty');
+  const resultCount = document.getElementById('resultCount');
+  const allBtn = document.getElementById('allBtn');
+  const recentBtn = document.getElementById('recentBtn');
+
+  document.getElementById('openPdfBtn').href = pdfPath;
+  document.getElementById('downloadPdfBtn').href = pdfPath;
+
+  let songs = [];
+  let recentOnly = false;
+  const coversByArtist = new Map();
+  const coversByCode = new Map();
+
+  const norm = s => String(s || '').normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/[^A-Za-z0-9]+/g, ' ')
+    .trim().replace(/\s+/g, ' ').toLocaleUpperCase('pt-BR');
+  const codeNum = s => Number(String(s || '').replace(/\D/g, '')) || 0;
+
+  function coverFor(song){
+    const artistKey = norm(song.artist);
+    const artistFile = artistKey ? coversByArtist.get(artistKey) : '';
+    const codeFile = coversByCode.get(String(codeNum(song.code)).padStart(4,'0'));
+    return artistFile || codeFile || '';
+  }
+
+  async function loadCovers(){
+    try{
+      const response = await fetch(coversPath, {cache:'no-store'});
+      if(!response.ok) throw new Error('HTTP '+response.status);
+      const doc = await response.json();
+
+      // Formato produzido por atualizar_capas.py: uma capa por artista,
+      // associada a todos os códigos desse artista.
+      for(const item of (Array.isArray(doc.artists) ? doc.artists : [])){
+        const file = String(item.file || '').trim();
+        if(!file) continue;
+        const key = norm(item.name);
+        if(key) coversByArtist.set(key, file);
+        for(const code of (Array.isArray(item.codes) ? item.codes : [])){
+          coversByCode.set(String(codeNum(code)).padStart(4,'0'), file);
+        }
+      }
+      for(const item of (Array.isArray(doc.byCode) ? doc.byCode : [])){
+        const file = String(item.file || '').trim();
+        const code = String(codeNum(item.code)).padStart(4,'0');
+        if(file && code !== '0000' && !coversByCode.has(code)) coversByCode.set(code,file);
+      }
+      return true;
+    }catch(error){
+      console.warn('Índice de capas indisponível; catálogo seguirá sem capas.',error);
+      return false;
+    }
+  }
+
+  function render(){
+    const term = norm(q.value.trim());
+    const last = songs.length ? codeNum(songs[songs.length-1].code) : 0;
+    const rows = songs.filter(s => {
+      if(recentOnly && codeNum(s.code) < Math.max(0,last-29)) return false;
+      return !term || norm(s.code+' '+s.title+' '+s.artist).includes(term);
+    });
+
+    list.innerHTML = '';
+    const frag = document.createDocumentFragment();
+
+    rows.forEach(s => {
+      const card = document.createElement('article');
+      card.className = 'song';
+
+      const coverFile = coverFor(s);
+      let cover;
+      if(coverFile){
+        cover = document.createElement('img');
+        cover.className = 'cover';
+        cover.loading = 'lazy';
+        cover.decoding = 'async';
+        cover.alt = 'Capa de ' + (s.artist || 'artista');
+        cover.src = coverBase + encodeURIComponent(coverFile);
+        cover.addEventListener('error', () => {
+          const fallback = document.createElement('div');
+          fallback.className = 'cover missing';
+          fallback.textContent = '♫';
+          cover.replaceWith(fallback);
+        }, {once:true});
+      }else{
+        cover = document.createElement('div');
+        cover.className = 'cover missing';
+        cover.textContent = '♫';
+        cover.setAttribute('aria-label','Capa não cadastrada');
+      }
+
+      const code = document.createElement('div');
+      code.className = 'code';
+      code.textContent = String(s.code || '').padStart(4,'0');
+
+      const body = document.createElement('div');
+      const title = document.createElement('div');
+      title.className = 'title';
+      title.textContent = s.title || 'Música sem título';
+      const artist = document.createElement('div');
+      artist.className = 'artist';
+      artist.textContent = s.artist || 'Artista não informado';
+
+      body.append(title,artist);
+      card.append(cover,code,body);
+      frag.append(card);
+    });
+
+    list.append(frag);
+    empty.style.display = rows.length ? 'none' : 'block';
+    resultCount.textContent = rows.length.toLocaleString('pt-BR')+' música(s) encontrada(s)';
+  }
+
+  async function loadCatalog(){
+    let lastError;
+    for(const path of dataPaths){
+      try{
+        const response = await fetch(path,{cache:'no-store'});
+        if(!response.ok) throw new Error('HTTP '+response.status);
+        const parsed = await response.json();
+        if(!Array.isArray(parsed)) throw new Error('Formato de catálogo inválido');
+        songs = parsed.slice().sort((a,b)=>codeNum(a.code)-codeNum(b.code));
+
+        const artists = new Set(songs.map(s=>norm(String(s.artist||'').trim())).filter(Boolean));
+        document.getElementById('totalSongs').textContent = songs.length.toLocaleString('pt-BR');
+        document.getElementById('totalArtists').textContent = artists.size.toLocaleString('pt-BR');
+        document.getElementById('lastCode').textContent = songs.length
+          ? String(Math.max(...songs.map(s=>codeNum(s.code)))).padStart(4,'0') : '—';
+
+        await loadCovers();
+        render();
+        return;
+      }catch(error){lastError=error;}
+    }
+    resultCount.textContent = 'Não foi possível carregar a lista de músicas.';
+    empty.textContent = 'Verifique sua conexão ou a publicação dos arquivos do catálogo.';
+    empty.style.display = 'block';
+    console.error('Falha ao carregar catálogo:',lastError);
+  }
+
+  q.addEventListener('input',render);
+  allBtn.addEventListener('click',()=>{
+    recentOnly=false;
+    allBtn.classList.add('active');
+    recentBtn.classList.remove('active');
+    render();
+  });
+  recentBtn.addEventListener('click',()=>{
+    recentOnly=true;
+    recentBtn.classList.add('active');
+    allBtn.classList.remove('active');
+    render();
+  });
+  document.getElementById('clearBtn').addEventListener('click',()=>{
+    q.value='';
+    recentOnly=false;
+    allBtn.classList.add('active');
+    recentBtn.classList.remove('active');
+    render();
+    q.focus();
+  });
+
+  loadCatalog();
+})();
+</script>
+</body>
+</html>
