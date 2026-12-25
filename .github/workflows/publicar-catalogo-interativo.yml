@@ -52,11 +52,11 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-
           test -s interface/index.html
           test -s interface/manifest.json
-          test -s interface/releases/84dc5947c1e83b2cc0a13fc1777edc53e6bb2f4a7b250cc72537625acd1da988.html
+          test -s interface/releases/eff877436bc7799f7b1fa556148067c0cb60e7f2e5aad1a6be1fd8aec4d68fb6.html
           test -s catalogo/index.html
+          test -s catalogo/musicas.json
           test -s catalogo/capas.json
           test -d catalogo/capas
 
@@ -83,17 +83,18 @@ jobs:
           print(f"Índice de capas validado: {len(artists)} artistas e {len(by_code)} capas por código.")
           PY
 
-      - name: Preparar publicação preservando os endereços
+      - name: Preparar publicação sem duplicar capas
         shell: bash
         run: |
           set -euo pipefail
-
           rm -rf site
           mkdir -p site/interface site/catalogo
 
+          # Carregador e versões históricas do catálogo.
           cp -a interface/. site/interface/
           cp catalogo/index.html site/catalogo/index.html
 
+          # Página inicial redireciona para a interface oficial.
           cat > site/index.html <<'HTML'
           <!doctype html>
           <html lang="pt-BR">
@@ -110,39 +111,33 @@ jobs:
           </html>
           HTML
 
-          # Mantém músicas e PDF nos caminhos publicados pela interface.
-          if [ -f catalogo/musicas.json ]; then
-            cp catalogo/musicas.json site/musicas.json
-            cp catalogo/musicas.json site/interface/musicas.json
-            cp catalogo/musicas.json site/catalogo/musicas.json
-          fi
-
-          # O catálogo online busca o índice em /interface/capas.json
-          # e as imagens em /interface/capas/.
+          # O release busca músicas, PDF, índice e imagens relativamente a /interface/releases/.
+          cp catalogo/musicas.json site/interface/musicas.json
+          cp catalogo/CATALOGO_KARAOKE_IMPRESSAO.pdf site/interface/CATALOGO_KARAOKE_IMPRESSAO.pdf
           cp catalogo/capas.json site/interface/capas.json
-          cp -a catalogo/capas site/interface/capas
-          cp catalogo/capas.json site/capas.json
-          cp -a catalogo/capas site/capas
-          cp catalogo/capas.json site/catalogo/capas.json
-          cp -a catalogo/capas site/catalogo/capas
 
-          if [ -f catalogo/CATALOGO_KARAOKE_IMPRESSAO.pdf ]; then
-            cp catalogo/CATALOGO_KARAOKE_IMPRESSAO.pdf site/CATALOGO_KARAOKE_IMPRESSAO.pdf
-            cp catalogo/CATALOGO_KARAOKE_IMPRESSAO.pdf site/catalogo/CATALOGO_KARAOKE_IMPRESSAO.pdf
-          fi
+          # Remove qualquer cópia antiga e mantém UMA única pasta de capas publicada.
+          rm -rf site/interface/capas
+          cp -a catalogo/capas site/interface/capas
 
           touch site/.nojekyll
 
-          find site -maxdepth 4 -type f | sort > /tmp/arquivos-publicacao.txt
-          echo "Arquivos preparados (primeiros 200):"
-          head -n 200 /tmp/arquivos-publicacao.txt
+          find site -maxdepth 5 -type f | sort > /tmp/arquivos-publicacao.txt
+          echo "Arquivos publicados (primeiros 150):"
+          head -n 150 /tmp/arquivos-publicacao.txt
           echo "Total de arquivos: $(wc -l < /tmp/arquivos-publicacao.txt)"
+          echo "Tamanho total do site:"
+          du -sh site
+          echo "Tamanho da pasta única de capas:"
+          du -sh site/interface/capas
 
           test -s site/index.html
           test -s site/interface/index.html
           test -s site/interface/manifest.json
+          test -s site/interface/musicas.json
+          test -s site/interface/CATALOGO_KARAOKE_IMPRESSAO.pdf
           test -s site/interface/capas.json
-          test -s site/interface/releases/84dc5947c1e83b2cc0a13fc1777edc53e6bb2f4a7b250cc72537625acd1da988.html
+          test -s site/interface/releases/eff877436bc7799f7b1fa556148067c0cb60e7f2e5aad1a6be1fd8aec4d68fb6.html
           test -d site/interface/capas
 
       - name: Configurar GitHub Pages
