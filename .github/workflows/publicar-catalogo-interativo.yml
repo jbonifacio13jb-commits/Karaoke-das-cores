@@ -52,10 +52,6 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          test -s interface/index.html
-          test -s interface/manifest.json
-          RELEASE_SHA=$(python3 -c 'import json; print(json.load(open("interface/manifest.json"))["sha256"])')
-          test -s "interface/releases/${RELEASE_SHA}.html"
           test -s catalogo/index.html
           test -s catalogo/musicas.json
           test -s catalogo/capas.json
@@ -127,13 +123,10 @@ jobs:
           grep -q 'Karaokê das Cores — Catálogo' site/catalogo/index.html
           grep -q './interface/musicas.json' site/index.html
           grep -q '../interface/musicas.json' site/catalogo/index.html
-          test -s site/interface/index.html
-          test -s site/interface/manifest.json
+          echo "Validando arquivos usados pelo catálogo independente..."
           test -s site/interface/musicas.json
           test -s site/interface/CATALOGO_KARAOKE_IMPRESSAO.pdf
           test -s site/interface/capas.json
-          RELEASE_SHA=$(python3 -c 'import json; print(json.load(open("site/interface/manifest.json"))["sha256"])')
-          test -s "site/interface/releases/${RELEASE_SHA}.html"
           test -d site/interface/capas
 
       - name: Configurar GitHub Pages
