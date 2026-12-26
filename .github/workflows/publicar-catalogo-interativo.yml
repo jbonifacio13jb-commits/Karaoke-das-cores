@@ -54,18 +54,7 @@ jobs:
           set -euo pipefail
           test -s interface/index.html
           test -s interface/manifest.json
-          python3 - <<'PY'
-          import json
-          from pathlib import Path
-          manifest = json.loads(Path("interface/manifest.json").read_text(encoding="utf-8"))
-          digest = manifest.get("sha256", "")
-          if len(digest) != 64 or any(c not in "0123456789abcdef" for c in digest.lower()):
-              raise SystemExit("::error::SHA-256 inválido no interface/manifest.json")
-          release = Path("interface/releases") / f"{digest}.html"
-          if not release.is_file() or release.stat().st_size == 0:
-              raise SystemExit(f"::error::Release indicado pelo manifesto não encontrado: {release}")
-          print(f"Release atual validado: {release}")
-          PY
+          test -s interface/releases/eff877436bc7799f7b1fa556148067c0cb60e7f2e5aad1a6be1fd8aec4d68fb6.html
           test -s catalogo/index.html
           test -s catalogo/musicas.json
           test -s catalogo/capas.json
@@ -105,22 +94,12 @@ jobs:
           cp -a interface/. site/interface/
           cp catalogo/index.html site/catalogo/index.html
 
-          # Página inicial redireciona para a interface oficial.
-          cat > site/index.html <<'HTML'
-          <!doctype html>
-          <html lang="pt-BR">
-          <head>
-            <meta charset="utf-8">
-            <meta name="viewport" content="width=device-width, initial-scale=1">
-            <meta http-equiv="refresh" content="0; url=./interface/">
-            <title>Karaokê das Cores</title>
-          </head>
-          <body>
-            <p><a href="./interface/">Abrir catálogo do Karaokê das Cores</a></p>
-            <script>location.replace('./interface/');</script>
-          </body>
-          </html>
-          HTML
+          # Publica o catálogo independente nos dois endereços.
+          # /catalogo/ mantém os caminhos ../interface/ usados pelo HTML original.
+          cp catalogo/index.html site/catalogo/index.html
+          cp catalogo/index.html site/index.html
+          # Na raiz, os caminhos relativos precisam apontar para ./interface/.
+          sed -i 's#../interface/#./interface/#g' site/index.html
 
           # O release busca músicas, PDF, índice e imagens relativamente a /interface/releases/.
           cp catalogo/musicas.json site/interface/musicas.json
@@ -140,9 +119,13 @@ jobs:
           echo "Tamanho total do site:"
           du -sh site
           echo "Tamanho da pasta única de capas:"
-          du -sh site/interface/capas || true
+          du -sh site/interface/capas
 
           test -s site/index.html
+          grep -q 'Karaokê das Cores — Catálogo' site/index.html
+          grep -q 'Karaokê das Cores — Catálogo' site/catalogo/index.html
+          grep -q './interface/musicas.json' site/index.html
+          grep -q '../interface/musicas.json' site/catalogo/index.html
           test -s site/interface/index.html
           test -s site/interface/manifest.json
           test -s site/interface/musicas.json
@@ -153,10 +136,12 @@ jobs:
           from pathlib import Path
           manifest = json.loads(Path("site/interface/manifest.json").read_text(encoding="utf-8"))
           digest = manifest.get("sha256", "")
+          if len(digest) != 64 or any(c not in "0123456789abcdef" for c in digest.lower()):
+              raise SystemExit("::error::SHA-256 inválido no manifest.json")
           release = Path("site/interface/releases") / f"{digest}.html"
           if not release.is_file() or release.stat().st_size == 0:
-              raise SystemExit(f"::error::Release publicado não encontrado: {release}")
-          print(f"Release publicado validado: {release}")
+              raise SystemExit(f"::error::Release indicado pelo manifesto não existe: {release}")
+          print(f"Release validado dinamicamente: {release}")
           PY
           test -d site/interface/capas
 
