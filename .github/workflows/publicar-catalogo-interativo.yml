@@ -16,7 +16,7 @@ permissions:
   id-token: write
 
 concurrency:
-  group: pages
+  group: github-pages
   cancel-in-progress: true
 
 jobs:
@@ -32,35 +32,31 @@ jobs:
       - name: Configurar GitHub Pages
         uses: actions/configure-pages@v5
 
-      - name: Preparar catálogo e palco
+      - name: Preparar publicação
         shell: bash
         run: |
-          set -e
+          set -euo pipefail
           rm -rf site
           mkdir -p site/interface site/catalogo
 
-          # Preserva a interface do palco e seus arquivos atuais.
+          # Preserva a interface atual do palco sem modificá-la.
           cp -a interface/. site/interface/
 
-          # Publica o catálogo independente no endereço usado pelo QR atual.
-          cp catalogo/index.html site/catalogo/index.html
-
-          # Publica também na raiz, ajustando somente os caminhos relativos.
+          # Publica o catálogo completo com seus próprios dados, capas e PDF.
+          cp -a catalogo/. site/catalogo/
           cp catalogo/index.html site/index.html
-          sed -i 's#../interface/#./interface/#g' site/index.html
 
-          # Dados, PDF e capas do catálogo ficam em /interface/.
-          cp catalogo/musicas.json site/interface/musicas.json
-          cp catalogo/CATALOGO_KARAOKE_IMPRESSAO.pdf site/interface/CATALOGO_KARAOKE_IMPRESSAO.pdf
-          cp catalogo/capas.json site/interface/capas.json
-          rm -rf site/interface/capas
-          cp -a catalogo/capas site/interface/capas
+          # Confere os arquivos realmente usados pelo catálogo.
+          test -s site/catalogo/index.html
+          test -s site/catalogo/musicas.json
+          test -s site/catalogo/capas.json
+          test -s site/catalogo/CATALOGO_KARAOKE_IMPRESSAO.pdf
+          test -d site/catalogo/capas
+          test -s site/index.html
 
+          echo "Músicas: $(python3 -c "import json; print(len(json.load(open('site/catalogo/musicas.json', encoding='utf-8'))))")"
+          echo "Capas: $(find site/catalogo/capas -type f | wc -l)"
           touch site/.nojekyll
-
-          echo "Catálogo publicado em / e /catalogo/."
-          echo "Palco preservado em /interface/."
-          echo "QR Code qrlista.png não foi alterado."
 
       - name: Enviar página
         uses: actions/upload-pages-artifact@v3
