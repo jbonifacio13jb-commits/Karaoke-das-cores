@@ -1,6 +1,6 @@
 name: Build APK Videoke Show
 
-# Só execute quando houver mudança nativa ou para instalar a base 6.0.
+# Executar manualmente, após publicar a interface quando houver alteração de palco.
 on:
   workflow_dispatch:
 
@@ -39,8 +39,15 @@ jobs:
           mkdir -p app/src/main/java/br/com/ursoplayer/karaoke
           mkdir -p app/src/main/assets
 
+          # A origem nativa é o boot.html; o palco REAL está em interface/palco.html.
+          # Nunca confundir o palco com o index.html do catálogo da raiz.
+          test -s boot.html
+          test -s interface/palco.html
+          grep -q 'vsk-native-ready-v6' interface/palco.html
+          grep -q 'escolherPastaUsbVsk' interface/palco.html
+          grep -q 'class UsbMediaProvider' MainActivity.java
           cp boot.html app/src/main/assets/index.html
-          cp index.html app/src/main/assets/interface_bundled.html
+          cp interface/palco.html app/src/main/assets/interface_bundled.html
           mkdir -p app/src/main/assets/catalogo
           cp catalogo/musicas.json app/src/main/assets/catalogo/musicas.json
           cp catalogo/cantores.json app/src/main/assets/catalogo/cantores.json
@@ -57,17 +64,22 @@ jobs:
             fi
           done
 
-          cat << 'EOF' > settings.gradle
+          mkdir -p app/src/main/res/drawable-nodpi
+          if [ -s .github/scripts/karaoke_tv_banner.png ]; then
+            cp .github/scripts/karaoke_tv_banner.png app/src/main/res/drawable-nodpi/karaoke_tv_banner.png
+          fi
+
+          cat << 'GRADLE_SETTINGS' > settings.gradle
           rootProject.name = "VideokeShow"
           include ':app'
-          EOF
+          GRADLE_SETTINGS
 
-          cat << 'EOF' > gradle.properties
+          cat << 'GRADLE_PROPERTIES' > gradle.properties
           android.useAndroidX=true
           android.enableJetifier=true
-          EOF
+          GRADLE_PROPERTIES
 
-          cat << 'EOF' > build.gradle
+          cat << 'GRADLE_ROOT' > build.gradle
           buildscript {
               repositories { google(); mavenCentral() }
               dependencies { classpath 'com.android.tools.build:gradle:8.2.2' }
@@ -75,9 +87,9 @@ jobs:
           allprojects {
               repositories { google(); mavenCentral() }
           }
-          EOF
+          GRADLE_ROOT
 
-          cat << 'EOF' > app/build.gradle
+          cat << 'GRADLE_APP' > app/build.gradle
           apply plugin: 'com.android.application'
           android {
               namespace 'br.com.ursoplayer.karaoke'
@@ -85,9 +97,11 @@ jobs:
               defaultConfig {
                   applicationId "br.com.ursoplayer.karaoke"
                   minSdk 21
-                  targetSdk 34
-                  versionCode 14
-                  versionName "6.0"
+                  // A alternativa USB nativa usa as permissoes de acesso legado.
+                  // Mantem o target 28 declarado no manifesto fonte do projeto.
+                  targetSdk 28
+                  versionCode 15
+                  versionName "6.1"
               }
               buildTypes {
                   debug {
@@ -102,35 +116,57 @@ jobs:
           dependencies {
               implementation 'androidx.documentfile:documentfile:1.0.1'
           }
-          EOF
+          GRADLE_APP
 
-          cat << 'EOF' > app/src/main/AndroidManifest.xml
-          <?xml version="1.0" encoding="utf-8"?>
-          <manifest xmlns:android="http://schemas.android.com/apk/res/android">
-              <uses-permission android:name="android.permission.INTERNET" />
-              <uses-feature android:name="android.hardware.touchscreen" android:required="false" />
-              <uses-feature android:name="android.software.leanback" android:required="false" />
-              <application
-                  android:allowBackup="false"
-                  android:hardwareAccelerated="true"
-                  android:label="VIDEOKE SHOW"
-                  android:icon="@mipmap/ic_launcher"
-                  android:theme="@android:style/Theme.NoTitleBar.Fullscreen">
-                  <activity
-                      android:name=".MainActivity"
-                      android:exported="true"
-                      android:launchMode="singleTask"
-                      android:screenOrientation="sensorLandscape"
-                      android:configChanges="orientation|screenSize|keyboard|keyboardHidden|navigation">
-                      <intent-filter>
-                          <action android:name="android.intent.action.MAIN" />
-                          <category android:name="android.intent.category.LAUNCHER" />
-                          <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
-                      </intent-filter>
-                  </activity>
-              </application>
-          </manifest>
-          EOF
+          # Usar o manifesto fonte com as permissoes e o provider de USB.
+          # Gradle define namespace, minSdk, targetSdk e versao na etapa acima.
+          python3 - <<'PY_MANIFEST'
+          from pathlib import Path
+          import xml.etree.ElementTree as ET
+
+          ns = "http://schemas.android.com/apk/res/android"
+          ET.register_namespace("android", ns)
+          def attr(name):
+              return "{" + ns + "}" + name
+
+          tree = ET.parse("AndroidManifest.xml")
+          root = tree.getroot()
+          assert root.tag == "manifest"
+          root.attrib.pop("package", None)
+          root.attrib.pop(attr("versionCode"), None)
+          root.attrib.pop(attr("versionName"), None)
+          uses_sdk = root.find("uses-sdk")
+          if uses_sdk is not None:
+              root.remove(uses_sdk)
+
+          permissions = {p.get(attr("name")) for p in root.findall("uses-permission")}
+          required = {"android.permission.INTERNET", "android.permission.READ_EXTERNAL_STORAGE", "android.permission.WRITE_EXTERNAL_STORAGE"}
+          assert required <= permissions, "Manifesto fonte sem permissoes de armazenamento."
+
+          app = root.find("application")
+          assert app is not None, "Manifesto fonte sem application."
+          provider = next((p for p in app.findall("provider") if p.get(attr("authorities")) == "br.com.ursoplayer.karaoke.usbmedia"), None)
+          assert provider is not None and provider.get(attr("name")) == ".MainActivity$UsbMediaProvider", "Provider USB ausente."
+          assert provider.get(attr("exported")) == "false", "Provider USB deve permanecer privado."
+          assert provider.get(attr("grantUriPermissions")) == "false"
+          app.set(attr("icon"), "@mipmap/ic_launcher")
+          app.set(attr("roundIcon"), "@mipmap/ic_launcher")
+          app.set(attr("usesCleartextTraffic"), "false")
+          app.set(attr("requestLegacyExternalStorage"), "true")
+          banner = Path("app/src/main/res/drawable-nodpi/karaoke_tv_banner.png")
+          app.set(attr("banner"), "@drawable/karaoke_tv_banner" if banner.is_file() else "@mipmap/ic_launcher")
+          activity = next((a for a in app.findall("activity") if a.get(attr("name")) == ".MainActivity"), None)
+          assert activity is not None, "MainActivity ausente."
+          activity.set(attr("screenOrientation"), "sensorLandscape")
+          config = activity.get(attr("configChanges"), "").split("|")
+          if "navigation" not in config:
+              config.append("navigation")
+          activity.set(attr("configChanges"), "|".join(filter(None, config)))
+          tree.write("app/src/main/AndroidManifest.xml", encoding="utf-8", xml_declaration=True)
+
+          print("Manifesto do projeto utilizado: USB autorizado apenas pelo fluxo nativo.")
+          print("Palco atualizado empacotado: interface/palco.html.")
+          PY_MANIFEST
 
           cp MainActivity.java app/src/main/java/br/com/ursoplayer/karaoke/MainActivity.java
 
@@ -138,13 +174,13 @@ jobs:
             gradle wrapper --gradle-version 8.5
           else
             mkdir -p gradle/wrapper
-            cat << 'EOF' > gradle/wrapper/gradle-wrapper.properties
+            cat << 'WRAPPER_PROPERTIES' > gradle/wrapper/gradle-wrapper.properties
           distributionBase=GRADLE_USER_HOME
           distributionPath=wrapper/dists
           distributionUrl=https\://services.gradle.org/distributions/gradle-8.5-bin.zip
           zipStoreBase=GRADLE_USER_HOME
           zipStorePath=wrapper/dists
-          EOF
+          WRAPPER_PROPERTIES
             curl -fsSL https://raw.githubusercontent.com/gradle/gradle/v8.5.0/gradle/wrapper/gradle-wrapper.jar -o gradle/wrapper/gradle-wrapper.jar
             curl -fsSL https://raw.githubusercontent.com/gradle/gradle/v8.5.0/gradlew -o gradlew
             chmod +x gradlew
