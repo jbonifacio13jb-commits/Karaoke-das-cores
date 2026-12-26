@@ -17,6 +17,21 @@ import javax.crypto.SecretKey;
 import javax.crypto.spec.GCMParameterSpec;
 import android.app.UiModeManager;
 import android.content.Context;
+import android.content.ContentProvider;
+import android.content.ContentValues;
+import android.content.pm.PackageManager;
+import android.database.Cursor;
+import android.database.MatrixCursor;
+import android.os.Environment;
+import android.os.ParcelFileDescriptor;
+import android.provider.OpenableColumns;
+import android.webkit.MimeTypeMap;
+import java.io.FileNotFoundException;
+import java.io.FileInputStream;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.Locale;
+import java.util.concurrent.ConcurrentHashMap;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.pm.ActivityInfo;
@@ -61,6 +76,12 @@ import java.nio.charset.StandardCharsets;
 
 public class MainActivity extends Activity {
     private static final int REQ_FOLDER = 1001;
+    private static final int REQ_USB_PERMISSIONS = 1002;
+    private static final String USB_AUTHORITY = "br.com.ursoplayer.karaoke.usbmedia";
+    private static final ConcurrentHashMap<String, File> USB_MEDIA = new ConcurrentHashMap<>();
+    private static volatile File usbMediaRoot;
+    private volatile boolean folderPickerOpen = false;
+    private boolean initialFolderPending = false;
     private WebView webView;
     private volatile Uri rootTreeUri;
     private final ExecutorService remotePool = Executors.newFixedThreadPool(4);
@@ -99,6 +120,8 @@ public class MainActivity extends Activity {
 
         webView = new WebView(this);
         setContentView(webView);
+        webView.setFocusableInTouchMode(true);
+        webView.requestFocus();
 
         WebSettings ws = webView.getSettings();
         ws.setJavaScriptEnabled(true);
@@ -149,15 +172,337 @@ public class MainActivity extends Activity {
         super.onDestroy();
     }
 
+    // SAF continua sendo o caminho principal no celular; TVs sem DocumentsUI
+    // recebem um navegador nativo de unidades, controlável pelo controle remoto.
     private void openFolderPicker() {
         runOnUiThread(() -> {
+            initialFolderPending = false;
+            if (folderPickerOpen || isFinishing() || isDestroyed()) return;
+            if (scanning.get()) {
+                notifyFolderPickerClosed();
+                Toast.makeText(this, "Aguarde a leitura da pasta terminar.", Toast.LENGTH_SHORT).show();
+                return;
+            }
+            folderPickerOpen = true;
             Intent intent = new Intent(Intent.ACTION_OPEN_DOCUMENT_TREE);
-            intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_GRANT_WRITE_URI_PERMISSION | Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION);
+            intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_GRANT_WRITE_URI_PERMISSION |
+                    Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION | Intent.FLAG_GRANT_PREFIX_URI_PERMISSION);
             try { startActivityForResult(intent, REQ_FOLDER); }
             catch (Exception e) {
-                Toast.makeText(this, "Seletor de pastas indisponível.", Toast.LENGTH_LONG).show();
+                folderPickerOpen = false;
+                openUsbFolderPicker();
             }
         });
+    }
+
+    private void notifyFolderPickerClosed() {
+        if (webView != null)
+            webView.evaluateJavascript("if(window.onNativeFolderPickerClosed) window.onNativeFolderPickerClosed();", null);
+    }
+
+    private void openInitialFolderIfPending() {
+        if (initialFolderPending && !isFinishing() && !isDestroyed()) openFolderPicker();
+    }
+
+    private void cancelUsbPicker() {
+        folderPickerOpen = false;
+        notifyFolderPickerClosed();
+        hideSystemUI();
+    }
+
+    private void openUsbFolderPicker() {
+        runOnUiThread(() -> {
+            initialFolderPending = false;
+            if (folderPickerOpen || isFinishing() || isDestroyed()) return;
+            if (scanning.get()) {
+                notifyFolderPickerClosed();
+                Toast.makeText(this, "Aguarde a leitura da pasta terminar.", Toast.LENGTH_SHORT).show();
+                return;
+            }
+            folderPickerOpen = true;
+            // A versão atual do projeto usa targetSdk 28: acesso legado a volumes.
+            // Estas permissões são pedidas SOMENTE ao entrar no seletor alternativo.
+            if (Build.VERSION.SDK_INT >= 23) {
+                ArrayList<String> missing = new ArrayList<>();
+                if (checkSelfPermission(android.Manifest.permission.READ_EXTERNAL_STORAGE) != PackageManager.PERMISSION_GRANTED)
+                    missing.add(android.Manifest.permission.READ_EXTERNAL_STORAGE);
+                if (checkSelfPermission(android.Manifest.permission.WRITE_EXTERNAL_STORAGE) != PackageManager.PERMISSION_GRANTED)
+                    missing.add(android.Manifest.permission.WRITE_EXTERNAL_STORAGE);
+                if (!missing.isEmpty()) {
+                    try {
+                        requestPermissions(missing.toArray(new String[0]), REQ_USB_PERMISSIONS);
+                        return;
+                    } catch (Exception ignored) {}
+                }
+            }
+            showUsbVolumes();
+        });
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] grantResults) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults);
+        if (requestCode == REQ_USB_PERMISSIONS && folderPickerOpen && !isFinishing() && !isDestroyed()) {
+            showUsbVolumes();
+        }
+    }
+
+    private static boolean within(File root, File child) {
+        if (root == null || child == null) return false;
+        String base = root.getPath(), path = child.getPath();
+        return path.equals(base) || path.startsWith(base + File.separator);
+    }
+
+    private static void addVolume(LinkedHashMap<String, File> roots, File dir) {
+        if (dir == null) return;
+        try {
+            File actual = dir.getCanonicalFile();
+            if (actual.isDirectory() && actual.canRead() && actual.listFiles() != null)
+                roots.put(actual.getPath(), actual);
+        } catch (Exception ignored) {}
+    }
+
+    private LinkedHashMap<String, File> usbVolumes() {
+        LinkedHashMap<String, File> roots = new LinkedHashMap<>();
+        // Diretórios externos específicos do app identificam cada volume montado.
+        try {
+            for (File external : getExternalFilesDirs(null)) {
+                if (external == null) continue;
+                File dir = external;
+                for (int n = 0; n < 4 && dir != null; n++) dir = dir.getParentFile();
+                addVolume(roots, dir);
+            }
+        } catch (Exception ignored) {}
+        // Android e Fire OS variam nos locais de montagem dos discos.
+        try {
+            android.os.storage.StorageManager sm = (android.os.storage.StorageManager) getSystemService(Context.STORAGE_SERVICE);
+            if (sm != null && Build.VERSION.SDK_INT >= 24) {
+                Object volumes = sm.getClass().getMethod("getStorageVolumes").invoke(sm);
+                if (volumes instanceof Iterable) for (Object volume : (Iterable<?>) volumes) {
+                    try {
+                        Object path = volume.getClass().getMethod("getDirectory").invoke(volume);
+                        if (path instanceof File) addVolume(roots, (File) path);
+                    } catch (Exception ignored) {
+                        try {
+                            Object uuid = volume.getClass().getMethod("getUuid").invoke(volume);
+                            if (uuid instanceof String && !((String) uuid).isEmpty())
+                                addVolume(roots, new File("/storage", (String) uuid));
+                        } catch (Exception ignored2) {}
+                    }
+                }
+            }
+        } catch (Exception ignored) {}
+        for (String mount : new String[]{"/storage", "/mnt/media_rw", "/mnt/usb_storage", "/mnt/usb", "/mnt/sata", "/mnt/usbhost", "/mnt/usbhost1", "/mnt/usbhost2", "/mnt/usbhost3"}) {
+            File base = new File(mount);
+            if (!mount.equals("/storage") && !mount.equals("/mnt/media_rw")) addVolume(roots, base);
+            File[] children = base.listFiles();
+            if (children == null) continue;
+            for (File child : children) {
+                if ("emulated".equals(child.getName()) || "self".equals(child.getName()) || child.getName().startsWith(".")) continue;
+                addVolume(roots, child);
+            }
+        }
+        addVolume(roots, Environment.getExternalStorageDirectory());
+        // Não oferecer entradas internas do sistema ou ancestrais redundantes.
+        roots.remove("/");
+        roots.remove("/storage");
+        roots.remove("/storage/emulated");
+        roots.remove("/data");
+        return roots;
+    }
+
+    private void showUsbVolumes() {
+        if (!folderPickerOpen || isFinishing() || isDestroyed()) return;
+        ArrayList<File> disks = new ArrayList<>(usbVolumes().values());
+        File internal = Environment.getExternalStorageDirectory();
+        String internalPath = "";
+        try { internalPath = internal.getCanonicalPath(); } catch (Exception ignored) {}
+        final String internalCanonical = internalPath;
+        java.util.Collections.sort(disks, (a,b) -> Boolean.compare(a.getPath().equals(internalCanonical), b.getPath().equals(internalCanonical)));
+        if (disks.isEmpty()) {
+            new AlertDialog.Builder(this)
+                .setTitle("Nenhuma unidade acessível")
+                .setMessage("Conecte o pendrive e permita o acesso a arquivos nas configurações da TV. Depois tente novamente.")
+                .setPositiveButton("Tentar novamente", (d,w) -> { folderPickerOpen = false; openUsbFolderPicker(); })
+                .setNegativeButton("Cancelar", (d,w) -> cancelUsbPicker())
+                .setOnCancelListener(d -> cancelUsbPicker()).show();
+            return;
+        }
+        String[] labels = new String[disks.size()];
+        for (int n = 0; n < disks.size(); n++) {
+            File disk = disks.get(n);
+            labels[n] = (disk.getPath().equals(internalCanonical) ? "Memória interna" : "Unidade / USB") + "\n" + disk.getPath();
+        }
+        new AlertDialog.Builder(this)
+            .setTitle("Escolher unidade do karaokê")
+            .setItems(labels, (d,w) -> showUsbDirectory(disks.get(w), disks.get(w)))
+            .setNegativeButton("Cancelar", (d,w) -> cancelUsbPicker())
+            .setOnCancelListener(d -> cancelUsbPicker()).show();
+    }
+
+    private void showUsbDirectory(File volume, File current) {
+        if (!folderPickerOpen || isFinishing() || isDestroyed()) return;
+        File[] children = current.listFiles();
+        if (children == null) {
+            new AlertDialog.Builder(this).setTitle("Pasta indisponível")
+                .setMessage("A TV não permitiu a leitura desta pasta. Escolha outra unidade ou verifique a permissão de arquivos.")
+                .setPositiveButton("Voltar", (d,w) -> showUsbVolumes())
+                .setNegativeButton("Cancelar", (d,w) -> cancelUsbPicker())
+                .setOnCancelListener(d -> cancelUsbPicker()).show();
+            return;
+        }
+        ArrayList<File> folders = new ArrayList<>();
+        for (File child : children) try {
+            File actual = child.getCanonicalFile();
+            if (!within(volume, actual) || !actual.equals(child.getAbsoluteFile()) || !actual.isDirectory()
+                    || !actual.canRead() || child.getName().startsWith(".") || "Android".equalsIgnoreCase(child.getName())) continue;
+            folders.add(actual);
+        } catch (Exception ignored) {}
+        java.util.Collections.sort(folders, (a,b) -> a.getName().compareToIgnoreCase(b.getName()));
+        String[] names = new String[folders.size()];
+        for (int n=0; n<folders.size(); n++) names[n] = "📁 " + folders.get(n).getName();
+        new AlertDialog.Builder(this)
+            .setTitle("Pasta: " + current.getName())
+            .setItems(names, (d,w) -> showUsbDirectory(volume, folders.get(w)))
+            .setPositiveButton("Usar esta pasta", (d,w) -> selectUsbFolder(volume, current))
+            .setNeutralButton("Voltar", (d,w) -> {
+                File parent = current.getParentFile();
+                if (current.equals(volume) || !within(volume,parent)) showUsbVolumes();
+                else showUsbDirectory(volume,parent);
+            })
+            .setNegativeButton("Cancelar", (d,w) -> cancelUsbPicker())
+            .setOnCancelListener(d -> cancelUsbPicker()).show();
+    }
+
+    private void selectUsbFolder(File volume, File directory) {
+        if (!folderPickerOpen) return;
+        try {
+            File root = directory.getCanonicalFile();
+            if (!within(volume, root) || !root.isDirectory() || root.listFiles() == null)
+                throw new IllegalStateException("Pasta indisponível");
+            folderPickerOpen = false;
+            setSelectedFolder(Uri.fromFile(root));
+            scanFolderAsync(false);
+        } catch (Exception e) {
+            cancelUsbPicker();
+            Toast.makeText(this, "Não foi possível abrir a pasta USB.", Toast.LENGTH_LONG).show();
+        }
+    }
+
+    private void setSelectedFolder(Uri uri) {
+        if (uri == null) return;
+        if ("file".equals(uri.getScheme())) {
+            try {
+                File root = new File(uri.getPath()).getCanonicalFile();
+                if (!root.equals(usbMediaRoot)) {
+                    USB_MEDIA.clear();
+                    usbMediaRoot = root;
+                }
+            } catch (Exception e) { throw new IllegalStateException(e); }
+        } else {
+            usbMediaRoot = null;
+            USB_MEDIA.clear();
+        }
+        rootTreeUri = uri;
+        getSharedPreferences("karaoke_prefs", MODE_PRIVATE).edit().putString("tree_uri", uri.toString()).apply();
+    }
+
+    private DocumentFile selectedDocument(Uri uri) {
+        if (uri == null) return null;
+        if ("file".equals(uri.getScheme())) {
+            if (uri.getPath() == null) return null;
+            File root = new File(uri.getPath());
+            return root.isDirectory() && root.listFiles() != null ? DocumentFile.fromFile(root) : null;
+        }
+        if ("content".equals(uri.getScheme())) return DocumentFile.fromTreeUri(this, uri);
+        return null;
+    }
+
+    // RawDocumentFile pode acrescentar extensões; no modo USB direto usamos o nome exato.
+    private DocumentFile createNamedFile(DocumentFile directory, String mime, String name) throws Exception {
+        if (directory == null) return null;
+        Uri uri = directory.getUri();
+        if ("file".equals(uri.getScheme())) {
+            File dir = new File(uri.getPath()).getCanonicalFile();
+            File child = new File(dir,name).getCanonicalFile();
+            if (!within(usbMediaRoot,dir) || !dir.equals(child.getParentFile())) return null;
+            if (!child.exists() && !child.createNewFile()) return null;
+            return DocumentFile.fromFile(child);
+        }
+        return directory.createFile(mime,name);
+    }
+
+    private InputStream openSelectedInput(Uri uri) throws Exception {
+        if ("file".equals(uri.getScheme())) {
+            File file = new File(uri.getPath()).getCanonicalFile();
+            if (!within(usbMediaRoot,file)) throw new SecurityException("Fora da pasta selecionada");
+            return new FileInputStream(file);
+        }
+        return getContentResolver().openInputStream(uri);
+    }
+
+    private OutputStream openSelectedOutput(Uri uri) throws Exception {
+        if ("file".equals(uri.getScheme())) {
+            File file = new File(uri.getPath()).getCanonicalFile();
+            if (!within(usbMediaRoot,file)) throw new SecurityException("Fora da pasta selecionada");
+            return new FileOutputStream(file,false);
+        }
+        return getContentResolver().openOutputStream(uri,"wt");
+    }
+
+    // O WebView continua sem acesso genérico a file://. Só recebe URIs de leitura
+    // dos arquivos efetivamente encontrados dentro da pasta escolhida pelo usuário.
+    private Uri playbackUri(DocumentFile entry) throws Exception {
+        Uri original = entry.getUri();
+        if (!"file".equals(original.getScheme())) return original;
+        File file = new File(original.getPath()).getCanonicalFile();
+        if (!within(usbMediaRoot,file) || !file.isFile()) throw new SecurityException("Fora da pasta selecionada");
+        String id = sha256(file.getPath().getBytes(StandardCharsets.UTF_8));
+        USB_MEDIA.put(id,file);
+        return new Uri.Builder().scheme("content").authority(USB_AUTHORITY).appendPath(id).appendPath(file.getName()).build();
+    }
+
+    public static class UsbMediaProvider extends ContentProvider {
+        @Override public boolean onCreate() { return true; }
+        private File getFile(Uri uri) {
+            if (uri == null || !USB_AUTHORITY.equals(uri.getAuthority()) || uri.getPathSegments().size() != 2) return null;
+            File file = USB_MEDIA.get(uri.getPathSegments().get(0));
+            try {
+                if (file == null || !file.getName().equals(uri.getLastPathSegment())) return null;
+                File actual = file.getCanonicalFile();
+                return within(usbMediaRoot, actual) && actual.equals(file) && actual.isFile() ? actual : null;
+            } catch (Exception e) { return null; }
+        }
+        @Override public ParcelFileDescriptor openFile(Uri uri, String mode) throws FileNotFoundException {
+            File file = getFile(uri);
+            if (file == null || !"r".equals(mode)) throw new FileNotFoundException("Arquivo não autorizado");
+            return ParcelFileDescriptor.open(file, ParcelFileDescriptor.MODE_READ_ONLY);
+        }
+        @Override public String getType(Uri uri) {
+            File file = getFile(uri);
+            if (file == null) return null;
+            String name = file.getName().toLowerCase(Locale.ROOT);
+            int dot = name.lastIndexOf('.');
+            String type = dot < 0 ? null : MimeTypeMap.getSingleton().getMimeTypeFromExtension(name.substring(dot + 1));
+            return type == null ? "application/octet-stream" : type;
+        }
+        @Override public Cursor query(Uri uri, String[] projection, String selection, String[] args, String order) {
+            File file = getFile(uri);
+            String[] columns = projection != null ? projection : new String[]{OpenableColumns.DISPLAY_NAME, OpenableColumns.SIZE};
+            MatrixCursor cursor = new MatrixCursor(columns);
+            if (file != null) {
+                Object[] row = new Object[columns.length];
+                for (int n = 0; n < columns.length; n++) {
+                    if (OpenableColumns.DISPLAY_NAME.equals(columns[n])) row[n] = file.getName();
+                    else if (OpenableColumns.SIZE.equals(columns[n])) row[n] = file.length();
+                }
+                cursor.addRow(row);
+            }
+            return cursor;
+        }
+        @Override public Uri insert(Uri uri, ContentValues values) { throw new UnsupportedOperationException("Somente leitura"); }
+        @Override public int update(Uri uri, ContentValues values, String where, String[] args) { throw new UnsupportedOperationException("Somente leitura"); }
+        @Override public int delete(Uri uri, String where, String[] args) { throw new UnsupportedOperationException("Somente leitura"); }
     }
 
     private void finishKaraoke() {
@@ -240,12 +585,16 @@ public class MainActivity extends Activity {
     @Override
     protected void onActivityResult(int requestCode, int resultCode, Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
-        if (requestCode == REQ_FOLDER && resultCode == RESULT_OK && data != null && data.getData() != null) {
-            rootTreeUri = data.getData();
+        if (requestCode != REQ_FOLDER) return;
+        folderPickerOpen = false;
+        if (resultCode == RESULT_OK && data != null && data.getData() != null) {
+            Uri selected = data.getData();
             final int takeFlags = data.getFlags() & (Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_GRANT_WRITE_URI_PERMISSION);
-            try { getContentResolver().takePersistableUriPermission(rootTreeUri, takeFlags); } catch (Exception ignored) {}
-            getSharedPreferences("karaoke_prefs", MODE_PRIVATE).edit().putString("tree_uri", rootTreeUri.toString()).apply();
+            try { getContentResolver().takePersistableUriPermission(selected, takeFlags); } catch (Exception ignored) {}
+            setSelectedFolder(selected);
             scanFolderAsync(false);
+        } else {
+            notifyFolderPickerClosed();
         }
     }
 
@@ -258,7 +607,7 @@ public class MainActivity extends Activity {
         }
         new Thread(() -> {
             try {
-                DocumentFile root = DocumentFile.fromTreeUri(this, selected);
+                DocumentFile root = selectedDocument(selected);
                 if (root == null || !root.exists() || !root.canRead()) throw new IllegalStateException("Unidade indisponível");
                 JSONArray arr = new JSONArray();
                 traverse(root, root.getName() != null ? root.getName() : "KARAOKE", arr, silent);
@@ -281,20 +630,27 @@ public class MainActivity extends Activity {
 
     private void traverse(DocumentFile dir, String path, JSONArray out, boolean silent) throws Exception {
         for (DocumentFile f : dir.listFiles()) {
+            // Evita seguir links simbólicos em caminhos de USB direto.
+            if ("file".equals(f.getUri().getScheme())) {
+                File path = new File(f.getUri().getPath());
+                File actual = path.getCanonicalFile();
+                if (!actual.equals(path.getAbsoluteFile()) || !within(usbMediaRoot,actual)) continue;
+            }
             String name = f.getName();
             if (name == null) continue;
             String curPath = path + "/" + name;
             if (f.isDirectory()) {
                 if (isReportDirectory(name)) continue;
+                if ("file".equals(f.getUri().getScheme()) && ("Android".equalsIgnoreCase(name) || name.startsWith("."))) continue;
                 traverse(f, curPath, out, silent);
             } else {
                 JSONObject o = new JSONObject();
                 o.put("name", name);
                 o.put("path", curPath);
-                o.put("uri", f.getUri().toString());
+                o.put("uri", playbackUri(f).toString());
                 out.put(o);
                 if (!silent && (name.equalsIgnoreCase("intro.mp4") || name.toLowerCase().matches("^intro[1-5]\\.mp4$"))) {
-                    final String introUri = f.getUri().toString();
+                    final String introUri = playbackUri(f).toString();
                     runOnUiThread(() -> { if (webView != null) webView.evaluateJavascript("if(window.onIntroFoundDuringScan) window.onIntroFoundDuringScan(" + JSONObject.quote(introUri) + ");", null); });
                 }
             }
@@ -410,10 +766,18 @@ public class MainActivity extends Activity {
         String savedUri=getSharedPreferences("karaoke_prefs", MODE_PRIVATE).getString("tree_uri",null);
         if (savedUri!=null) try {
             Uri candidate=Uri.parse(savedUri);
-            DocumentFile doc=DocumentFile.fromTreeUri(this,candidate);
-            if (doc!=null && doc.exists() && doc.canRead()) { rootTreeUri=candidate; scanFolderAsync(false); return; }
+            DocumentFile doc=selectedDocument(candidate);
+            if (doc!=null && doc.exists() && doc.canRead()) {
+                setSelectedFolder(candidate);
+                scanFolderAsync(false);
+                return;
+            }
         } catch(Exception ignored) {}
-        openFolderPicker();
+        // Primeira instalação: a intro começa antes da escolha da pasta.
+        // Interfaces anteriores recebem o seletor imediatamente; o timer evita travamento.
+        initialFolderPending = true;
+        webView.evaluateJavascript("if(window.onNativeFirstFolderRequired) window.onNativeFirstFolderRequired(); else AndroidHost.openInitialFolder();", null);
+        ui.postDelayed(() -> openInitialFolderIfPending(), 60000);
     }
     private void notifyInterface(String message) {
         runOnUiThread(() -> { if(!isFinishing() && !isDestroyed()) Toast.makeText(this,message,Toast.LENGTH_LONG).show(); });
@@ -488,14 +852,14 @@ public class MainActivity extends Activity {
     private String readSelectedReport(String name) {
         if(rootTreeUri==null || !(reportName(name) || "catalogo_pendente.json".equals(name))) return "";
         try {
-            DocumentFile root=DocumentFile.fromTreeUri(this,rootTreeUri);
+            DocumentFile root=selectedDocument(rootTreeUri);
             DocumentFile dir="catalogo_pendente.json".equals(name) ? root : reportFolder(root,false);
             DocumentFile f=dir==null?null:dir.findFile(name);
             if(f==null) {
                 if("estado_relatorios.json".equals(name)) return reportStateBackup();
                 return "";
             }
-            String raw=new String(readLimited(getContentResolver().openInputStream(f.getUri()),JSON_LIMIT),StandardCharsets.UTF_8);
+            String raw=new String(readLimited(openSelectedInput(f.getUri()),JSON_LIMIT),StandardCharsets.UTF_8);
             if("estado_relatorios.json".equals(name)) {
                 try { new JSONObject(raw); } catch(Exception e) { String backup=reportStateBackup(); return backup.isEmpty()?raw:backup; }
             }
@@ -511,7 +875,7 @@ public class MainActivity extends Activity {
     private boolean writeSelectedReport(String name,String raw) {
         if(rootTreeUri==null || !reportName(name) || raw==null) return false;
         try {
-            DocumentFile dir=reportFolder(DocumentFile.fromTreeUri(this,rootTreeUri),true);
+            DocumentFile dir=reportFolder(selectedDocument(rootTreeUri),true);
             if(dir==null || !dir.canWrite()) return false;
             byte[] data=raw.getBytes(StandardCharsets.UTF_8);
             if(data.length>JSON_LIMIT) return false;
@@ -519,9 +883,9 @@ public class MainActivity extends Activity {
                 new JSONObject(raw); saveAtomic(reportStateFile(),data);
             }
             DocumentFile f=dir.findFile(name);
-            if(f==null) f=dir.createFile(name.endsWith(".json")?"application/json":"text/plain",name);
+            if(f==null) f=createNamedFile(dir,name.endsWith(".json")?"application/json":"text/plain",name);
             if(f==null || f.isDirectory()) return false;
-            try(OutputStream os=getContentResolver().openOutputStream(f.getUri(),"wt")) { if(os==null) return false; os.write(data); os.flush(); }
+            try(OutputStream os=openSelectedOutput(f.getUri())) { if(os==null) return false; os.write(data); os.flush(); }
             return true;
         } catch(Exception e) { return false; }
     }
@@ -768,13 +1132,13 @@ public class MainActivity extends Activity {
                 }
                 pdf.finishPage(page);
             }
-            DocumentFile root = DocumentFile.fromTreeUri(this, rootTreeUri);
+            DocumentFile root = selectedDocument(rootTreeUri);
             DocumentFile dir = reportFolder(root, true);
             if (dir == null || !dir.canWrite()) return false;
             DocumentFile target = dir.findFile("CATALOGO_KARAOKE_IMPRESSAO.pdf");
-            if (target == null) target = dir.createFile("application/pdf", "CATALOGO_KARAOKE_IMPRESSAO.pdf");
+            if (target == null) target = createNamedFile(dir,"application/pdf", "CATALOGO_KARAOKE_IMPRESSAO.pdf");
             if (target == null || target.isDirectory()) return false;
-            try (OutputStream out = getContentResolver().openOutputStream(target.getUri(), "wt")) {
+            try (OutputStream out = openSelectedOutput(target.getUri())) {
                 if (out == null) return false;
                 pdf.writeTo(out);
                 out.flush();
@@ -816,7 +1180,7 @@ public class MainActivity extends Activity {
             catch (Exception e) { return ""; }
         }
         @JavascriptInterface public void refreshFolderSilent() {
-            if (foreground && rootTreeUri != null) scanFolderAsync(true);
+            if (foreground && rootTreeUri != null && !folderPickerOpen) scanFolderAsync(true);
         }
         @JavascriptInterface public void commitCatalog(String raw, String sha, String id) {
             if (id == null || !id.matches("[0-9]{1,12}")) return;
@@ -901,15 +1265,15 @@ public class MainActivity extends Activity {
             if (content == null || rootTreeUri == null ||
                 !("lista_atualizada.txt".equals(filename) || "catalogo_atualizado.txt".equals(filename) || "catalogo_pendente.json".equals(filename) || "cantores_pendente.json".equals(filename) || "diagnostico_capas.txt".equals(filename))) return false;
             try {
-                DocumentFile root = DocumentFile.fromTreeUri(MainActivity.this, rootTreeUri);
+                DocumentFile root = selectedDocument(rootTreeUri);
                 if (root == null || !root.canWrite()) return false;
                 byte[] bytes = content.getBytes(StandardCharsets.UTF_8);
                 if (bytes.length > JSON_LIMIT) return false;
                 DocumentFile target = root.findFile(filename);
-                if (target == null) target = root.createFile(filename.endsWith(".json") ?
+                if (target == null) target = createNamedFile(root,filename.endsWith(".json") ?
                     "application/json" : "text/plain", filename);
                 if (target == null || target.isDirectory()) return false;
-                try (OutputStream os = getContentResolver().openOutputStream(target.getUri(), "wt")) {
+                try (OutputStream os = openSelectedOutput(target.getUri())) {
                     if (os == null) return false;
                     os.write(bytes); os.flush(); return true;
                 }
@@ -927,6 +1291,10 @@ public class MainActivity extends Activity {
 
         @JavascriptInterface
         public void chooseFolder() { openFolderPicker(); }
+
+        @JavascriptInterface public void chooseUsbFolder() { openUsbFolderPicker(); }
+
+        @JavascriptInterface public void openInitialFolder() { runOnUiThread(() -> openInitialFolderIfPending()); }
 
         @JavascriptInterface
         public void pickNewFolder() { openFolderPicker(); }
@@ -973,12 +1341,12 @@ public class MainActivity extends Activity {
         public boolean writeListaTxt(String content) {
             if (rootTreeUri == null) return false;
             try {
-                DocumentFile root = DocumentFile.fromTreeUri(MainActivity.this, rootTreeUri);
+                DocumentFile root = selectedDocument(rootTreeUri);
                 if (root == null) return false;
                 DocumentFile target = root.findFile("lista.txt");
-                if (target == null) target = root.createFile("text/plain", "lista.txt");
+                if (target == null) target = createNamedFile(root,"text/plain", "lista.txt");
                 if (target == null) return false;
-                try (OutputStream os = getContentResolver().openOutputStream(target.getUri(), "wt")) {
+                try (OutputStream os = openSelectedOutput(target.getUri())) {
                     os.write(content.getBytes(StandardCharsets.UTF_8));
                     os.flush();
                     return true;
