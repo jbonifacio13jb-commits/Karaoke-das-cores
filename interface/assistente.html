@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101528">
+<title>Assistente • Karaokê das Cores</title>
+<style>
+*{box-sizing:border-box} :root{color-scheme:dark;--bg:#101528;--panel:#1b2238;--line:#37425d;--text:#f3f6fc;--muted:#b4c0d5;--cyan:#83e9ed;--pink:#ff9fcb}
+body{margin:0;background:radial-gradient(ellipse at top,#2a2248 0%,var(--bg) 48%);font:16px/1.5 system-ui,sans-serif;color:var(--text);min-height:100dvh}
+main{max-width:760px;margin:auto;padding:20px 16px 48px}header{padding:8px 0 22px;border-bottom:1px solid var(--line)}.brand{font-size:12px;font-weight:800;letter-spacing:.15em;color:var(--cyan)}h1{font-size:32px;letter-spacing:-1px;line-height:1.1;margin:10px 0}.sub,small{color:var(--muted)}
+.ribbon{height:5px;border-radius:6px;background:linear-gradient(90deg,#70c8ff,#ffe16c,#ff9a58,#f47bbd,#bf96ff,#6bf2d8);margin-bottom:20px}
+h2{font-size:20px;line-height:1.3;margin:0 0 12px}h3{font-size:16px;margin:16px 0 8px}p{margin:8px 0}section{margin-top:16px}.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:16px}
+.menu{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:16px}button,a.action{font:inherit;cursor:pointer;border:1px solid var(--line);border-radius:12px;background:#29334f;color:var(--text);padding:12px 13px;min-height:46px;font-weight:650;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px;text-align:center}button:hover,a.action:hover{border-color:var(--cyan)}button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(--cyan);outline-offset:3px}.menu button{display:block;text-align:left;min-height:76px}.menu button span{display:block;font-size:13px;font-weight:400;color:var(--muted);margin-top:3px}.menu button[aria-pressed=true]{background:#17454d;border-color:var(--cyan)}.action.primary,button.primary{background:var(--cyan);color:#12222b;border-color:transparent}.actions{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}a{color:var(--cyan)}ol,ul{padding-left:21px;margin:8px 0}li+li{margin-top:9px}.note{border-left:3px solid #ffcf79;background:#3e332a;color:#ffe6bd;padding:10px 12px;border-radius:8px;font-size:14px;margin:12px 0}.info{border-left:3px solid var(--cyan);padding:9px 12px;background:#20343e;border-radius:8px}.file{display:block;border:1px dashed #65728d;border-radius:12px;padding:12px;margin:9px 0;background:#141b2e}input[type=file]{display:block;width:100%;margin-top:8px;color:var(--muted);font:inherit;font-size:14px}input[type=file]::file-selector-button{border:0;background:#3a4968;color:white;border-radius:8px;padding:8px;font-weight:600;margin-right:7px}.check{display:flex;gap:9px;align-items:flex-start;padding:7px 0}.check input{accent-color:#75e0dd;width:20px;height:20px;flex:0 0 auto}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}.stat{background:#121b2d;border:1px solid var(--line);border-radius:10px;padding:10px 7px;overflow-wrap:anywhere}.stat b{display:block;color:var(--cyan);font-size:23px}.stat span{color:var(--muted);font-size:12px}.items{max-height:280px;overflow:auto;border:1px solid var(--line);border-radius:10px;padding:10px}.items div+div{border-top:1px solid var(--line);padding-top:8px;margin-top:8px}.status{min-height:24px;color:var(--muted)}.small{font-size:13px;color:var(--muted)}[hidden]{display:none!important}.listlink{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:13px 0;border-bottom:1px solid var(--line)}.listlink:last-child{border:0}.listlink span{font-size:14px}.listlink a{white-space:nowrap}footer{text-align:center;color:var(--muted);font-size:12px;margin-top:24px}code{overflow-wrap:anywhere}
+@media(max-width:360px){main{padding:12px}.menu{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body><main>
+<header><div class="ribbon"></div><div class="brand">KARAOKÊ DAS CORES</div><h1>Assistente de atualizações</h1><div class="sub">O que vamos fazer hoje?</div></header>
+<nav class="menu" aria-label="Escolher tarefa">
+<button data-panel="videos" aria-pressed="true">＋ Vídeos novos<span>Pendrive e atualização</span></button>
+<button data-panel="catalogo" aria-pressed="false">♫ Conferir catálogo<span>Lista, códigos e conflitos</span></button>
+<button data-panel="capas" aria-pressed="false">▧ Capas de artistas<span>Arquivos de imagem</span></button>
+<button data-panel="publicar" aria-pressed="false">↗ Publicação<span>Actions, PDF e lista online</span></button>
+<button data-panel="arquivos" aria-pressed="false">▤ Onde enviar?<span>Identificar arquivos</span></button>
+<button data-panel="apk" aria-pressed="false">▣ Compilar APK<span>Só quando necessário</span></button>
+</nav>
+<section id="videos" class="card panel">
+<h2>Vamos incluir vídeos novos</h2>
+<p>Os vídeos ficam no seu pendrive ou HD, não no GitHub.</p>
+<ol><li>Copie os MP4 para as pastas da biblioteca local. Mantenha a estrutura do seu karaokê.</li><li>Conecte o USB à TV, abra o APK e selecione a biblioteca correta.</li><li>Atualize a lista dentro do APK e exporte o catálogo para a pasta escolhida.</li><li>Procure <code>catalogo_pendente.json</code> na pasta da exportação e confira com a lista online.</li></ol>
+<div class="actions"><button class="primary" data-go="catalogo">Conferir músicas exportadas</button></div>
+<h3>Checklist deste passo</h3>
+<label class="check"><input type="checkbox">Vídeos copiados para o USB</label><label class="check"><input type="checkbox">Biblioteca atualizada no APK</label><label class="check"><input type="checkbox">Catálogo exportado</label>
+</section>
+<section id="catalogo" class="card panel" hidden>
+<h2>Conferir lista antes do upload</h2>
+<p>Compare a exportação do APK com a lista atual do GitHub, sem alterar os dois arquivos.</p>
+<div class="note"><strong>Proteção ativa:</strong> foi identificada divergência de formato entre as listas usadas por partes do projeto. Este assistente não substitui a lista online nem gera uma lista para upload até o padrão do projeto ser revisado. Nunca renomeie a exportação pendente para substituir o catálogo inteiro sem conferência.</div>
+<label class="file"><strong>1. Exportação do APK</strong><small> — catálogo pendente em JSON</small><input type="file" id="pending" accept=".json,application/json"></label>
+<div class="file"><strong>2. Lista online atual</strong><div class="actions"><button id="fetchBase">Buscar no GitHub</button><a class="action" data-link="raw" target="_blank" rel="noopener">Abrir JSON atual</a></div><div id="baseStatus" class="status" aria-live="polite">Nenhuma lista carregada.</div><label class="small">Se a busca falhar, baixe o JSON atual e selecione aqui:<input type="file" id="base" accept=".json,application/json"></label></div>
+<button id="compare" class="primary">Comparar listas</button>
+<div id="result" aria-live="polite"></div>
+<div class="actions"><a class="action" data-link="catalogFile" target="_blank" rel="noopener">Ver arquivo atual no GitHub</a><a class="action" data-link="catalogUpload" target="_blank" rel="noopener">Abrir pasta catalogo/ para upload</a></div>
+<p class="small">O link abre o local de upload; não envie a lista pendente diretamente. Não é preciso fornecer token ou senha ao assistente.</p>
+</section>
+<section id="capas" class="card panel" hidden>
+<h2>Atualizar capas de artistas</h2>
+<ol><li>Confira quais artistas estão sem capa.</li><li>Prepare apenas as imagens que faltam. Use os nomes e extensões reconhecidos pelo projeto; compare com as capas existentes.</li><li>Abra a pasta correta, toque em escolher arquivos, selecione as imagens e confirme o commit em <code>main</code>.</li><li>Acompanhe a atualização de listas e a publicação do catálogo.</li></ol>
+<div class="actions"><a class="action" data-link="missing" target="_blank" rel="noopener">Capas faltando</a><a class="action" data-link="covers" target="_blank" rel="noopener">Ver capas existentes</a><a class="action primary" data-link="coverUpload" target="_blank" rel="noopener">Enviar imagens</a></div>
+<button data-go="publicar">Acompanhar atualização</button>
+</section>
+<section id="publicar" class="card panel" hidden>
+<h2>Acompanhar a publicação</h2>
+<p>Após um upload válido no GitHub, os fluxos do projeto podem iniciar automaticamente. Espere a conclusão com sucesso. Se estiverem em andamento, não inicie outra execução.</p>
+<div class="listlink"><span><b>1. Atualizar listas, capas e relatórios</b><br><small>Confira primeiro</small></span><a data-link="listFlow" target="_blank" rel="noopener">Abrir ↗</a></div>
+<div class="listlink"><span><b>2. Gerar catálogo PDF</b><br><small>Confira depois das listas</small></span><a data-link="pdfFlow" target="_blank" rel="noopener">Abrir ↗</a></div>
+<div class="listlink"><span><b>3. Publicar catálogo interativo</b><br><small>Confirme a publicação</small></span><a data-link="pagesFlow" target="_blank" rel="noopener">Abrir ↗</a></div>
+<div class="note">Se uma etapa ficar vermelha, abra a execução com erro e consulte os detalhes. Não substitua arquivos nem compile o APK para corrigir um erro de publicação do catálogo.</div>
+<h3>Consultar resultado</h3><div class="actions"><a class="action" data-link="newSongs" target="_blank" rel="noopener">Músicas novas</a><a class="action" data-link="history" target="_blank" rel="noopener">Histórico</a><a class="action" data-link="pdf" target="_blank" rel="noopener">Catálogo PDF</a><a class="action" data-link="online" target="_blank" rel="noopener">Catálogo online</a></div>
+</section>
+<section id="arquivos" class="card panel" hidden>
+<h2>Identificar arquivos</h2><p>Selecione os arquivos e o assistente orienta o destino pelo nome e tipo. Não faz upload automático.</p>
+<label class="file"><strong>Escolher arquivos</strong><input type="file" id="classify" multiple></label>
+<div id="classified" aria-live="polite"></div>
+<h3>Destinos mais usados</h3>
+<div class="actions"><a class="action" data-link="catalogUpload" target="_blank" rel="noopener">catalogo/</a><a class="action" data-link="coverUpload" target="_blank" rel="noopener">catalogo/capas/</a></div>
+<p class="small">Vídeos ficam no armazenamento local. Arquivos gerados pelos workflows não precisam ser reenviados manualmente.</p>
+</section>
+<section id="apk" class="card panel" hidden>
+<h2>Quando é preciso compilar?</h2><p>Inclusão de vídeos locais, atualização de catálogo e capas não exige um APK novo. Alterações no código Android, permissões ou recursos incorporados podem exigir.</p>
+<p>Para a correção atual do palco e USB: publique a interface real, aguarde o resultado verde e só então execute o build do APK.</p>
+<div class="actions"><a class="action" data-link="interfaceFlow" target="_blank" rel="noopener">1. Publicar interface</a><a class="action primary" data-link="apkFlow" target="_blank" rel="noopener">2. Build APK</a></div>
+<div class="note">Este assistente é independente do APK; não altera o palco, o catálogo nem os workflows.</div>
+</section>
+<footer>Assistente local de manutenção • Seus arquivos selecionados permanecem no navegador.</footer>
+</main>
+<script>
+'use strict';
+const G='https://github.com/jbonifacio13jb-commits/Karaoke-das-cores';
+const raw='https://raw.githubusercontent.com/jbonifacio13jb-commits/Karaoke-das-cores/main/catalogo/musicas.json';
+const links={raw,catalogFile:G+'/blob/main/catalogo/musicas.json',catalogUpload:G+'/upload/main/catalogo',covers:G+'/tree/main/catalogo/capas',coverUpload:G+'/upload/main/catalogo/capas',missing:G+'/blob/main/catalogo/capas_faltando.txt',newSongs:G+'/blob/main/catalogo/musicas_novas.txt',history:G+'/blob/main/catalogo/historico_atualizacoes.txt',pdf:G+'/blob/main/catalogo/CATALOGO_KARAOKE_IMPRESSAO.pdf',listFlow:G+'/actions/workflows/catalogo-musicas.yml',pdfFlow:G+'/actions/workflows/catalogo-pdf.yml',pagesFlow:G+'/actions/workflows/publicar-catalogo-interativo.yml',interfaceFlow:G+'/actions/workflows/publicar-interface.yml',apkFlow:G+'/actions/workflows/build.yml',online:'https://jbonifacio13jb-commits.github.io/Karaoke-das-cores/catalogo/'};
+const $=id=>document.getElementById(id);
+document.querySelectorAll('[data-link]').forEach(a=>a.href=links[a.dataset.link]);
+function show(id,scroll=true){document.querySelectorAll('.panel').forEach(s=>s.hidden=s.id!==id);document.querySelectorAll('[data-panel]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.panel===id?'true':'false'));if(scroll)$(id).scrollIntoView({behavior:'smooth',block:'start'});}
+document.querySelectorAll('[data-panel]').forEach(b=>b.onclick=()=>show(b.dataset.panel));
+document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>show(b.dataset.go));
+function elem(tag,txt,cls){const e=document.createElement(tag);if(txt!==undefined)e.textContent=txt;if(cls)e.className=cls;return e;}
+function norm(v){return String(v??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim().toUpperCase();}
+function code(v){const t=String(v??'').trim();return /^\d{1,9}$/.test(t)&&Number(t)>=1&&Number(t)<=9999?String(Number(t)).padStart(4,'0'):'';}
+function path(v){const a=norm(v).replace(/\\/g,'/').split('/').filter(Boolean);const i=a.indexOf('KARAOKE');return (i>=0?a.slice(i+1):a).join('/');}
+function parseDoc(doc,label){const rows=Array.isArray(doc)?doc:doc&&Array.isArray(doc.songs)?doc.songs:null;if(!rows)throw Error(label+': JSON não contém uma lista de músicas válida.');const cs=new Map(),ps=new Map(),errors=[];for(let i=0;i<rows.length;i++){const s=rows[i];const c=code(s?.code),p=path(s?.filePath);const valid=!!c&&!!p&&typeof s?.filePath==='string'&&/\.mp4$/i.test(s.filePath)&&typeof s?.artist==='string'&&typeof s?.title==='string';if(!valid){errors.push(label+': registro '+(i+1)+' inválido');continue;}if(cs.has(c)){errors.push(label+': código duplicado '+c);continue;}if(ps.has(p)){errors.push(label+': caminho duplicado '+p);continue;}const row={...s,c,p};cs.set(c,row);ps.set(p,row);}
+return {rows,cs,ps,errors,format:Array.isArray(doc)?'Lista simples (array)':'Objeto com songs',compatible:!Array.isArray(doc)&&doc.schemaVersion===1&&doc.catalogRevision==='4digitos-2026-12-20'};}
+function compareLists(baseDoc,pendingDoc){const b=parseDoc(baseDoc,'GitHub'),p=parseDoc(pendingDoc,'Exportação');const added=[],conflicts=[],missing=[],same=[];for(const [c,s] of p.cs){const byCode=b.cs.get(c),byPath=b.ps.get(s.p);if(!byCode&&!byPath)added.push(s);else if(byCode&&byCode.p===s.p&&norm(byCode.title)===norm(s.title)&&norm(byCode.artist)===norm(s.artist))same.push(s);else conflicts.push({s,reason:byCode&&byCode.p!==s.p?'Código já associado a outro vídeo':byPath&&byPath.c!==c?'Vídeo já associado a outro código':'Nome ou artista diferente'});}
+for(const [c,s] of b.cs)if(!p.cs.has(c)&&!p.ps.has(s.p))missing.push(s);
+return {b,p,added,conflicts,missing,same};}
+let baseDoc=null,reportText='',baseGeneration=0;
+$('fetchBase').onclick=async()=>{const gen=++baseGeneration;baseDoc=null;$('result').replaceChildren();$('baseStatus').textContent='Buscando lista atual…';const ctrl=new AbortController();const timeout=setTimeout(()=>ctrl.abort(),15000);try{const r=await fetch(raw+'?t='+Date.now(),{cache:'no-store',signal:ctrl.signal});if(!r.ok)throw Error('HTTP '+r.status);const d=await r.json();const p=parseDoc(d,'GitHub');if(gen!==baseGeneration)return;baseDoc=d;$('baseStatus').textContent='Lista online carregada: '+p.rows.length+' registros • '+p.format;}catch(e){if(gen===baseGeneration)$('baseStatus').textContent='Não consegui buscar. Abra o JSON atual, baixe o arquivo e selecione aqui.';}finally{clearTimeout(timeout);}};
+$('base').onchange=async()=>{const gen=++baseGeneration;baseDoc=null;$('result').replaceChildren();const f=$('base').files[0];if(!f){$('baseStatus').textContent='Nenhuma lista carregada.';return;}try{const d=JSON.parse(await f.text());const p=parseDoc(d,'GitHub');if(gen!==baseGeneration)return;baseDoc=d;$('baseStatus').textContent='Arquivo local: '+f.name+' • '+p.rows.length+' registros • confirme que é a versão atual.';}catch(e){if(gen===baseGeneration)$('baseStatus').textContent='Arquivo inválido: '+e.message;}};
+$('pending').onchange=()=>$('result').replaceChildren();
+function desc(s){return s.c+' — '+s.artist+' — '+s.title;}
+function downloadText(content,name){const u=URL.createObjectURL(new Blob([content],{type:'text/plain;charset=utf-8'}));const a=elem('a');a.href=u;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),3000);}
+$('compare').onclick=async()=>{const out=$('result');out.replaceChildren();const f=$('pending').files[0];const bd=baseDoc;if(!f||!bd){out.append(elem('p','Escolha a exportação e carregue a lista atual primeiro.','note'));return;}try{const r=compareLists(bd,JSON.parse(await f.text()));const {b,p,added,conflicts,missing,same}=r;const errors=[...b.errors,...p.errors];const grid=elem('div',undefined,'stats');for(const [n,v] of [['GitHub',b.rows.length],['Exportação',p.rows.length],['Novas possíveis',added.length],['Iguais',same.length],['Conflitos',conflicts.length],['Ausentes do USB',missing.length]]){const t=elem('div',undefined,'stat');t.append(elem('b',String(v)),elem('span',n));grid.append(t);}out.append(grid,elem('p','GitHub: '+b.format+' | Exportação: '+p.format,'small'));const warning=errors.length?'Há registros inválidos ou duplicados. Não publique.':conflicts.length?'Há conflitos de código, caminho ou dados. Revise antes de qualquer alteração.':missing.length?'Existem músicas online ausentes da exportação. Substituir a lista inteira poderia removê-las.':'Conferência concluída. A lista atual não foi alterada.';out.append(elem('p',warning,'note'));if(!b.compatible||!p.compatible)out.append(elem('p','Atenção: pelo menos uma lista não corresponde ao formato esperado pelo APK atual.','note'));
+const groups=[['Músicas possivelmente novas',added.map(desc)],['Conflitos',conflicts.map(x=>desc(x.s)+' — '+x.reason)],['Músicas online ausentes da exportação',missing.map(desc)],['Registros inválidos',errors]];for(const [name,lines] of groups){if(!lines.length)continue;out.append(elem('h3',name+' ('+lines.length+')'));const box=elem('div',undefined,'items');for(const line of lines.slice(0,100))box.append(elem('div',line));if(lines.length>100)box.append(elem('div','Outros '+(lines.length-100)+' registros no relatório completo.'));out.append(box);}reportText=['KARAOKÊ DAS CORES — CONFERÊNCIA DE CATÁLOGO',new Date().toLocaleString('pt-BR'),'GitHub: '+b.rows.length+' | Exportação: '+p.rows.length+' | Iguais: '+same.length,warning,'Relatório de conferência: não é arquivo de upload.',...groups.flatMap(([name,lines])=>['',name+' ('+lines.length+')',...lines])].join('\n');const btn=elem('button','Baixar relatório de conferência');btn.onclick=()=>downloadText(reportText,'relatorio_conferencia.txt');out.append(elem('div',undefined,'actions'));out.lastChild.append(btn);}catch(e){out.append(elem('p','Não foi possível comparar: '+e.message,'note'));}};
+const generated=new Set(['lista.txt','cantores-atualizado.txt','cantores.json','capas_faltando.txt','musicas_novas.txt','historico_atualizacoes.txt','estado_relatorios.json','capas.json','catalogo_karaoke_impressao.pdf','lista_atualizada.txt','catalogo_atualizado.txt','diagnostico_capas.txt','cantores_pendente.json','catalogo_profissional.html']);
+$('classify').onchange=()=>{const out=$('classified');out.replaceChildren();for(const f of $('classify').files){const name=f.name.toLowerCase();let msg='',dest=null;if(/\.(mp4|avi|mkv|webm|mov|mpg|mpeg)$/.test(name))msg='Vídeo: manter no USB/HD. Não enviar ao GitHub. O APK atual valida o catálogo online com caminhos MP4.';else if(name==='catalogo_pendente.json'||name==='musicas.json')msg='Lista: conferir na opção “Conferir catálogo”. Não substituir diretamente.';else if(generated.has(name))msg='Arquivo de exportação ou relatório. Guarde para conferência; não substitua relatórios publicados manualmente.';else if(/\.(png|jpe?g|webp)$/.test(name)){msg='Imagem: se for capa de artista, confira o nome antes de enviar a catalogo/capas/.';dest='coverUpload';}else msg='Arquivo não identificado com segurança. Confira o destino antes de enviar.';const box=elem('div',undefined,'file');box.append(elem('strong',f.name),elem('p',msg));if(dest){const a=elem('a','Abrir pasta de capas','action');a.href=links[dest];a.target='_blank';a.rel='noopener';box.append(a);}if(name==='catalogo_pendente.json'||name==='musicas.json'){const b=elem('button','Conferir catálogo');b.onclick=()=>show('catalogo');box.append(b);}out.append(box);}};
+</script></body></html>
