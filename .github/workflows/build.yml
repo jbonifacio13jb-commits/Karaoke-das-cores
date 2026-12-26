@@ -100,8 +100,8 @@ jobs:
                   // A alternativa USB nativa usa as permissoes de acesso legado.
                   // Mantem o target 28 declarado no manifesto fonte do projeto.
                   targetSdk 28
-                  versionCode 15
-                  versionName "6.1"
+                  versionCode 16
+                  versionName "6.2"
               }
               buildTypes {
                   debug {
