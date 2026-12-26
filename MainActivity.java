@@ -632,9 +632,9 @@ public class MainActivity extends Activity {
         for (DocumentFile f : dir.listFiles()) {
             // Evita seguir links simbólicos em caminhos de USB direto.
             if ("file".equals(f.getUri().getScheme())) {
-                File path = new File(f.getUri().getPath());
-                File actual = path.getCanonicalFile();
-                if (!actual.equals(path.getAbsoluteFile()) || !within(usbMediaRoot,actual)) continue;
+                File usbPath = new File(f.getUri().getPath());
+                File actual = usbPath.getCanonicalFile();
+                if (!actual.equals(usbPath.getAbsoluteFile()) || !within(usbMediaRoot,actual)) continue;
             }
             String name = f.getName();
             if (name == null) continue;
