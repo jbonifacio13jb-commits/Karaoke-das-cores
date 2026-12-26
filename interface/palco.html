@@ -82,12 +82,18 @@
       padding: 0;
     }
     #vsk-stage-qr.visible { display: flex; }
+    /* Mantém o letreiro livre; só oculta os controles durante a escolha inicial. */
+    body.vsk-usb-inicial #vsk-hud,
+    body.vsk-usb-inicial #vsk-dots-btn,
+    body.vsk-usb-inicial #vsk-dots-menu,
+    body.vsk-usb-inicial #vsk-stage-qr,
+    body.vsk-usb-inicial #vsk-choose-empty { display: none !important; }
     #vsk-stage-qr img {
       display: block;
-      width: clamp(68px, 8vw, 96px);
+      width: clamp(78px, 9.5vw, 116px);
       height: auto;
       max-width: 18vw;
-      max-height: 16vh;
+      max-height: 19vh;
       aspect-ratio: 1 / 1;
       object-fit: contain;
       background: #fff;
@@ -1203,7 +1209,7 @@
     </div>
   </div>
 
-  <button id="vsk-choose-empty" class="btn btn-start" type="button" onclick="escolherPastaVsk()">ESCOLHER PASTA / USB</button>
+  <button id="vsk-choose-empty" class="btn btn-start" type="button" onclick="escolherPastaInicialVsk()">ESCOLHER PASTA / USB</button>
   <button id="vsk-dots-btn" type="button" title="Menu" aria-label="Menu" onclick="alternarMenuPontinhos(event)">⋮</button>
   <div id="vsk-dots-menu" class="hud-interactive">
     <button class="btn btn-code" type="button" onclick="acaoMenuPontinhos('codigo')">CÓDIGO</button>
@@ -1323,10 +1329,37 @@
     let rockRaioMultiploInterval = null;
     let encerrarIntroAtual = null;
     let primeiraPastaAposIntro = false;
+    // No APK 6.1, o seletor USB já é nativo. A interface pode solicitá-lo
+    // sem recompilar. Se o Java leu a pasta lembrada, guarda a resposta
+    // sem indexar/exportar nela até a escolha (ou cancelamento explícito).
+    const vskUsbInicial = {
+      enabled: !!(window.AndroidHost && typeof AndroidHost.chooseUsbFolder === 'function'),
+      fase: 'aguardando', anterior: null
+    };
 
+    function marcarEscolhaInicialVsk(ativa) {
+      document.body.classList.toggle('vsk-usb-inicial', !!ativa);
+    }
+    function abrirUsbInicialVsk() {
+      if (vskUsbInicial.fase !== 'intro') return;
+      vskUsbInicial.fase = 'seletor';
+      state.folderPicking = true;
+      marcarEscolhaInicialVsk(true);
+      atualizarAtalhoPastaVsk(false);
+      // A entrega da lista nativa e a liberação da trava de leitura são assíncronas.
+      setTimeout(() => {
+        if (vskUsbInicial.fase !== 'seletor' || vskExiting) return;
+        try { AndroidHost.chooseUsbFolder(); }
+        catch (_) { window.onNativeFolderPickerClosed(); }
+      }, 220);
+    }
     function liberarPrimeiraPastaVsk() {
       if (!primeiraPastaAposIntro) return;
       primeiraPastaAposIntro = false;
+      if (vskUsbInicial.enabled && vskUsbInicial.fase === 'intro') {
+        abrirUsbInicialVsk();
+        return;
+      }
       if (window.AndroidHost && typeof AndroidHost.openInitialFolder === 'function') {
         try { AndroidHost.openInitialFolder(); } catch (_) {}
       }
@@ -1334,6 +1367,10 @@
 
     window.onNativeFirstFolderRequired = function() {
       primeiraPastaAposIntro = true;
+      if (vskUsbInicial.enabled) {
+        vskUsbInicial.fase = 'intro';
+        marcarEscolhaInicialVsk(true);
+      }
       state.introDone = false;
       iniciarLoopIntroCarregamento();
       if (!state.introRunning) liberarPrimeiraPastaVsk();
@@ -1356,6 +1393,17 @@
     }
     window.onNativeFolderPickerClosed = function() {
       state.folderPicking = false;
+      if (vskUsbInicial.enabled && vskUsbInicial.fase === 'seletor') {
+        const anterior = vskUsbInicial.anterior;
+        vskUsbInicial.anterior = null;
+        vskUsbInicial.fase = 'concluido';
+        marcarEscolhaInicialVsk(false);
+        // Cancelar usa a última pasta válida, sem exigir reiniciar o app.
+        if (anterior) {
+          window.onNativeFolderLoaded(anterior, false);
+          return;
+        }
+      }
       atualizarAtalhoPastaVsk(true);
     };
 
@@ -2368,12 +2416,16 @@
       if (added.length) batches.push({at:now,songs:added.map(s=>({code:s.code,artist:s.artist||'',title:s.title||''}))});
       return {schemaVersion:1,initialized,seen:[...seen].sort(),batches};
     }
-    function escreverRelatoriosVsk(current) {
-      if (!window.AndroidHost || !AndroidHost.readReport || !AndroidHost.saveReport || !current.length) return true;
+    function escreverRelatoriosVsk(current, falhas = [], gravados = []) {
+      if (!window.AndroidHost || !current.length) return true;
+      if (!AndroidHost.readReport || !AndroidHost.saveReport) {
+        falhas.push('Relatórios: recurso indisponível neste APK');
+        return false;
+      }
       try {
         let previous=null, prior=[];
         const raw=AndroidHost.readReport('estado_relatorios.json');
-        if (raw) { previous=JSON.parse(raw); if (!previous || previous.schemaVersion!==1 || !Array.isArray(previous.seen) || !Array.isArray(previous.batches)) return false; }
+        if (raw) { previous=JSON.parse(raw); if (!previous || previous.schemaVersion!==1 || !Array.isArray(previous.seen) || !Array.isArray(previous.batches)) { falhas.push('estado_relatorios.json: histórico inválido, preservado'); return false; } }
         if (!previous) {
           const old=AndroidHost.readReport('catalogo_pendente.json');
           if (old) {const parsed=JSON.parse(old); if(Array.isArray(parsed.songs)) prior=parsed.songs;}
@@ -2388,9 +2440,22 @@
           'estado_relatorios.json':JSON.stringify(next)
         };
         // Só avança o estado após os três TXT terem sido gravados.
-        for (const name of VSK_REPORTS) if (!AndroidHost.saveReport(name,report[name])) return false;
+        let ok = true;
+        for (const name of VSK_REPORTS.slice(0, -1)) {
+          try {
+            if (!AndroidHost.saveReport(name,report[name])) { falhas.push(name); ok=false; }
+            else gravados.push(name);
+          } catch (_) { falhas.push(name); ok=false; }
+        }
+        if (!ok) { falhas.push('estado_relatorios.json: histórico preservado'); return false; }
+        try {
+          if (!AndroidHost.saveReport('estado_relatorios.json',report['estado_relatorios.json'])) {
+            falhas.push('estado_relatorios.json'); return false;
+          }
+          gravados.push('estado_relatorios.json');
+        } catch (_) { falhas.push('estado_relatorios.json'); return false; }
         return true;
-      } catch(e) {console.warn('[VIDEOKE] Relatórios não gravados',e); return false;}
+      } catch(e) {falhas.push('Relatórios: não foi possível ler ou gravar o histórico'); console.warn('[VIDEOKE] Relatórios não gravados',e); return false;}
     }
     function escaparHtmlCatalogoVsk(valor) {
       return String(valor == null ? '' : valor).replace(/[&<>"']/g, c => ({
@@ -2455,27 +2520,47 @@
         'catalogo_atualizado.txt': state.generatedTxt,
         'diagnostico_capas.txt': gerarDiagnosticoCapasVsk(),
         'catalogo_pendente.json': JSON.stringify(criarCatalogoLocalVsk(), null, 2),
-        'cantores_pendente.json': JSON.stringify(criarCantoresLocalVsk(), null, 2),
-        'catalogo_profissional.html': gerarCatalogoProfissionalHtmlVsk(state.list)
+        'cantores_pendente.json': JSON.stringify(criarCantoresLocalVsk(), null, 2)
       };
       try { localStorage.setItem('vsk_catalogo_pendente', files['catalogo_pendente.json']); } catch (_) {}
-      let ok = escreverRelatoriosVsk(state.list);
+      const falhas = [], gravados = [];
+      const relatoriosOk = escreverRelatoriosVsk(state.list, falhas, gravados);
       if (window.AndroidHost && typeof AndroidHost.saveText === 'function') {
         for (const name of Object.keys(files)) {
-          try { if (name==='catalogo_pendente.json' && !ok && AndroidHost.saveReport) continue; if (!AndroidHost.saveText(name, files[name])) ok = false; }
-          catch (_) { ok = false; }
+          // Protege a base anterior usada pelo histórico, mas uma falha em TXT
+          // não impede gravar o JSON quando os relatórios foram salvos.
+          if (name==='catalogo_pendente.json' && !relatoriosOk && AndroidHost.saveReport) {
+            falhas.push(name + ': versão anterior preservada'); continue;
+          }
+          try {
+            if (AndroidHost.saveText(name, files[name])) gravados.push(name);
+            else falhas.push(name);
+          } catch (_) { falhas.push(name); }
         }
-        if (exibir) alert(ok ? 'Listas e catálogo profissional exportados na pasta selecionada. Abra catalogo_profissional.html no navegador e escolha SALVAR / IMPRIMIR PDF.' :
-          'Não foi possível gravar todos os arquivos. Selecione uma pasta de mídia com permissão de escrita.');
+        // saveText aceita somente os cinco nomes acima neste APK.
+        // O PDF nativo, disponível no 6.1, substitui a exportação HTML
+        // incompatível. Gerar PDF somente por solicitação do usuário.
+        if (exibir) {
+          const pdfName = 'CATALOGO_KARAOKE_IMPRESSAO.pdf';
+          try {
+            if (typeof AndroidHost.saveCatalogPdf === 'function' && AndroidHost.saveCatalogPdf(files['catalogo_pendente.json'])) gravados.push(pdfName);
+            else falhas.push(pdfName);
+          } catch (_) { falhas.push(pdfName); }
+          if (!falhas.length) alert('Exportação concluída!\n\nListas e JSON na pasta selecionada.\nPDF e relatórios na subpasta Catálogo Atualizados.');
+          else alert('Exportação ' + (gravados.length ? 'parcial' : 'não concluída') + '.\n\nGravados:\n' + (gravados.join('\n') || 'Nenhum confirmado') +
+            '\n\nPendentes:\n' + falhas.join('\n') +
+            '\n\nConfira se a pasta escolhida permite escrita. Verifique os arquivos pendentes antes de publicar.');
+        }
       } else if (exibir) {
+        files['catalogo_profissional.html'] = gerarCatalogoProfissionalHtmlVsk(state.list);
         for (const name of Object.keys(files)) {
           const a = document.createElement('a');
-          a.href = URL.createObjectURL(new Blob([files[name]], {type: name.endsWith('.json') ? 'application/json' : 'text/plain'}));
-          a.download = name; document.body.appendChild(a); a.click(); a.remove();
-          setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+          const url = URL.createObjectURL(new Blob([files[name]], {type: name.endsWith('.json') ? 'application/json' : name.endsWith('.html') ? 'text/html' : 'text/plain'}));
+          a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
+          setTimeout(() => URL.revokeObjectURL(url), 2000);
         }
       }
-      return ok;
+      return falhas.length === 0;
     }
     // Apenas nomes relativos são publicados, nunca URI, vídeo ou conteúdo de pastas.
     function caminhoPublicoVsk(f) {
@@ -2577,7 +2662,8 @@
     }
     window.onGitHubConfiguredVsk = () => {vskPublishSignature=''; publicarCatalogoVsk(true);};
     let vskLastFiles = null, vskLastFileSignature = '', vskTicks = 0;
-    const vskCanRefresh = () => !state.songActive && !state.queue.length && !state.loadingSongs &&
+    const vskCanRefresh = () => (!vskUsbInicial.enabled || vskUsbInicial.fase === 'concluido') &&
+      !state.songActive && !state.queue.length && !state.loadingSongs &&
       !state.rockdoidoActive && !state.folderPicking && !state.introRunning &&
       !document.getElementById('modal-numpad').classList.contains('active');
     // O Android lista as pastas novamente mesmo quando o aplicativo permanece aberto.
@@ -2596,6 +2682,10 @@
       fecharCatalogoVsk();
       document.getElementById('vsk-dots-menu').classList.remove('open');
       abrirPastaVsk();
+    }
+    function escolherPastaInicialVsk() {
+      if (vskUsbInicial.enabled) escolherPastaUsbVsk();
+      else escolherPastaVsk();
     }
     function escolherPastaUsbVsk() {
       if (state.songActive || state.queue.length || state.loadingSongs || state.rockdoidoActive || state.folderPicking) return;
@@ -2652,6 +2742,13 @@
     window.onFolderScanStarted = function() {
       state.folderPicking = false;
       state.loadingSongs = true;
+      if (vskUsbInicial.enabled && vskUsbInicial.fase === 'aguardando') {
+        marcarEscolhaInicialVsk(true);
+      } else if (vskUsbInicial.enabled && vskUsbInicial.fase === 'seletor') {
+        // Uma pasta foi confirmada no seletor. Não reutiliza a lista anterior.
+        vskUsbInicial.anterior = null;
+        vskUsbInicial.fase = 'selecionado';
+      }
       atualizarAtalhoPastaVsk(false);
       iniciarLoopIntroCarregamento();
     };
@@ -2659,6 +2756,10 @@
     window.onNativeFolderLoadFailed = function() {
       state.folderPicking = false;
       state.loadingSongs = false;
+      vskUsbInicial.fase = 'concluido';
+      vskUsbInicial.anterior = null;
+      primeiraPastaAposIntro = false;
+      marcarEscolhaInicialVsk(false);
       atualizarIndicadorLoad(null);
       if (state.introRunning && !state.songActive) finalizarIntroQuandoPronto();
       atualizarAtalhoPastaVsk(true);
@@ -2670,6 +2771,19 @@
     };
 
     window.onNativeFolderLoaded = async function(entries, silent = false) {
+      if (vskUsbInicial.enabled && !silent && vskUsbInicial.fase === 'aguardando') {
+        // Primeira leitura da pasta lembrada pelo APK: primeiro a intro,
+        // depois o seletor USB. Não alterar nenhum relatório ainda.
+        vskUsbInicial.anterior = entries || [];
+        vskUsbInicial.fase = 'intro';
+        primeiraPastaAposIntro = true;
+        marcarEscolhaInicialVsk(true);
+        state.loadingSongs = false;
+        if (state.introRunning && video.ended) finalizarIntroQuandoPronto();
+        if (!state.introRunning) liberarPrimeiraPastaVsk();
+        return;
+      }
+      const concluirSelecao = vskUsbInicial.enabled && !silent && vskUsbInicial.fase === 'selecionado';
       const files = (entries || []).map(it => ({name:it.name,webkitRelativePath:it.path || it.name,contentUri:it.uri}));
       if (silent && !vskCanRefresh()) return;
       const sig = JSON.stringify(files.map(f=>f.webkitRelativePath).filter(n=>!/(lista_atualizada\.txt|catalogo_atualizado\.txt|diagnostico_capas\.txt|catalogo_pendente\.json|cantores_pendente\.json|capas_faltando\.txt|musicas_novas\.txt|historico_atualizacoes\.txt|estado_relatorios\.json)$/i.test(n)).sort());
@@ -2678,7 +2792,14 @@
       vskLastFiles = files;
       vskRescanRequested = false;
       state.folderPicking = false;
-      await carregarArquivosVsk(files,silent);
+      try { await carregarArquivosVsk(files,silent); }
+      finally {
+        if (concluirSelecao) {
+          vskUsbInicial.fase = 'concluido';
+          marcarEscolhaInicialVsk(false);
+          atualizarAtalhoPastaVsk(true);
+        }
+      }
     };
 
     function normalizarChave(str) {
@@ -3256,10 +3377,11 @@
       const numpadOpen = document.getElementById('modal-numpad').classList.contains('active');
       const catOpen = document.getElementById('modal-cat').classList.contains('active');
 
+      if (vskUsbInicial.enabled && vskUsbInicial.fase !== 'concluido') return;
       if (!numpadOpen && !catOpen && document.activeElement === document.getElementById('vsk-choose-empty') &&
           (key === 'Enter' || key === 'OK' || key === 'Select' || e.keyCode === 23)) {
         e.preventDefault();
-        if (!e.repeat) escolherPastaVsk();
+        if (!e.repeat) escolherPastaInicialVsk();
         return;
       }
 
