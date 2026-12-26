@@ -94,22 +94,10 @@ jobs:
           cp -a interface/. site/interface/
           cp catalogo/index.html site/catalogo/index.html
 
-          # Página inicial redireciona para a interface oficial.
-          cat > site/index.html <<'HTML'
-          <!doctype html>
-          <html lang="pt-BR">
-          <head>
-            <meta charset="utf-8">
-            <meta name="viewport" content="width=device-width, initial-scale=1">
-            <meta http-equiv="refresh" content="0; url=./interface/">
-            <title>Karaokê das Cores</title>
-          </head>
-          <body>
-            <p><a href="./interface/">Abrir catálogo do Karaokê das Cores</a></p>
-            <script>location.replace('./interface/');</script>
-          </body>
-          </html>
-          HTML
+          # A raiz E /catalogo/ devem abrir o catálogo independente.
+          # O QR personalizado já aponta para /catalogo/; não alterar qrlista.png.
+          cp catalogo/index.html site/index.html
+          cp catalogo/index.html site/catalogo/index.html
 
           # O release busca músicas, PDF, índice e imagens relativamente a /interface/releases/.
           cp catalogo/musicas.json site/interface/musicas.json
@@ -132,6 +120,11 @@ jobs:
           du -sh site/interface/capas
 
           test -s site/index.html
+          test -s site/catalogo/index.html
+          grep -q 'Karaokê das Cores — Catálogo' site/index.html
+          grep -q 'Karaokê das Cores — Catálogo' site/catalogo/index.html
+          grep -q '../interface/musicas.json' site/index.html
+          grep -q '../interface/musicas.json' site/catalogo/index.html
           test -s site/interface/index.html
           test -s site/interface/manifest.json
           test -s site/interface/musicas.json
