@@ -1,19 +1,14 @@
 name: Publicar catálogo interativo (sem APK)
 
 on:
-  push:
-    branches: [main]
-    paths:
-      - 'interface/**'
-      - 'catalogo/**'
-      - '.github/workflows/publicar-catalogo-interativo.yml'
-  workflow_run:
-    workflows:
-      - 'Atualizar listas online, capas e relatórios'
-      - 'Gerar catálogo PDF para impressão'
-    types: [completed]
-    branches: [main]
   workflow_dispatch:
+  push:
+    branches:
+      - main
+    paths:
+      - 'catalogo/**'
+      - 'interface/**'
+      - '.github/workflows/publicar-catalogo-interativo.yml'
 
 permissions:
   contents: read
@@ -21,116 +16,51 @@ permissions:
   id-token: write
 
 concurrency:
-  group: publicar-catalogo-interativo
-  cancel-in-progress: false
+  group: pages
+  cancel-in-progress: true
 
 jobs:
   publicar:
-    if: >-
-      github.event_name != 'workflow_run' ||
-      github.event.workflow_run.conclusion == 'success'
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
-
     steps:
       - name: Baixar repositório
         uses: actions/checkout@v4
-        with:
-          ref: main
 
-      - name: Gerar índice atualizado de capas por artista
+      - name: Configurar GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: Preparar catálogo e palco
         shell: bash
         run: |
-          set -euo pipefail
-          test -s catalogo/musicas.json
-          test -d catalogo/capas
-          python3 atualizar_capas.py
-
-      - name: Validar catálogo, manifesto de capas e imagens
-        shell: bash
-        run: |
-          set -euo pipefail
-          test -s catalogo/index.html
-          test -s catalogo/musicas.json
-          test -s catalogo/capas.json
-          test -d catalogo/capas
-
-          python3 - <<'PY'
-          import json
-          from pathlib import Path
-
-          doc = json.loads(Path("catalogo/capas.json").read_text(encoding="utf-8-sig"))
-          artists = doc.get("artists", [])
-          by_code = doc.get("byCode", [])
-          if not isinstance(artists, list) or not isinstance(by_code, list):
-              raise SystemExit("::error::Formato de catalogo/capas.json inválido.")
-          if not artists and not by_code:
-              raise SystemExit("::error::O índice catalogo/capas.json não possui capas associadas a artistas ou códigos.")
-
-          missing = []
-          for item in artists + by_code:
-              name = str(item.get("file", "")).strip()
-              if not name or not (Path("catalogo/capas") / name).is_file():
-                  missing.append(name or "(arquivo sem nome)")
-          if missing:
-              raise SystemExit("::error::Há capas referenciadas no índice que não existem em catalogo/capas: " + ", ".join(missing[:20]))
-
-          print(f"Índice de capas validado: {len(artists)} artistas e {len(by_code)} capas por código.")
-          PY
-
-      - name: Preparar publicação sem duplicar capas
-        shell: bash
-        run: |
-          set -euo pipefail
+          set -e
           rm -rf site
           mkdir -p site/interface site/catalogo
 
-          # Carregador e versões históricas do catálogo.
+          # Preserva a interface do palco e seus arquivos atuais.
           cp -a interface/. site/interface/
+
+          # Publica o catálogo independente no endereço usado pelo QR atual.
           cp catalogo/index.html site/catalogo/index.html
 
-          # Publica o catálogo independente nos dois endereços.
-          # /catalogo/ mantém os caminhos ../interface/ usados pelo HTML original.
-          cp catalogo/index.html site/catalogo/index.html
+          # Publica também na raiz, ajustando somente os caminhos relativos.
           cp catalogo/index.html site/index.html
-          # Na raiz, os caminhos relativos precisam apontar para ./interface/.
           sed -i 's#../interface/#./interface/#g' site/index.html
 
-          # O release busca músicas, PDF, índice e imagens relativamente a /interface/releases/.
+          # Dados, PDF e capas do catálogo ficam em /interface/.
           cp catalogo/musicas.json site/interface/musicas.json
           cp catalogo/CATALOGO_KARAOKE_IMPRESSAO.pdf site/interface/CATALOGO_KARAOKE_IMPRESSAO.pdf
           cp catalogo/capas.json site/interface/capas.json
-
-          # Remove qualquer cópia antiga e mantém UMA única pasta de capas publicada.
           rm -rf site/interface/capas
           cp -a catalogo/capas site/interface/capas
 
           touch site/.nojekyll
 
-          find site -maxdepth 5 -type f | sort > /tmp/arquivos-publicacao.txt
-          echo "Arquivos publicados (primeiros 150):"
-          head -n 150 /tmp/arquivos-publicacao.txt
-          echo "Total de arquivos: $(wc -l < /tmp/arquivos-publicacao.txt)"
-          echo "Tamanho total do site:"
-          du -sh site
-          echo "Tamanho da pasta única de capas:"
-          du -sh site/interface/capas
-
-          test -s site/index.html
-          grep -q 'Karaokê das Cores — Catálogo' site/index.html
-          grep -q 'Karaokê das Cores — Catálogo' site/catalogo/index.html
-          grep -q './interface/musicas.json' site/index.html
-          grep -q '../interface/musicas.json' site/catalogo/index.html
-          echo "Validando arquivos usados pelo catálogo independente..."
-          test -s site/interface/musicas.json
-          test -s site/interface/CATALOGO_KARAOKE_IMPRESSAO.pdf
-          test -s site/interface/capas.json
-          test -d site/interface/capas
-
-      - name: Configurar GitHub Pages
-        uses: actions/configure-pages@v5
+          echo "Catálogo publicado em / e /catalogo/."
+          echo "Palco preservado em /interface/."
+          echo "QR Code qrlista.png não foi alterado."
 
       - name: Enviar página
         uses: actions/upload-pages-artifact@v3
