@@ -54,7 +54,8 @@ jobs:
           set -euo pipefail
           test -s interface/index.html
           test -s interface/manifest.json
-          test -s interface/releases/eff877436bc7799f7b1fa556148067c0cb60e7f2e5aad1a6be1fd8aec4d68fb6.html
+          RELEASE_SHA=$(python3 -c 'import json; print(json.load(open("interface/manifest.json"))["sha256"])')
+          test -s "interface/releases/${RELEASE_SHA}.html"
           test -s catalogo/index.html
           test -s catalogo/musicas.json
           test -s catalogo/capas.json
@@ -131,18 +132,8 @@ jobs:
           test -s site/interface/musicas.json
           test -s site/interface/CATALOGO_KARAOKE_IMPRESSAO.pdf
           test -s site/interface/capas.json
-          python3 - <<'PY'
-          import json
-          from pathlib import Path
-          manifest = json.loads(Path("site/interface/manifest.json").read_text(encoding="utf-8"))
-          digest = manifest.get("sha256", "")
-          if len(digest) != 64 or any(c not in "0123456789abcdef" for c in digest.lower()):
-              raise SystemExit("::error::SHA-256 inválido no manifest.json")
-          release = Path("site/interface/releases") / f"{digest}.html"
-          if not release.is_file() or release.stat().st_size == 0:
-              raise SystemExit(f"::error::Release indicado pelo manifesto não existe: {release}")
-          print(f"Release validado dinamicamente: {release}")
-          PY
+          RELEASE_SHA=$(python3 -c 'import json; print(json.load(open("site/interface/manifest.json"))["sha256"])')
+          test -s "site/interface/releases/${RELEASE_SHA}.html"
           test -d site/interface/capas
 
       - name: Configurar GitHub Pages
@@ -156,4 +147,3 @@ jobs:
       - name: Publicar página
         id: deployment
         uses: actions/deploy-pages@v4
-CORRIGIDO
