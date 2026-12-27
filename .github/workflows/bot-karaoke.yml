@@ -45,9 +45,12 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - name: Preparar leitor de PDF
-        run: python -m pip install pypdf
-      - name: Revisar sem alterar nem publicar arquivos
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Preparar geradores e leitor de PDF
+        run: python -m pip install reportlab pypdf
+      - name: Revisar e testar todas as etapas sem publicar
         run: python .github/scripts/bot_karaoke.py review
       - name: Relatório completo para baixar
         if: always()
