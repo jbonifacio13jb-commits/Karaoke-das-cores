@@ -1,0 +1,133 @@
+name: "BOT KARAOKÊ — revisar e publicar (sem APK)"
+run-name: "BOT KARAOKÊ | ${{ inputs.modo }}"
+
+on:
+  workflow_dispatch:
+    inputs:
+      modo:
+        description: "Primeiro REVISAR; depois PUBLICAR com o código do relatório"
+        required: true
+        default: REVISAR
+        type: choice
+        options:
+          - REVISAR
+          - PUBLICAR
+      codigo_revisao:
+        description: "Somente para PUBLICAR: copie o código de aprovação mostrado no relatório"
+        required: false
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: bot-karaoke-main
+  cancel-in-progress: false
+
+env:
+  KARAOKE_PUBLIC_URL: https://jbonifacio13jb-commits.github.io/Karaoke-das-cores/
+  GH_TOKEN: ${{ github.token }}
+
+jobs:
+  revisar:
+    if: inputs.modo == 'REVISAR' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Preparar leitor de PDF
+        run: python -m pip install pypdf
+      - name: Revisar sem alterar nem publicar arquivos
+        run: python .github/scripts/bot_karaoke.py review
+      - name: Relatório completo para baixar
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: Revisao-Karaoke
+          path: relatorio-bot.md
+          if-no-files-found: warn
+          retention-days: 30
+
+  publicar:
+    if: inputs.modo == 'PUBLICAR' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write
+      actions: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Preparar geradores de PDF
+        run: python -m pip install reportlab pypdf
+      - name: Exigir a aprovação e executar rotinas existentes
+        env:
+          APPROVAL: ${{ inputs.codigo_revisao }}
+        run: |
+          set -euo pipefail
+          test -n "$APPROVAL"
+          python .github/scripts/bot_karaoke.py publish --approval "$APPROVAL"
+      - name: Salvar somente derivados conferidos
+        run: |
+          set -euo pipefail
+          antes="$(git rev-parse HEAD)"
+          git fetch origin main
+          test "$antes" = "$(git rev-parse origin/main)" || { echo "::error::main mudou. Revise novamente."; exit 1; }
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          if ! git diff --cached --quiet; then
+            git commit -m 'Bot Karaokê: sincroniza catálogo, capas, PDFs e TV'
+            git push origin HEAD:main
+          fi
+      - uses: actions/configure-pages@v5
+      - name: Preparar catálogo e palco para GitHub Pages
+        run: |
+          set -euo pipefail
+          mkdir -p site/catalogo site/interface
+          cp -a catalogo/. site/catalogo/
+          rm -rf site/catalogo/entrada
+          cp -a interface/. site/interface/
+          cp catalogo/index.html site/index.html
+          touch site/.nojekyll
+          test -s site/catalogo/musicas.json
+          test -s site/catalogo/CATALOGO_KARAOKE_IMPRESSAO.pdf
+          test -s site/interface/manifest.json
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+      - name: Publicar site sem APK
+        uses: actions/deploy-pages@v4
+        id: deployment
+      - name: Confirmar catálogo, capas, PDF e dados da TV na internet
+        run: python .github/scripts/bot_karaoke.py verify
+      - name: Preservar relatório
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: Resultado-Karaoke
+          path: relatorio-bot.md
+          if-no-files-found: warn
+          retention-days: 30
