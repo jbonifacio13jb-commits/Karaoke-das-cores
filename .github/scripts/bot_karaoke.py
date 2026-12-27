@@ -80,17 +80,31 @@ def index_diff(covers, public_index):
 def compare(old,new):
     return (sorted(set(new)-set(old)), sorted(set(old)-set(new)),
             sorted(c for c in new.keys() & old.keys() if new[c]!=old[c]))
-def active_legacy():
-    if os.environ.get('GITHUB_ACTIONS')!='true': return []
+def legacy_status():
+    """As rotinas antigas permanecem habilitadas. Nunca as dispara ou desativa.
+    Espera execuções anteriores antes de revisar/publicar para evitar concorrência."""
+    if os.environ.get('GITHUB_ACTIONS')!='true': return [], []
     repo=os.environ['GITHUB_REPOSITORY']
-    active=[]
-    for name in AUTO:
-        try:
-            result=json.loads(command('gh','api',f'repos/{repo}/actions/workflows/{name}',capture=True))
-            if result.get('state')=='active': active.append(name)
-            elif result.get('state') not in {'disabled_manually','disabled_inactivity','disabled_fork'}: active.append(name+' (estado não confirmado)')
-        except (ValueError,subprocess.CalledProcessError): active.append(name+' (estado não confirmado)')
-    return active
+    names=AUTO+['catalogo-capas.yml','publicar-interface.yml']
+    def inspect():
+        active=[]; busy=[]
+        for name in names:
+            endpoint=f'repos/{repo}/actions/workflows/{name}'
+            obj=json.loads(command('gh','api',endpoint,capture=True))
+            if obj.get('state')=='active': active.append(name)
+            # A execução antiga pode ainda estar em andamento mesmo depois de desativada.
+            runs=json.loads(command('gh','api',endpoint+'/runs?branch=main&per_page=100',capture=True))
+            for run in runs.get('workflow_runs',[]):
+                state=run.get('status')
+                if state!='completed':
+                    busy.append(f"{name} #{run.get('run_number')} ({state})")
+        return active,busy
+    for attempt in range(7):
+        active,busy=inspect()
+        if not busy: return active,[]
+        print('Aguardando rotinas anteriores: '+', '.join(busy),flush=True)
+        if attempt<6: time.sleep(15)
+    return active,busy
 def audit():
     head=command('git','rev-parse','HEAD',capture=True)
     current=songs_from(read(CAT/'musicas.json'),'catalogo/musicas.json')
@@ -114,9 +128,15 @@ def audit():
     errors=[]
     if conflicts: errors.append('Conflitos de código na entrada. Corrija a origem, sem trocar códigos existentes automaticamente.')
     if removed: errors.append('O catálogo candidato perderia músicas que já estão publicadas. Restaure os códigos faltantes antes de publicar.')
-    legacy=active_legacy()
-    if legacy: errors.append('Desative as automações antigas que publicam sem aprovação: '+', '.join(legacy))
     warnings=[]
+    try:
+        legacy,busy=legacy_status()
+        if legacy:
+            warnings.append('Rotinas antigas continuam disponíveis: '+', '.join(legacy)+'. O BOT usa seus geradores diretamente em sequência; não dispara publicadores concorrentes. As automações antigas ainda podem rodar por seus próprios gatilhos.')
+        if busy:
+            errors.append('Execuções anteriores ainda não terminaram. Aguarde e rode REVISAR novamente: '+', '.join(busy))
+    except Exception as exc:
+        errors.append('Não foi possível confirmar que as rotinas anteriores estão livres: '+str(exc))
     for p in [CAT/'index.html',ROOT/'interface/palco.html',ROOT/'publicar_interface.py',ROOT/'gerar_lista_online.py',ROOT/'gerar_relatorios.py',ROOT/'atualizar_capas.py',ROOT/'.github/workflows/catalogo-pdf.yml']:
         if not p.is_file() or not p.stat().st_size: errors.append('Arquivo obrigatório ausente: '+str(p.relative_to(ROOT)))
     covers=local_covers()
@@ -177,7 +197,7 @@ def audit():
     token=sha((head+'\n'+sha(remote_bytes)).encode())[:20].upper()
     artists={norm(s.get('artist')) for s in candidate.values()} - {''}
     lines=['# BOT KARAOKÊ — revisão antes de publicar','',
-           f'**Código de aprovação: `{token}`**', '',
+           '**Código de aprovação: disponível somente após a geração passar.**', '',
            f'- Commit aprovado: `{head}`',
            f'- Catálogo online: **{len(published)} músicas**',
            f'- JSON principal no GitHub: **{len(current)} músicas**',
@@ -185,7 +205,7 @@ def audit():
            f'- Resultado previsto: **{len(candidate)} músicas**, {len(artists)} nomes de artistas e maior código {max(candidate)}.',
            f'- Cópia de dados do palco/TV: {md(iface_info)}',
            f'- Capas originais encontradas: {len(covers)}; novas/alteradas em relação ao índice público: {len(cover_changes)}.',
-           '', '**Resultado:** '+('BLOQUEADO — corrigir pendências.' if errors else 'PRONTO PARA APROVAÇÃO — nada publicado por esta revisão.'), '']
+           '', '**Resultado:** '+('BLOQUEADO — corrigir pendências.' if errors else 'EM CONFERÊNCIA — testando geração antes de autorizar a publicação.'), '']
     lines+=rows_section('Novas músicas em relação ao catálogo online',[label(candidate[c]) for c in added])
     lines+=rows_section('Músicas já publicadas que desapareceriam',[label(published[c]) for c in removed])
     lines+=rows_section('Registros alterados',[f'{label(published[c])} → {label(candidate[c])}' for c in modified])
@@ -197,7 +217,7 @@ def audit():
     lines+=rows_section('Conferência dos derivados',deriv)
     lines+=rows_section('Avisos',warnings)
     lines+=rows_section('Impedimentos',errors)
-    lines+=['### Plano após aprovação','',
+    lines+=['### Etapas da geração e publicação','',
         '1. Preservar códigos e incorporar somente novos registros válidos da entrada.',
         '2. Gerar índice de capas, lista pública, cantores e relatórios.',
         '3. Gerar o PDF compacto e sincronizar os três nomes de PDF; sincronizar dados e manifesto do palco sem mudar seu HTML.',
@@ -229,11 +249,8 @@ def make_pdf():
     if not src.is_file() or not src.read_bytes().startswith(b'%PDF'): raise ValueError('PDF de impressão inválido.')
     for name in PDFS[1:]: shutil.copy2(src,CAT/name)
 
-def publish(token):
-    key,head,candidate,errors,text=audit()
-    report(text)
-    if key!=token.strip().upper(): raise ValueError('Código de aprovação não corresponde à revisão atual. Rode REVISAR novamente.')
-    if errors: raise ValueError('Revisão bloqueada; nenhuma publicação efetuada.')
+def generate(head,candidate,stage_changes=False):
+    # REVISAR executa os mesmos geradores em ambiente temporário, sem enviar nada.
     records=[candidate[k] for k in sorted(candidate)]
     source=CAT/'musicas.json'
     original=source.read_bytes()
@@ -258,6 +275,9 @@ def publish(token):
     except BaseException:
         source.write_bytes(original)
         raise
+    if not stage_changes:
+        print(f'Prévia validada: {len(records)} músicas; nada salvo no GitHub.')
+        return
     # Estágio explícito: nunca usar git add . e nunca alterar arquivos Android.
     stage=[str(source.relative_to(ROOT)),*[f'catalogo/{n}' for n in GENERATED],
            'interface/manifest.json','interface/assets/musicas.json','interface/assets/CATALOGO_KARAOKE_OFICIAL.pdf']
@@ -272,6 +292,42 @@ def publish(token):
     with Path(os.environ.get('GITHUB_STEP_SUMMARY','resultado-bot.md')).open('a',encoding='utf-8') as f:
         f.write(f'\n## Geração concluída\n{len(records)} músicas validadas. PDF, dados da TV e catálogo sincronizados.\n')
     print(f'Geração validada: {len(records)} músicas; nenhuma compilação.')
+
+def review():
+    key,head,candidate,errors,text=audit()
+    if errors:
+        report(text)
+        raise ValueError('Revisão bloqueada. Veja os impedimentos no relatório; nenhum código liberado.')
+    try:
+        generate(head,candidate,stage_changes=False)
+        # Caso a main pública tenha mudado enquanto os geradores rodavam, a
+        # revisão deve ser repetida, não liberar um código potencialmente antigo.
+        if os.environ.get('GITHUB_ACTIONS')=='true':
+            live_head=command('gh','api',f"repos/{os.environ['GITHUB_REPOSITORY']}/commits/main",'--jq','.sha',capture=True)
+            if live_head!=head: raise ValueError('A main mudou durante a revisão; execute REVISAR novamente.')
+            fresh_key=sha((head+'\n'+sha(get_public('catalogo/musicas.json'))).encode())[:20].upper()
+            if fresh_key!=key: raise ValueError('O catálogo online mudou durante a revisão; execute REVISAR novamente.')
+    except Exception as exc:
+        text=text.replace('EM CONFERÊNCIA — testando geração antes de autorizar a publicação.','BLOQUEADO — erro em uma etapa de geração.')
+        text+='\n## Etapa que falhou\n'+md(str(exc))+'\n'
+        report(text)
+        raise
+    text=text.replace('Código de aprovação: disponível somente após a geração passar.',f'Código de aprovação: `{key}`')
+    text=text.replace('EM CONFERÊNCIA — testando geração antes de autorizar a publicação.','PASSOU — PRÓXIMA ETAPA: PUBLICAR. Nenhum arquivo publicado nesta revisão.')
+    text+='\n## Etapas verificadas com sucesso\n- Índice de capas.\n- Relatórios e listas de músicas e cantores.\n- PDF e seus três nomes.\n- Dados, manifesto e integridade do palco/TV.\n- Todos os códigos do candidato no TXT e no PDF.\n- Nenhum APK compilado.\n\n**Ação:** abra Run workflow, escolha PUBLICAR e cole o código exibido no início do relatório.\n'
+    report(text)
+
+def publish(token):
+    if not token.strip(): raise ValueError('Informe o código liberado por REVISAR.')
+    key,head,candidate,errors,text=audit()
+    if errors:
+        report(text)
+        raise ValueError('Revisão bloqueada; nenhuma publicação efetuada.')
+    if key!=token.strip().upper():
+        report(text.replace('EM CONFERÊNCIA — testando geração antes de autorizar a publicação.','BLOQUEADO — código desatualizado ou incorreto.'))
+        raise ValueError('Código de aprovação não corresponde à revisão atual. Rode REVISAR novamente.')
+    report(text.replace('EM CONFERÊNCIA — testando geração antes de autorizar a publicação.','APROVAÇÃO RECEBIDA — executando as etapas em sequência.'))
+    generate(head,candidate,stage_changes=True)
 
 def validate_generated(candidate):
     if songs_from(read(CAT/'musicas.json'),'canônico')!=candidate: raise ValueError('Catálogo canônico divergente.')
@@ -318,7 +374,7 @@ def main():
     args=p.parse_args()
     if args.mode=='verify': verify(); return
     if args.mode=='review':
-        _,_,_,_,text=audit(); report(text); return
+        review(); return
     publish(args.approval)
 
 if __name__=='__main__':
