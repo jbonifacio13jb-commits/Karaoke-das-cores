@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Fiscal do Karaokê das Cores. Revisão somente leitura; publicação explícita."""
+"""Fiscal do Karaokê das Cores. Após Actions de preparação, revisão e publicação explícita."""
 from __future__ import annotations
 
 import argparse
@@ -81,8 +81,7 @@ def compare(old,new):
     return (sorted(set(new)-set(old)), sorted(set(old)-set(new)),
             sorted(c for c in new.keys() & old.keys() if new[c]!=old[c]))
 def legacy_status():
-    """As rotinas antigas permanecem habilitadas. Nunca as dispara ou desativa.
-    Espera execuções anteriores antes de revisar/publicar para evitar concorrência."""
+    """Confere se as Actions anteriores terminaram antes da geração final."""
     if os.environ.get('GITHUB_ACTIONS')!='true': return [], []
     repo=os.environ['GITHUB_REPOSITORY']
     names=AUTO+['catalogo-capas.yml','publicar-interface.yml']
@@ -132,7 +131,7 @@ def audit():
     try:
         legacy,busy=legacy_status()
         if legacy:
-            warnings.append('Rotinas antigas continuam disponíveis: '+', '.join(legacy)+'. O BOT usa seus geradores diretamente em sequência; não dispara publicadores concorrentes. As automações antigas ainda podem rodar por seus próprios gatilhos.')
+            warnings.append('Rotinas antigas continuam disponíveis: '+', '.join(legacy)+'. O BOT executa as sete Actions antes da revisão, com links em etapas-actions.md. Gatilhos externos continuam ativos.')
         if busy:
             errors.append('Execuções anteriores ainda não terminaram. Aguarde e rode REVISAR novamente: '+', '.join(busy))
     except Exception as exc:
@@ -276,7 +275,7 @@ def generate(head,candidate,stage_changes=False):
         source.write_bytes(original)
         raise
     if not stage_changes:
-        print(f'Prévia validada: {len(records)} músicas; nada salvo no GitHub.')
+        print(f'Prévia final validada: {len(records)} músicas; nenhum commit adicional nesta etapa.')
         return
     # Estágio explícito: nunca usar git add . e nunca alterar arquivos Android.
     stage=[str(source.relative_to(ROOT)),*[f'catalogo/{n}' for n in GENERATED],
@@ -313,7 +312,9 @@ def review():
         report(text)
         raise
     text=text.replace('Código de aprovação: disponível somente após a geração passar.',f'Código de aprovação: `{key}`')
-    text=text.replace('EM CONFERÊNCIA — testando geração antes de autorizar a publicação.','PASSOU — PRÓXIMA ETAPA: PUBLICAR. Nenhum arquivo publicado nesta revisão.')
+    text=text.replace('EM CONFERÊNCIA — testando geração antes de autorizar a publicação.','PASSOU — PRÓXIMA ETAPA: PUBLICAR. Actions de preparo concluídas no GitHub; a publicação do site pelo BOT aguarda aprovação.')
+    etapas=Path('etapas-actions.md')
+    if etapas.is_file(): text+='\n'+etapas.read_text(encoding='utf-8')+'\n'
     text+='\n## Etapas verificadas com sucesso\n- Índice de capas.\n- Relatórios e listas de músicas e cantores.\n- PDF e seus três nomes.\n- Dados, manifesto e integridade do palco/TV.\n- Todos os códigos do candidato no TXT e no PDF.\n- Nenhum APK compilado.\n\n**Ação:** abra Run workflow, escolha PUBLICAR e cole o código exibido no início do relatório.\n'
     report(text)
 
