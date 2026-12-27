@@ -1,7 +1,1 @@
-{
-  "appVersion": "1.0.0",
-  "catalogSchemaVersion": 1,
-  "updatedAt": "2026-12-15T00:00:00.000Z",
-  "catalogFile": "catalogo/musicas.json",
-  "singersFile": "catalogo/cantores.json"
-}
+{"appVersion":"1.0.0","catalogSchemaVersion":1,"updatedAt":"2026-12-27T18:05:07.652144+00:00","catalogFile":"catalogo/musicas.json","singersFile":"catalogo/cantores.json","catalogRevision":"693eb7df2a9053142c66","catalogCount":2515}
