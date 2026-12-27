@@ -2463,9 +2463,24 @@
         'cantores_pendente.json': JSON.stringify(criarCantoresLocalVsk(), null, 2),
         'catalogo_profissional.html': gerarCatalogoProfissionalHtmlVsk(state.list)
       };
+      const failures = [];
+      // Arquivo independente e datado: SOMENTE na exportação solicitada.
+      // As leituras silenciosas não criam cópias a cada minuto.
+      let arquivoCapas = null;
+      if (exibir) {
+        try {
+          arquivoCapas = window.gerarArquivoCapasFaltandoVsk(state.list);
+          if (!arquivoCapas || !/^capas_faltando_\d{4}-\d{2}-\d{2}_\d{2}-\d{2}-\d{2}(?:-\d{3})?\.html$/.test(arquivoCapas.nome) || !arquivoCapas.html) {
+            throw new Error('HTML de capas inválido');
+          }
+          files[arquivoCapas.nome] = arquivoCapas.html;
+        } catch (e) {
+          console.warn('[VIDEOKE] HTML de capas faltantes:', e);
+          failures.push('HTML de capas faltantes (não gerado)');
+        }
+      }
       try { localStorage.setItem('vsk_catalogo_pendente', files['catalogo_pendente.json']); } catch (_) {}
       const reportsOk = escreverRelatoriosVsk(state.list);
-      const failures = [];
       if (!reportsOk) failures.push('Relatórios da pasta Catálogo Atualizados');
       if (native && typeof native.saveText === 'function') {
         for (const name of Object.keys(files)) {
@@ -2488,7 +2503,7 @@
               '\n\nConfira a permissão, o espaço livre e a proteção contra gravação da unidade. Use PASTA ou USB TV se necessário.');
           } else {
             const pdf = typeof native.saveCatalogPdf === 'function' ? '\nPDF: subpasta Catálogo Atualizados.' : '';
-            alert('Exportação concluída! Listas e catalogo_profissional.html na pasta selecionada.' + pdf);
+            alert('Exportação concluída! Listas e catalogo_profissional.html na pasta selecionada.\n\nCentral de capas faltantes: ' + arquivoCapas.nome + '\n' + arquivoCapas.total + ' artista(s)/grupo(s) sem associação de capa.' + pdf);
           }
         }
       } else if (exibir) {
@@ -3781,6 +3796,255 @@
   </script>
   <!-- VSK QR PALCO AUTOMATICO v1 — QR oficial fixo, aparece somente com fila vazia -->
 <!-- ↓↓↓ COLE OS REMENDOS ABAIXO DESTA LINHA ↓↓↓ -->
+<script id="vsk-central-capas-v2">
+// VSK — CENTRAL DE CAPAS FALTANTES v2. Exportação automática do arquivo independente.
+(function instalarCentralCapasVsk() {
+  'use strict';
+  if (window.__vskCentralCapasInstalada) return;
+  const exportOriginal = window.gerarCatalogoProfissionalHtmlVsk;
+  if (typeof exportOriginal !== 'function') return;
+  window.__vskCentralCapasInstalada = true;
+  const style = `
+#vsk-covers-tool{color:#ebf2ff;background:#10192b;border-radius:16px;margin:12px 0 24px;overflow:hidden;border:1px solid #2a3853;font:14px/1.45 Arial,Helvetica,sans-serif}
+#vsk-covers-tool *{box-sizing:border-box}
+#vsk-covers-tool [hidden]{display:none!important}
+#vsk-covers-tool summary{list-style:none;cursor:pointer;padding:18px 20px;background:linear-gradient(100deg,#152a47,#302044);display:flex;align-items:center;gap:12px;justify-content:space-between;font-weight:800}
+#vsk-covers-tool summary::-webkit-details-marker{display:none}
+#vsk-covers-tool summary b{color:#67e8f9;font-size:19px}
+#vsk-covers-tool summary span{color:#e9a8fd;font-size:12px}
+#vsk-covers-tool .cc-inner{padding:16px}
+#vsk-covers-tool .cc-top{display:flex;flex-wrap:wrap;gap:9px;align-items:center;justify-content:space-between;margin-bottom:10px}
+#vsk-covers-tool .cc-small{font-size:12px;color:#b6c3dc;margin:5px 0}
+#vsk-covers-tool .cc-controls{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+#vsk-covers-tool input,#vsk-covers-tool select,#vsk-covers-tool button,#vsk-covers-tool a.cc-btn{font:inherit;border:1px solid #506179;border-radius:8px;color:#eaf3ff;background:#1d2b42;padding:10px 12px}
+#vsk-covers-tool input,#vsk-covers-tool select{min-width:0;max-width:100%}
+#vsk-covers-tool button,#vsk-covers-tool a.cc-btn{font-weight:700;cursor:pointer;text-decoration:none;display:inline-block;text-align:center}
+#vsk-covers-tool button:disabled{opacity:.45;cursor:default}
+#vsk-covers-tool button:focus-visible,#vsk-covers-tool a:focus-visible,#vsk-covers-tool input:focus-visible,#vsk-covers-tool select:focus-visible{outline:2px solid #67e8f9;outline-offset:2px}
+#vsk-covers-tool button.cc-primary{border:0;background:linear-gradient(105deg,#67e8f9,#e9a8fd);color:#10192b}
+#vsk-covers-tool .cc-grid{display:grid;grid-template-columns:minmax(180px,31%) minmax(0,1fr);gap:15px}
+#vsk-covers-tool .cc-list{display:grid;gap:5px;max-height:390px;overflow:auto;padding:2px}
+#vsk-covers-tool .cc-list button{text-align:left;width:100%;padding:9px 10px}
+#vsk-covers-tool .cc-list button[aria-pressed=true]{border-color:#67e8f9;background:#173952}
+#vsk-covers-tool .cc-list small{display:block;color:#9eb5d2;font-weight:400}
+#vsk-covers-tool .cc-panel{min-width:0;border-radius:10px;background:#17243b;padding:14px}
+#vsk-covers-tool h3{margin:0 0 6px;font-size:20px;color:#f0f6ff;overflow-wrap:anywhere}
+#vsk-covers-tool .cc-query{display:flex;gap:7px;flex-wrap:wrap;margin:10px 0}
+#vsk-covers-tool .cc-query input{flex:1 1 210px}
+#vsk-covers-tool .cc-photos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0}
+#vsk-covers-tool .cc-photo{min-width:0;background:#0c1525;border:1px solid #33455d;border-radius:9px;padding:8px;display:flex;flex-direction:column;gap:6px}
+#vsk-covers-tool .cc-photo img{width:100%;height:clamp(84px,14vw,170px);object-fit:contain;border-radius:5px;background:#080f1c}
+#vsk-covers-tool .cc-photo p{font-size:11px;margin:0;overflow-wrap:anywhere;color:#c0d1e7}
+#vsk-covers-tool .cc-photo a{color:#82eafa;font-size:11px;text-decoration:underline}
+#vsk-covers-tool .cc-photo button{padding:8px 4px;font-size:12px;margin-top:auto}
+#vsk-covers-tool .cc-chosen{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:12px 0}
+#vsk-covers-tool .cc-chosen img{max-width:110px;height:84px;object-fit:contain;background:#0b1424;border-radius:6px}
+#vsk-covers-tool .cc-status{padding:10px 0;color:#d3e0f3;min-height:24px;overflow-wrap:anywhere}
+#vsk-covers-tool .cc-status[data-error=true]{color:#fda4af}
+#vsk-covers-tool .cc-stat{color:#86efac;font-weight:bold}
+#vsk-covers-tool .cc-footer{border-top:1px solid #34445d;margin-top:15px;padding-top:12px;display:flex;gap:8px;flex-wrap:wrap}
+@media(max-width:700px){#vsk-covers-tool .cc-grid{grid-template-columns:1fr}#vsk-covers-tool .cc-list{max-height:180px;grid-template-columns:repeat(2,minmax(0,1fr))}#vsk-covers-tool .cc-list button{font-size:12px;overflow-wrap:anywhere}#vsk-covers-tool .cc-inner{padding:11px}#vsk-covers-tool .cc-panel{padding:10px}#vsk-covers-tool .cc-photos{gap:5px}#vsk-covers-tool .cc-photo{padding:5px}}
+@media print{#vsk-covers-tool{display:none!important}}
+`;
+  const markup = `
+<section id="vsk-covers-tool" aria-label="Central de capas faltantes"><details open><summary><b>Capas faltando <span id="cc-total"></span></b><span>Selecionar imagens ▾</span></summary>
+<div class="cc-inner"><div class="cc-top"><p class="cc-small" id="cc-date"></p><strong class="cc-stat" id="cc-count"></strong></div>
+<p class="cc-small">Uma imagem por artista. Marque as desejadas e salve as capas ao final. A lista considera as associações locais e online conhecidas na exportação.</p>
+<div class="cc-grid"><aside><div class="cc-controls"><input id="cc-filter" type="search" placeholder="Buscar artista ou código" aria-label="Buscar artista ou código" style="width:100%"><label><input id="cc-only" type="checkbox" checked> Apenas pendentes</label></div><div class="cc-list" id="cc-list"></div><div class="cc-controls" style="margin-top:8px"><button id="cc-prev" type="button">‹</button><span id="cc-page" class="cc-small"></span><button id="cc-next" type="button">›</button></div></aside>
+<div class="cc-panel"><h3 id="cc-artist">Escolha um artista</h3><p id="cc-codes" class="cc-small"></p><p id="cc-songs" class="cc-small"></p>
+<div class="cc-query"><input id="cc-query" aria-label="Termo de pesquisa" placeholder="Nome do artista"><select id="cc-region" aria-label="Região"><option value="Brasil">Brasil</option><option value="Pará Norte do Brasil">Pará / Norte</option><option value="Nordeste do Brasil">Nordeste</option><option value="São Paulo Brasil">Sudeste</option><option value="">Internacional / sem região</option></select></div>
+<div class="cc-controls"><button id="cc-search" type="button" class="cc-primary">Buscar até 3 sugestões</button><a id="cc-google" class="cc-btn" target="_blank" rel="noopener noreferrer">Google Imagens</a><button id="cc-local" type="button">Carregar foto do dispositivo</button><input id="cc-file" type="file" accept="image/jpeg,image/png,image/webp,image/gif" hidden></div>
+<div class="cc-query"><input id="cc-url" type="url" aria-label="Link direto de uma imagem" placeholder="Opcional: cole o endereço direto da imagem"><button id="cc-use-url" type="button">Usar imagem do link</button></div><div id="cc-status" class="cc-status" role="status" aria-live="polite"></div><div class="cc-photos" id="cc-photos"></div><div class="cc-chosen" id="cc-chosen"></div>
+<p class="cc-small">Sugestões automáticas: Wikimedia Commons (até 3 quando houver resultados). O Google Imagens abre a busca regional em outra aba. Para usar uma foto encontrada lá, cole o endereço direto da imagem ou baixe-a e use Carregar foto do dispositivo. Confirme a identidade e a licença de uso.</p></div></div>
+<div class="cc-footer"><button id="cc-zip" class="cc-primary" type="button" disabled>Baixar ZIP das capas (0)</button><button id="cc-folder" type="button" hidden>Salvar em pasta…</button><button id="cc-report" type="button">Baixar HTML datado</button><a href="https://github.com/jbonifacio13jb-commits/Karaoke-das-cores/upload/main/catalogo/capas" target="_blank" rel="noopener noreferrer" class="cc-btn">Enviar capas ao GitHub</a></div>
+<p class="cc-small">Ao encerrar esta página, baixe as imagens antes de sair. No celular, extraia o ZIP e mova as imagens para a pasta Capas ou envie a pasta catalogo/capas pelo GitHub. Depois rode o BOT.</p>
+</div></details></section>`;
+  function coverController(payload) {
+    'use strict';
+    const root=document.getElementById('vsk-covers-tool');
+    if(!root || root.dataset.ready) return;
+    root.dataset.ready='1';
+    const $=name=>root.querySelector('#cc-'+name);
+    const groups=payload.groups||[], chosen=new Map();
+    let active=null, page=0, version=0, currentUrl='', busy=false;
+    const pageSize=16;
+    const el=(tag,txt)=>{const n=document.createElement(tag);if(txt!=null)n.textContent=txt;return n;};
+    const clean=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-zA-Z0-9 ]/g,' ').replace(/\s+/g,' ').trim().toUpperCase();
+    const filename=g=>(g.known?(g.key||clean(g.name)):g.codes[0]).slice(0,140).trim()+'.jpg';
+    const status=(s,err=false)=>{$('status').textContent=s;$('status').dataset.error=String(err);};
+    function term(){return $('query').value.trim()||active?.name||'';}
+    function google(){const q=[term(),'cantor', $('region').value].filter(Boolean).join(' ');$('google').href='https://www.google.com/search?tbm=isch&hl=pt-BR&gl=br&q='+encodeURIComponent(q);}
+    const filtered=()=>{const q=clean($('filter').value);return groups.filter(g=>(!$('only').checked||!chosen.has(g.id))&&(!q||clean(g.name+' '+g.codes.join(' ')+' '+g.titles.join(' ')).includes(q)));};
+    function counts(){
+      $('total').textContent='· '+groups.length+' grupos';
+      $('count').textContent=chosen.size+' preparadas / '+groups.length+' faltando no relatório';
+      $('zip').textContent='Baixar ZIP das capas ('+chosen.size+')';
+      $('zip').disabled=!chosen.size||busy;
+      $('folder').disabled=!chosen.size||busy;
+    }
+    function list(){
+      const rows=filtered(), max=Math.max(0,Math.ceil(rows.length/pageSize)-1);
+      page=Math.max(0,Math.min(page,max));$('list').replaceChildren();
+      for(const g of rows.slice(page*pageSize,(page+1)*pageSize)){
+        const b=el('button',g.name);b.type='button';b.setAttribute('aria-pressed',String(active?.id===g.id));b.append(el('small',(chosen.has(g.id)?'✓ Preparada · ':'')+g.codes.length+' música(s)'));b.addEventListener('click',()=>select(g));$('list').append(b);
+      }
+      if(!rows.length)$('list').append(el('p','Nenhum grupo nesta seleção.'));
+      $('page').textContent=(rows.length?page+1:0)+' / '+(rows.length?max+1:0);$('prev').disabled=page<=0;$('next').disabled=page>=max;counts();
+    }
+    function renderChosen(){
+      $('chosen').replaceChildren();const c=active&&chosen.get(active.id);if(!c)return;
+      const img=el('img');img.src=c.preview;img.alt='Capa escolhida';
+      const note=el('div','Pronta: '+c.name);const d=el('button','Baixar JPG');d.type='button';d.onclick=()=>download(c.blob,c.name);
+      const remove=el('button','Desfazer');remove.type='button';remove.onclick=()=>{URL.revokeObjectURL(c.preview);chosen.delete(active.id);renderChosen();list();};
+      $('chosen').append(img,note,d,remove);
+    }
+    function select(g){
+      active=g;version++;$('artist').textContent=g.name;$('codes').textContent='Códigos: '+g.codes.join(', ');$('songs').textContent=g.titles.slice(0,4).join(' · ');
+      $('query').value=g.known?g.name:(g.titles[0]||g.name);$('url').value='';$('photos').replaceChildren();status('Escolha uma sugestão online ou carregue uma foto.');google();renderChosen();list();
+    }
+    const getBlob=async url=>{const c=new AbortController();const timer=setTimeout(()=>c.abort(),18000);try{const r=await fetch(url,{signal:c.signal,credentials:'omit'});if(!r.ok)throw Error('HTTP '+r.status);const b=await r.blob();if(!b.type.startsWith('image/')||b.size>25*1024*1024)throw Error('Imagem inválida ou acima de 25 MB.');return b;}finally{clearTimeout(timer);}};
+    async function normalizeImage(blob){
+      if(!blob||!blob.type.startsWith('image/')||blob.size>25*1024*1024)throw Error('Escolha uma foto JPG, PNG, WebP ou GIF de até 25 MB.');
+      const url=URL.createObjectURL(blob);
+      try{
+        const i=new Image();i.src=url;await new Promise((resolve,reject)=>{if(i.complete&&i.naturalWidth)return resolve();i.onload=resolve;i.onerror=()=>reject(Error('Não consegui abrir a imagem.'));});
+        const ratio=Math.min(1,1200/Math.max(i.naturalWidth,i.naturalHeight));const c=document.createElement('canvas');c.width=Math.max(1,Math.round(i.naturalWidth*ratio));c.height=Math.max(1,Math.round(i.naturalHeight*ratio));
+        const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(i,0,0,c.width,c.height);
+        return await new Promise((resolve,reject)=>c.toBlob(b=>b?resolve(b):reject(Error('Falha ao transformar a foto em JPG.')),'image/jpeg',.87));
+      }finally{URL.revokeObjectURL(url);}
+    }
+    async function choose(g,source,credit){
+      if(!g)return;
+      const my=version;status('Preparando a capa…');
+      try{
+        const original=source instanceof Blob?source:await getBlob(source);const blob=await normalizeImage(original);
+        const old=chosen.get(g.id);if(old)URL.revokeObjectURL(old.preview);
+        chosen.set(g.id,{name:filename(g),blob,preview:URL.createObjectURL(blob),credit,artist:g.name});
+        if(active?.id===g.id){renderChosen();if(version===my)status('Foto preparada. Baixe o JPG ou junte no ZIP.');}
+        list();
+      }catch(e){if(version===my)status('Não foi possível carregar a foto: '+e.message+'. Você pode baixar a imagem na fonte e carregar pelo dispositivo.',true);}
+    }
+    const textOnly=v=>String(v||'').replace(/<[^>]*>/g,' ').replace(/\s+/g,' ').trim();
+    function photoUrl(s){try{const u=new URL(s);return u.protocol==='https:'&&u.hostname==='upload.wikimedia.org'?u.href:'';}catch(_){return '';}}
+    async function commons(q,region){
+      const c=new AbortController(),timer=setTimeout(()=>c.abort(),15000);
+      try{
+        const params=new URLSearchParams({action:'query',format:'json',origin:'*',generator:'search',gsrsearch:'"'+q.replace(/"/g,'')+'" '+region,gsrnamespace:'6',gsrlimit:'12',prop:'imageinfo',iiprop:'url|mime|extmetadata',iiurlwidth:'700'});
+        const r=await fetch('https://commons.wikimedia.org/w/api.php?'+params,{signal:c.signal,credentials:'omit'});if(!r.ok)throw Error('Busca indisponível');
+        const data=await r.json();if(data.error)throw Error(data.error.info||'Erro de busca');
+        return Object.values(data.query?.pages||{}).sort((a,b)=>(a.index||99)-(b.index||99)).map(p=>{
+          const i=p.imageinfo?.[0],m=i?.extmetadata||{},url=photoUrl(i?.thumburl||i?.url);
+          return {url,title:(p.title||'Foto').replace(/^File:/,''),credit:textOnly(m.Artist?.value),license:textOnly(m.LicenseShortName?.value),page:'https://commons.wikimedia.org/wiki/'+encodeURIComponent(p.title||'')};
+        }).filter(i=>i.url&&/^(CC|Public domain|Domínio público|PDM|PD|Attribution|Copyrighted free use)/i.test(i.license)).slice(0,3);
+      }finally{clearTimeout(timer);}
+    }
+    async function search(){
+      const g=active;if(!g)return;
+      const q=term();if(!q)return status('Digite o nome do artista.',true);
+      const id=++version,region=$('region').value;$('photos').replaceChildren();status('Pesquisando imagens…');$('search').disabled=true;
+      try{
+        let results=await commons(q,region);
+        if(results.length<3&&region){
+          const more=await commons(q,'');const seen=new Set(results.map(i=>i.url));
+          for(const i of more)if(!seen.has(i.url)&&results.length<3){seen.add(i.url);results.push(i);}
+        }
+        if(id!==version)return;
+        for(const i of results){
+          const card=el('div');card.className='cc-photo';const img=el('img');img.src=i.url;img.alt=i.title;img.loading='lazy';img.referrerPolicy='no-referrer';
+          const txt=el('p',i.title);const lic=el('p',i.license);const a=el('a','Ver fonte e licença');a.href=i.page;a.target='_blank';a.rel='noopener noreferrer';
+          const b=el('button','Escolher foto');b.type='button';b.onclick=()=>choose(g,i.url,[i.title,i.credit,i.license,i.page].filter(Boolean).join(' | '));card.append(img,txt,lic,a,b);$('photos').append(card);
+        }
+        status(results.length?results.length+' sugestão(ões) encontrada(s). Confira se é o artista correto.':'Não encontrei fotos com licença identificada. Use o Google Imagens ou carregue uma foto.');
+      }catch(e){if(id===version)status('Busca automática indisponível. Use Google Imagens ou uma foto do dispositivo.',true);}
+      finally{$('search').disabled=false;}
+    }
+    function download(blob,name){const a=el('a');const url=URL.createObjectURL(blob);a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);}
+    function creditFile(){return new Blob(['CRÉDITOS DAS CAPAS — '+payload.generated+'\n\n'+[...chosen.values()].map(c=>c.name+' — '+c.artist+'\n'+(c.credit||'Imagem fornecida pelo usuário')+'\n').join('\n')],{type:'text/plain;charset=utf-8'});}
+    // ZIP padrão (store), sem dependências externas, inclusive offline.
+    function crc32(b){let c=0xffffffff;for(const x of b){c^=x;for(let j=0;j<8;j++)c=(c>>>1)^((c&1)?0xedb88320:0);}return(c^0xffffffff)>>>0;}
+    async function zipFiles(entries){
+      const enc=new TextEncoder(),local=[],central=[];let offset=0,centralSize=0;
+      for(const [name,blob] of entries){
+        const n=enc.encode(name),data=new Uint8Array(await blob.arrayBuffer()),crc=crc32(data);
+        const h=new Uint8Array(30+n.length),v=new DataView(h.buffer);v.setUint32(0,0x04034b50,true);v.setUint16(4,20,true);v.setUint16(6,0x800,true);v.setUint32(14,crc,true);v.setUint32(18,data.length,true);v.setUint32(22,data.length,true);v.setUint16(26,n.length,true);h.set(n,30);
+        const d=new Uint8Array(46+n.length),w=new DataView(d.buffer);w.setUint32(0,0x02014b50,true);w.setUint16(4,20,true);w.setUint16(6,20,true);w.setUint16(8,0x800,true);w.setUint32(16,crc,true);w.setUint32(20,data.length,true);w.setUint32(24,data.length,true);w.setUint16(28,n.length,true);w.setUint32(42,offset,true);d.set(n,46);
+        local.push(h,data);central.push(d);offset+=h.length+data.length;centralSize+=d.length;
+      }
+      const e=new Uint8Array(22),v=new DataView(e.buffer);v.setUint32(0,0x06054b50,true);v.setUint16(8,entries.length,true);v.setUint16(10,entries.length,true);v.setUint32(12,centralSize,true);v.setUint32(16,offset,true);
+      return new Blob([...local,...central,e],{type:'application/zip'});
+    }
+    function entries(){const out=new Map();for(const c of chosen.values()){const n='capas/'+c.name;if(out.has(n))throw Error('Dois artistas têm o mesmo nome de arquivo: '+c.name);out.set(n,c.blob);}out.set('creditos_capas.txt',creditFile());return [...out];}
+    async function downloadZip(){if(busy||!chosen.size)return;busy=true;counts();try{download(await zipFiles(entries()),'capas_selecionadas_'+payload.stamp+'.zip');status('ZIP preparado. Extraia a pasta capas e faça o upload ou copie para sua coleção.');}catch(e){status(e.message,true);}finally{busy=false;counts();}}
+    async function saveFolder(){
+      if(!window.showDirectoryPicker||busy||!chosen.size)return;
+      let folder;
+      try{folder=await window.showDirectoryPicker({mode:'readwrite'});}catch(e){if(e.name!=='AbortError')status('Não consegui acessar a pasta. Use o ZIP.',true);return;}
+      busy=true;counts();let written=0,skipped=0;
+      try{let covers;for(const name of ['Capas','capas']){try{covers=await folder.getDirectoryHandle(name);break;}catch(e){if(e.name!=='NotFoundError')throw e;}}if(!covers)covers=await folder.getDirectoryHandle('Capas',{create:true});for(const c of chosen.values()){
+        try{await covers.getFileHandle(c.name);skipped++;continue;}catch(e){if(e.name!=='NotFoundError')throw e;}
+        const f=await covers.getFileHandle(c.name,{create:true});const w=await f.createWritable();await w.write(c.blob);await w.close();written++;
+      }status(written+' capa(s) gravada(s); '+skipped+' já existentes preservadas. Baixe o ZIP para guardar também os créditos.');}catch(e){status('Gravação parcial: '+written+' imagens. '+e.message,true);}finally{busy=false;counts();}
+    }
+    function serialize(p){return JSON.stringify(p).replace(/</g,'\\u003c').replace(/>/g,'\\u003e').replace(/\u2028/g,'\\u2028').replace(/\u2029/g,'\\u2029');}
+    function downloadReport(){
+      const h='<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Capas faltando — Karaokê das Cores</title><style>body{margin:0;padding:12px;background:#0a1020;color:white;font:14px Arial}main{max-width:1120px;margin:auto}'+payload.style+'</style></head><body><main><h1>Central de capas · Karaokê das Cores</h1>'+payload.markup+'</main><scr'+'ipt>('+coverController.toString()+')('+serialize(payload)+');</scr'+'ipt></body></html>';
+      download(new Blob([h],{type:'text/html;charset=utf-8'}),'capas_faltando_'+payload.stamp+'.html');
+    }
+    $('date').textContent='Lista atualizada em '+payload.generated;
+    $('filter').oninput=()=>{page=0;list();};$('only').onchange=()=>{page=0;list();};$('prev').onclick=()=>{page--;list();};$('next').onclick=()=>{page++;list();};
+    $('query').oninput=google;$('region').onchange=google;$('search').onclick=search;$('local').onclick=()=>$('file').click();$('file').onchange=()=>{const f=$('file').files[0];if(f)choose(active,f,'Imagem fornecida pelo usuário');$('file').value='';};
+    $('use-url').onclick=()=>{
+      if(!active)return;
+      let u;
+      try{u=new URL($('url').value.trim());if(u.protocol!=='https:')throw Error('HTTPS obrigatório');}
+      catch(_){status('Cole o endereço HTTPS direto da imagem, não o endereço da página de pesquisa.',true);return;}
+      choose(active,u.href,'Imagem selecionada pelo usuário: '+u.href);
+    };
+    $('zip').onclick=downloadZip;$('report').onclick=downloadReport;
+    if(typeof window.showDirectoryPicker==='function'){$('folder').hidden=false;$('folder').onclick=saveFolder;}
+    if(groups.length)select(groups[0]);else{list();status('Nenhuma capa faltando nesta exportação.');for(const n of ['search','query','local','region','url','use-url'])$(n).disabled=true;$('google').removeAttribute('href');}
+  }
+  function missingGroups(current) {
+    const map=new Map();
+    for(const song of current||[]) {
+      if(buscarCapaArtista(song.artist,song.code)||arquivoCapaOnlineVsk(song.artist,song.code))continue;
+      const name=limparTextoExibicao(song.artist||'ARTISTA NÃO IDENTIFICADO');
+      const generic=/^(ARTISTA )?(NAO IDENTIFICADO|NAO INFORMADO|DESCONHECIDO|SEM ARTISTA)$/i.test(name.normalize('NFD').replace(/[\u0300-\u036f]/g,''));
+      const key=generic?'':chaveCantorConhecidoVsk(song.artist),code=String(song.code||'').padStart(4,'0');
+      if(!/^\d{4}$/.test(code))continue;
+      const id=key?'artist:'+key:'code:'+code;
+      if(!map.has(id))map.set(id,{id,key:key||code,known:!!key,name,codes:[],titles:[]});
+      const g=map.get(id);if(!g.codes.includes(code))g.codes.push(code);
+      const title=String(song.title||'').trim();if(title&&!g.titles.includes(title)&&g.titles.length<12)g.titles.push(title);
+    }
+    return [...map.values()].sort((a,b)=>a.name.localeCompare(b.name,'pt-BR')||a.codes[0].localeCompare(b.codes[0])).map(g=>({...g,codes:g.codes.sort()}));
+  }
+  function pack(p){return JSON.stringify(p).replace(/</g,'\\u003c').replace(/>/g,'\\u003e').replace(/\u2028/g,'\\u2028').replace(/\u2029/g,'\\u2029');}
+  function payloadCapas(current){
+    const d=new Date(),z=n=>String(n).padStart(2,'0');
+    // Milissegundos evitam sobrescrever dois relatórios exportados no mesmo segundo.
+    const stamp=d.getFullYear()+'-'+z(d.getMonth()+1)+'-'+z(d.getDate())+'_'+z(d.getHours())+'-'+z(d.getMinutes())+'-'+z(d.getSeconds())+'-'+String(d.getMilliseconds()).padStart(3,'0');
+    return {groups:missingGroups(current),generated:d.toLocaleString('pt-BR'),stamp,style,markup};
+  }
+  function runtimeCapas(payload){return '<scr'+'ipt>('+coverController.toString()+')('+pack(payload)+');</scr'+'ipt>';}
+  window.gerarArquivoCapasFaltandoVsk=function(current){
+    const payload=payloadCapas(current);
+    const html='<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Capas faltando — Karaokê das Cores</title><style>body{margin:0;padding:12px;background:#0a1020;color:white;font:14px Arial}main{max-width:1120px;margin:auto}'+style+'</style></head><body><main><h1>Central de capas · Karaokê das Cores</h1>'+markup+'</main>'+runtimeCapas(payload)+'</body></html>';
+    return {nome:'capas_faltando_'+payload.stamp+'.html',html,total:payload.groups.length};
+  };
+  window.gerarCatalogoProfissionalHtmlVsk=function(current){
+    const html=exportOriginal.apply(this,arguments);
+    try{
+      const payload=payloadCapas(current);
+      const runtime=runtimeCapas(payload);
+      return html.replace('</head>','<style>'+style+'</style></head>')
+        .replace('<main>','<main>'+markup)
+        .replace('</body>',()=>runtime+'</body>');
+    }catch(e){console.warn('[VIDEOKE] Central de capas não gerada:',e);return html;}
+  };
+})();
+
+</script>
 <script id="vsk-native-ready-v6">
     // O APK só inicia leitura da pasta após a interface concluir a inicialização.
     if(window.AndroidHost && AndroidHost.interfaceReady && typeof carregarArquivosVsk==='function' && typeof vskStart==='function') {
