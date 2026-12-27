@@ -1,68 +1,73 @@
 name: Publicar catálogo interativo (sem APK)
-
+run-name: ${{ inputs.bot_ref != '' && format('BOT ETAPA {0}', inputs.bot_ref) || github.workflow }}
 on:
-  workflow_dispatch:
   push:
-    branches:
-      - main
+    branches: [main]
     paths:
       - 'catalogo/**'
       - 'interface/**'
-      - '.github/workflows/publicar-catalogo-interativo.yml'
-
+  workflow_dispatch:
+    inputs:
+      bot_ref:
+        description: 'Identificador de execução do BOT (deixe vazio para uso manual)'
+        required: false
+        type: string
+        default: ''
+      apenas_preparar:
+        description: 'Validar e preparar o site sem publicar na internet'
+        type: boolean
+        required: false
+        default: false
+      commit_esperado:
+        description: Commit aprovado pelo BOT (vazio no uso manual)
+        required: false
+        type: string
+        default: ''
 permissions:
   contents: read
   pages: write
   id-token: write
-
 concurrency:
   group: github-pages
-  cancel-in-progress: true
-
+  cancel-in-progress: false
 jobs:
+  preparar:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Baixar repositório
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.commit_esperado || 'main' }}
+      - name: Preparar publicação
+        run: |
+          set -euo pipefail
+          mkdir -p site/catalogo site/interface
+          cp -a catalogo/. site/catalogo/
+          rm -rf site/catalogo/entrada
+          cp -a interface/. site/interface/
+          cp catalogo/index.html site/index.html
+          touch site/.nojekyll
+          test -s site/catalogo/index.html
+          test -s site/catalogo/musicas.json
+          test -s site/catalogo/capas.json
+          test -s site/catalogo/CATALOGO_KARAOKE_IMPRESSAO.pdf
+          test -s site/interface/manifest.json
+          test -d site/catalogo/capas
+          echo "Site preparado e validado."
+      - uses: actions/configure-pages@v5
+        if: inputs.apenas_preparar != true
+      - uses: actions/upload-pages-artifact@v3
+        if: inputs.apenas_preparar != true
+        with:
+          path: site
   publicar:
+    if: inputs.apenas_preparar != true
+    needs: preparar
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
     steps:
-      - name: Baixar repositório
-        uses: actions/checkout@v4
-
-      - name: Configurar GitHub Pages
-        uses: actions/configure-pages@v5
-
-      - name: Preparar publicação
-        shell: bash
-        run: |
-          set -euo pipefail
-          rm -rf site
-          mkdir -p site/interface site/catalogo
-
-          # Preserva a interface atual do palco sem modificá-la.
-          cp -a interface/. site/interface/
-
-          # Publica o catálogo completo com seus próprios dados, capas e PDF.
-          cp -a catalogo/. site/catalogo/
-          cp catalogo/index.html site/index.html
-
-          # Confere os arquivos realmente usados pelo catálogo.
-          test -s site/catalogo/index.html
-          test -s site/catalogo/musicas.json
-          test -s site/catalogo/capas.json
-          test -s site/catalogo/CATALOGO_KARAOKE_IMPRESSAO.pdf
-          test -d site/catalogo/capas
-          test -s site/index.html
-
-          echo "Músicas: $(python3 -c "import json; print(len(json.load(open('site/catalogo/musicas.json', encoding='utf-8'))))")"
-          echo "Capas: $(find site/catalogo/capas -type f | wc -l)"
-          touch site/.nojekyll
-
-      - name: Enviar página
-        uses: actions/upload-pages-artifact@v3
-        with:
-          path: site
-
       - name: Publicar página
         id: deployment
         uses: actions/deploy-pages@v4

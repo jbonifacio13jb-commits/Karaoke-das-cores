@@ -32,10 +32,10 @@ jobs:
   revisar:
     if: inputs.modo == 'REVISAR' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 180
     permissions:
       contents: read
-      actions: read
+      actions: write
     steps:
       - uses: actions/checkout@v4
         with:
@@ -50,14 +50,18 @@ jobs:
           node-version: '22'
       - name: Preparar geradores e leitor de PDF
         run: python -m pip install reportlab pypdf
-      - name: Revisar e testar todas as etapas sem publicar
+      - name: Executar as sete Actions em sequência (sem Build APK)
+        run: python .github/scripts/orquestrar_karaoke.py preparar
+      - name: Revisar os resultados e liberar aprovação
         run: python .github/scripts/bot_karaoke.py review
       - name: Relatório completo para baixar
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: Revisao-Karaoke
-          path: relatorio-bot.md
+          path: |
+            relatorio-bot.md
+            etapas-actions.md
           if-no-files-found: warn
           retention-days: 30
 
@@ -67,12 +71,7 @@ jobs:
     timeout-minutes: 30
     permissions:
       contents: write
-      actions: read
-      pages: write
-      id-token: write
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+      actions: write
     steps:
       - uses: actions/checkout@v4
         with:
@@ -105,25 +104,8 @@ jobs:
             git commit -m 'Bot Karaokê: sincroniza catálogo, capas, PDFs e TV'
             git push origin HEAD:main
           fi
-      - uses: actions/configure-pages@v5
-      - name: Preparar catálogo e palco para GitHub Pages
-        run: |
-          set -euo pipefail
-          mkdir -p site/catalogo site/interface
-          cp -a catalogo/. site/catalogo/
-          rm -rf site/catalogo/entrada
-          cp -a interface/. site/interface/
-          cp catalogo/index.html site/index.html
-          touch site/.nojekyll
-          test -s site/catalogo/musicas.json
-          test -s site/catalogo/CATALOGO_KARAOKE_IMPRESSAO.pdf
-          test -s site/interface/manifest.json
-      - uses: actions/upload-pages-artifact@v3
-        with:
-          path: site
-      - name: Publicar site sem APK
-        uses: actions/deploy-pages@v4
-        id: deployment
+      - name: Executar a Action Publicar catálogo interativo e aguardar
+        run: python .github/scripts/orquestrar_karaoke.py publicar_site
       - name: Confirmar catálogo, capas, PDF e dados da TV na internet
         run: python .github/scripts/bot_karaoke.py verify
       - name: Preservar relatório
@@ -131,6 +113,8 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: Resultado-Karaoke
-          path: relatorio-bot.md
+          path: |
+            relatorio-bot.md
+            etapas-actions.md
           if-no-files-found: warn
           retention-days: 30

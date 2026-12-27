@@ -1,8 +1,17 @@
 name: Atualizar índice de capas (manual)
+run-name: ${{ inputs.bot_ref != '' && format('BOT ETAPA {0}', inputs.bot_ref) || github.workflow }}
 on:
   workflow_dispatch:
+    inputs:
+      bot_ref:
+        description: 'Identificador de execução do BOT (deixe vazio para uso manual)'
+        required: false
+        type: string
+        default: ''
 permissions:
   contents: write
 jobs:
   capas:
     uses: ./.github/workflows/catalogo-musicas.yml
+    with:
+      bot_ref: ${{ inputs.bot_ref }}

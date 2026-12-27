@@ -1,6 +1,13 @@
 name: Aplicar correções Android TV e introdução nativa
+run-name: ${{ inputs.bot_ref != '' && format('BOT ETAPA {0}', inputs.bot_ref) || github.workflow }}
 on:
   workflow_dispatch:
+    inputs:
+      bot_ref:
+        description: 'Identificador de execução do BOT (deixe vazio para uso manual)'
+        required: false
+        type: string
+        default: ''
 permissions:
   contents: write
 concurrency:
@@ -15,8 +22,13 @@ jobs:
         with:
           ref: main
       - name: Aplicar correções verificadas
+        if: inputs.bot_ref == ''
         run: python3 .github/scripts/aplicar_correcao_tv.py
+      - name: Conferir correção nativa atual sem modificar o APK
+        if: inputs.bot_ref != ''
+        run: python3 .github/scripts/orquestrar_karaoke.py android
       - name: Salvar alterações
+        if: inputs.bot_ref == ''
         uses: stefanzweifel/git-auto-commit-action@v5
         with:
           commit_message: "Adiciona banner Android TV e reprodução nativa da intro"

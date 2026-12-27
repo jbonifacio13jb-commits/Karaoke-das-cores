@@ -1,6 +1,13 @@
 name: Publicar interface REAL do palco (sem APK)
+run-name: ${{ inputs.bot_ref != '' && format('BOT ETAPA {0}', inputs.bot_ref) || github.workflow }}
 on:
   workflow_dispatch:
+    inputs:
+      bot_ref:
+        description: 'Identificador de execução do BOT (deixe vazio para uso manual)'
+        required: false
+        type: string
+        default: ''
 permissions:
   contents: write
 concurrency:
@@ -18,17 +25,18 @@ jobs:
           node-version: '22'
       - name: Validar e publicar palco, catálogo e PDF
         run: |
-          set -e
+          set -euo pipefail
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           for attempt in 1 2 3; do
             git fetch origin main
             git reset --hard origin/main
             python3 publicar_interface.py
-            git add -f publicar_interface.py interface/palco.html interface/manifest.json interface/releases/*.html interface/assets/musicas.json interface/assets/CATALOGO_KARAOKE_OFICIAL.pdf
+            git diff --exit-code -- publicar_interface.py interface/palco.html
+            git add -f interface/manifest.json interface/releases/*.html interface/assets/musicas.json interface/assets/CATALOGO_KARAOKE_OFICIAL.pdf
             if git diff --cached --quiet; then exit 0; fi
-            git commit -m 'Corrige origem da publicação: publica palco, não catálogo'
+            git commit -m 'Publica interface REAL do palco (sem APK)'
             if git push origin HEAD:main; then exit 0; fi
-            sleep 3
+            sleep 2
           done
           exit 1
